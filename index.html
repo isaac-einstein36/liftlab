@@ -245,6 +245,21 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .ll-banner span{margin-left:auto;font-size:12px;color:var(--accent2)}
 .ll-ob{position:relative;width:min(90vw,380px);background:var(--surface);border-radius:24px;padding:24px 20px 20px;text-align:center}
 #hBack{margin-right:8px;font-size:26px;line-height:1;padding-bottom:3px;color:var(--t1)}
+
+.overlay{padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
+.sheet{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 28px)!important}
+.ll-x{position:sticky!important;top:12px!important;right:auto!important;display:block;margin:12px 14px -44px auto;float:none}
+.ll-sw{background:var(--surface2);border:.5px solid var(--border2);border-radius:8px;padding:4px 8px;font-size:14px;cursor:pointer;color:var(--t1)}
+.ll-warn{padding:10px 12px;border-radius:12px;background:var(--amber-dim);color:var(--t1);font-size:13px;line-height:1.45;margin:6px 0}
+.ll-opt{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1.5px solid var(--border2);border-radius:12px;margin-bottom:6px;cursor:pointer;font-size:14px}
+.ll-opt.on{border-color:var(--accent);background:var(--accent-dim)}
+.ll-emo{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-height:132px;overflow-y:auto;padding:4px;border:.5px solid var(--border);border-radius:12px}
+.ll-emo button{font-size:22px;background:none;border:2px solid transparent;border-radius:10px;padding:3px;cursor:pointer}
+.ll-emo button.on{border-color:var(--accent);background:var(--accent-dim)}
+.ll-imgs{display:flex;gap:8px;overflow-x:auto;margin-bottom:10px}
+.ll-imgs img{height:170px;border-radius:12px;background:var(--surface2);flex-shrink:0}
+.ll-how{padding-left:20px;font-size:13px;line-height:1.6;color:var(--t2);margin-bottom:6px}
+.ll-how li{margin-bottom:5px}
 </style>
 </head>
 <body>
@@ -260,6 +275,9 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     </button>
     <button class="nb" onclick="App.nav('build')" id="nb-build">
       <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Build
+    </button>
+        <button class="nb" onclick="App.nav('plans')" id="nb-plans">
+      <svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 011 1v17l-7-4-7 4V4a1 1 0 011-1z"/></svg>Saved
     </button>
     <button class="nb" onclick="App.nav('exercises')" id="nb-exercises">
       <svg viewBox="0 0 24 24"><path d="M6 4v6m0 4v6M18 4v6m0 4v6M2 10h4m12 0h4M6 10h12"/></svg>Exercises
@@ -277,7 +295,8 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 // ============================================================
 // LiftLab — Full Workout Tracker App
 // ============================================================
-const CURRENT_VERSION = '2.0.0';
+const LL_EMO_ALL=['💪','🏋️','🔥','⚡','🥊','🎯','🌟','🏆','💎','👑','🦾','🧠','❤️','💯','🚀','🌙','☀️','🌈','⭐','✨','🏃','🚴','🏊','🤸','🧘','🤼','🥋','⛹️','🏄','🧗','🏔️','🛡️','⚔️','🎽','🥇','🎖️','🦁','🐯','🐺','🐉','🦅','🦍','🐻','🐂','🦈','🐍','🦏','🦬','🍗','🥩','🥑','🍌','🥚','🍎','☕','🍺','💧','🧊','🌋','🌪️','🌊','🪨','⛓️','🔩','🎸','🎧','📈','💥','😤','😎','🫡','🙌','👊','🤝','🧨','🔱','🪽'];
+const CURRENT_VERSION = '2.1.0';
 const RELEASES_URL = '';
 
 // ---- Exercise Database (injected) ----
@@ -3237,7 +3256,7 @@ Leg Day,Back Squat,4,Legs</div>
     const profiles=DB.get('profiles')||[];
     const prof=profiles.find(p=>p.id===id);
     if(!prof)return;
-    const emojis=['💪','🔥','⚡','🏃','🦾','🥊','🎯','🌟','🏆','💎','🌙','👑','🐉','🦁'];
+    const emojis=LL_EMO_ALL;
     const colors=['#7c6dff','#f87171','#34d399','#fbbf24','#60a5fa','#f472b6','#2dd4bf','#fb923c'];
     const overlay=document.createElement('div');
     overlay.className='overlay';
@@ -3312,7 +3331,7 @@ Leg Day,Back Squat,4,Legs</div>
   },
 
   openAddProfile(){
-    const emojis=['💪','🏋️','🦾','🔥','⚡','🥊','🏃','🧠','🌟','👑','🐉','🦁'];
+    const emojis=LL_EMO_ALL;
     const colors=['#7c6dff','#f87171','#34d399','#fbbf24','#60a5fa','#f472b6','#2dd4bf','#fb923c'];
     let selEmoji=emojis[0],selColor=colors[0];
     const overlay=document.createElement('div');
@@ -5546,7 +5565,7 @@ Leg Day,Back Squat,4,Legs</div>
     const profiles=DB.get('profiles')||[];
     const prof=profiles.find(p=>p.id===id);
     if(!prof)return;
-    const emojis=['💪','🔥','⚡','🏃','🦾','🥊','🎯','🌟','🏆','💎','🌙','👑','🐉','🦁'];
+    const emojis=LL_EMO_ALL;
     const colors=['#7c6dff','#f87171','#34d399','#fbbf24','#60a5fa','#f472b6','#2dd4bf','#fb923c'];
     const overlay=document.createElement('div');
     overlay.className='overlay';
@@ -5621,7 +5640,7 @@ Leg Day,Back Squat,4,Legs</div>
   },
 
   openAddProfile(){
-    const emojis=['💪','🏋️','🦾','🔥','⚡','🥊','🏃','🧠','🌟','👑','🐉','🦁'];
+    const emojis=LL_EMO_ALL;
     const colors=['#7c6dff','#f87171','#34d399','#fbbf24','#60a5fa','#f472b6','#2dd4bf','#fb923c'];
     let selEmoji=emojis[0],selColor=colors[0];
     const overlay=document.createElement('div');
@@ -6968,7 +6987,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const b64e=s=>btoa(unescape(encodeURIComponent(s)));
 const b64d=s=>decodeURIComponent(escape(atob(s)));
 const base=()=>location.href.split('#')[0];
-const TABS=['home','build','exercises','history','profile'];
+const TABS=['home','build','plans','exercises','history','profile'];
 const hdrs=t=>({'Authorization':'token '+t,'Accept':'application/vnd.github+json','Content-Type':'application/json'});
 
 // ---------- UI helpers ----------
@@ -7260,19 +7279,20 @@ function onboard(){
   document.body.appendChild(o);draw();
 }
 
-// ---------- Navigation: back button + stack ----------
-App._stack=[];
+// ---------- Navigation: history-based back (swipe + button) ----------
+App._depth=0;
 const _nav=App.nav.bind(App),_render=App.render.bind(App);
 App.nav=function(v){
   const cur=this.state.view;
-  if(cur!==v){if(TABS.includes(v))this._stack=[];else this._stack.push(cur);history.pushState({v},'')}
+  if(cur!==v){this._depth++;history.pushState({v,i:this._depth},'')}
   _nav(v);
 };
-App.back=function(){const p=this._stack.pop()||'home';history.pushState({v:p},'');_nav(p)};
-addEventListener('popstate',()=>{
+App.back=function(){if(App._depth>0)history.back();else _nav('home')};
+addEventListener('popstate',e=>{
   const ov=[...document.querySelectorAll('.overlay')].pop();
-  if(ov){ov.remove();history.pushState({},'');return}
-  if(App._stack.length){const p=App._stack.pop();_nav(p)}
+  if(ov){ov.remove();history.pushState({v:App.state.view,i:App._depth},'');return}
+  const s=e.state;
+  if(s&&s.v){App._depth=s.i||0;_nav(s.v)}
 });
 App.render=function(){
   if(this.state.view==='friends'){
@@ -7292,41 +7312,52 @@ App.render=function(){
 };
 const $id=i=>document.getElementById(i);
 
-// ---------- Exercises: filters + sort ----------
+// ---------- Exercises: multi-select filters + sort ----------
 const SORTS={az:'A–Z',used:'Most used',least:'Least used',recent:'Recently done',level:'Easiest first',muscle:'By muscle'};
+const FK=['muscle','target','equipment','level'];
+const normF=f=>{const o={...f};FK.forEach(k=>o[k]=Array.isArray(f[k])?f[k]:(f[k]?[f[k]]:[]));return o};
+const nActive=f=>FK.reduce((n,k)=>n+f[k].length,0)+(f.favOnly?1:0)+(f.newOnly?1:0);
 function exShown(){
-  const f=App.state.exFilters||{},s=App.state.exSort||'az',favs=DB.get('favorites')||[],pid=App.state.profileId,uc={},last={};
+  const f=normF(App.state.exFilters||{}),s=App.state.exSort||'az',favs=DB.get('favorites')||[],pid=App.state.profileId,uc={},last={};
   for(const w of DB.get('workoutHistory')||[]){if(w.profileId!==pid)continue;for(const e of w.exercises||[]){uc[e.exId]=(uc[e.exId]||0)+1;if(!last[e.exId]||w.date>last[e.exId])last[e.exId]=w.date}}
-  const q=(f.search||'').toLowerCase().split(/\s+/).filter(Boolean);
-  const r=allExercises().filter(e=>(!f.muscle||e.muscle===f.muscle)&&(!f.target||e.target===f.target)&&(!f.equipment||e.equipment===f.equipment)&&(!f.level||e.level===f.level)&&(!f.favOnly||favs.includes(e.id))&&(!f.newOnly||!uc[e.id])&&q.every(t=>(e.name+' '+e.muscle+' '+(e.target||'')+' '+(e.equipment||'')).toLowerCase().includes(t)));
+  const q=(f.search||'').toLowerCase().split(/\s+/).filter(Boolean),has=(a,v)=>!a.length||a.includes(v);
+  const r=allExercises().filter(e=>has(f.muscle,e.muscle)&&has(f.target,e.target)&&has(f.equipment,e.equipment)&&has(f.level,e.level)&&(!f.favOnly||favs.includes(e.id))&&(!f.newOnly||!uc[e.id])&&q.every(t=>(e.name+' '+e.muscle+' '+(e.target||'')+' '+(e.equipment||'')).toLowerCase().includes(t)));
   const az=(a,b)=>a.name.localeCompare(b.name);
   const C={az,used:(a,b)=>(uc[b.id]||0)-(uc[a.id]||0)||az(a,b),least:(a,b)=>(uc[a.id]||0)-(uc[b.id]||0)||az(a,b),recent:(a,b)=>String(last[b.id]||'').localeCompare(String(last[a.id]||''))||az(a,b),level:(a,b)=>(LEVEL_ORDER[a.level]??1)-(LEVEL_ORDER[b.level]??1)||az(a,b),muscle:(a,b)=>a.muscle.localeCompare(b.muscle)||az(a,b)};
   return{list:r.sort(C[s]||az),uc,favs};
 }
 function exList(){
   const{list,uc,favs}=exShown();
-  return `<div class="ll-note" style="margin-bottom:8px">${list.length} exercises</div>`+list.map(e=>{const pb=getPersonalBest(e.id);return `<div class="ex-card" onclick="App.showExerciseDetail(${e.id})"><div class="ex-ico" style="background:${(MUSCLE_META[e.muscle]?.color||'#7c6dff')}22"><span class="emo">${muscleEmoji(e.muscle)}</span></div><div class="ex-info"><div class="ex-name">${esc(e.name)}${favs.includes(e.id)?' ⭐':''}</div><div class="ex-meta">${esc(e.muscle)} · ${esc(e.target||'Total')} · ${esc(e.equipment||'Bodyweight')}</div>${pb?`<div style="font-size:10px;color:var(--green);margin-top:2px">🏆 ${pb.weight}lbs × ${pb.reps}</div>`:''}</div><div style="text-align:right;flex-shrink:0">${levelPill(e.level)}<div class="ex-freq" style="margin-top:3px">${uc[e.id]?uc[e.id]+'x':'New'}</div></div></div>`}).join('')||`<div class="empty"><span class="empty-ico">🔍</span><div class="empty-t">No results</div><div class="empty-s">Try fewer filters</div><button class="btn btn-s btn-sm" onclick="App._exClearFilters()">Clear filters</button></div>`;
+  return `<div class="ll-note" style="margin-bottom:8px">${list.length} exercises</div>`+list.map(e=>{const pb=getPersonalBest(e.id),nv=variants(e).length;return `<div class="ex-card" onclick="App.showExerciseDetail(${e.id})"><div class="ex-ico" style="background:${(MUSCLE_META[e.muscle]?.color||'#7c6dff')}22"><span class="emo">${muscleEmoji(e.muscle)}</span></div><div class="ex-info"><div class="ex-name">${esc(e.name)}${favs.includes(e.id)?' ⭐':''}</div><div class="ex-meta">${esc(e.muscle)} · ${esc(e.target||'Total')} · ${esc(e.equipment||'Bodyweight')}${nv?` · ${nv} variation${nv>1?'s':''}`:''}</div>${pb?`<div style="font-size:10px;color:var(--green);margin-top:2px">🏆 ${pb.weight}lbs × ${pb.reps}</div>`:''}</div><div style="text-align:right;flex-shrink:0">${levelPill(e.level)}<div class="ex-freq" style="margin-top:3px">${uc[e.id]?uc[e.id]+'x':'New'}</div></div></div>`}).join('')||`<div class="empty"><span class="empty-ico">🔍</span><div class="empty-t">No results</div><div class="empty-s">Try fewer filters</div><button class="btn btn-s btn-sm" onclick="App._exClearFilters()">Remove all filters</button></div>`;
 }
 App.renderExercises=function(m,hT,hB){
   hT.textContent='Exercises';
   hB.innerHTML=`<button class="icon-btn" title="Add custom" onclick="App.openAddCustomExercise()" style="margin-right:4px"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="icon-btn" title="Import" onclick="App.openImportExercises()"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>`;
-  const f=App.state.exFilters||{};
-  const keys=['muscle','target','equipment','level','favOnly','newOnly'].filter(k=>f[k]);
-  const ch=(t,v,l)=>`<div class="fc-chip ${f[t]===v?'on':''}" onclick='App._exFilter("${t}",${JSON.stringify(v)})'>${esc(l||v)}</div>`;
-  const targets=f.muscle?[...new Set(allExercises().filter(e=>e.muscle===f.muscle).map(e=>e.target).filter(Boolean))]:[];
+  const f=normF(App.state.exFilters||{}),n=nActive(f),open=App.state.exPanel;
+  const ch=(t,v,l)=>`<div class="fc-chip ${f[t].includes(v)?'on':''}" data-fk="${t}" data-v="${esc(v)}">${esc(l||v)}</div>`;
+  const targets=[...new Set(allExercises().filter(e=>f.muscle.includes(e.muscle)).map(e=>e.target).filter(Boolean))];
+  const act=[...FK.flatMap(k=>f[k].map(v=>[k,v,v])),...(f.favOnly?[['favOnly','true','⭐ Favorites']]:[]),...(f.newOnly?[['newOnly','true','✨ Never tried']]:[])];
   m.innerHTML=`<div>
     <div class="sb" style="margin-top:8px"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><input type="text" placeholder="Search name, muscle, equipment…" value="${esc(f.search||'')}" oninput="App._exSearch(this.value)"></div>
-    <div style="display:flex;gap:8px;padding:0 16px 8px"><button class="btn btn-s btn-sm" style="flex:1" onclick="App.state.exPanel=!App.state.exPanel;App._reEx()">⚙︎ Filters${keys.length?` (${keys.length})`:''} ${App.state.exPanel?'▴':'▾'}</button>
+    <div style="display:flex;gap:8px;padding:0 16px 8px"><button class="btn btn-s btn-sm" style="flex:1" onclick="App.state.exPanel=!App.state.exPanel;App._reEx()">⚙︎ Filters${n?` (${n})`:''} ${open?'▴':'▾'}</button>
       <select style="flex:1;padding:8px 12px;font-size:13px" onchange="App.state.exSort=this.value;App._reEx()">${Object.entries(SORTS).map(([k,v])=>`<option value="${k}" ${(App.state.exSort||'az')===k?'selected':''}>Sort: ${v}</option>`).join('')}</select></div>
-    ${!App.state.exPanel&&keys.length?`<div class="fc" style="padding-top:0">${keys.map(k=>`<div class="fc-chip on" onclick='App._exFilter("${k}",${typeof f[k]==='boolean'?'false':JSON.stringify(f[k])})'>${typeof f[k]==='boolean'?(k==='favOnly'?'⭐ Favorites':'✨ Never tried'):esc(f[k])} ✕</div>`).join('')}<div class="fc-chip" onclick="App._exClearFilters()">Clear all</div></div>`:''}
-    ${App.state.exPanel?`<div class="ll-card" style="margin:0 16px 10px;padding:8px 0">
+    ${n?`<div class="fc" style="padding-top:0">${act.map(([k,v,l])=>`<div class="fc-chip on" data-fk="${k}" data-v="${esc(v)}">${esc(l)} ✕</div>`).join('')}<div class="fc-chip" style="border-color:var(--red);color:var(--red)" onclick="App._exClearFilters()">✕ Remove all filters</div></div>`:''}
+    ${open?`<div class="ll-card" style="margin:0 16px 10px;padding:8px 0"><div class="ll-note" style="padding:0 16px 4px">Tap several in a group to match any of them.</div>
       <div class="fsec-lbl" style="padding:6px 16px">Muscle</div><div class="fc">${Object.keys(MUSCLE_META).map(mu=>ch('muscle',mu,MUSCLE_META[mu].emoji+' '+mu)).join('')}</div>
       ${targets.length>1?`<div class="fsec-lbl" style="padding:6px 16px">Target area</div><div class="fc">${targets.map(t=>ch('target',t)).join('')}</div>`:''}
       <div class="fsec-lbl" style="padding:6px 16px">Equipment</div><div class="fc">${EQUIPMENT_LIST.map(t=>ch('equipment',t)).join('')}</div>
       <div class="fsec-lbl" style="padding:6px 16px">Difficulty</div><div class="fc">${['Beginner','Intermediate','Advanced'].map(t=>ch('level',t)).join('')}</div>
-      <div class="fc"><div class="fc-chip ${f.favOnly?'on':''}" onclick="App._exFilter('favOnly',${!f.favOnly})">⭐ Favorites</div><div class="fc-chip ${f.newOnly?'on':''}" onclick="App._exFilter('newOnly',${!f.newOnly})">✨ Never tried</div>${keys.length?'<div class="fc-chip" onclick="App._exClearFilters()">Clear all</div>':''}</div></div>`:''}
+      <div class="fc"><div class="fc-chip ${f.favOnly?'on':''}" data-fk="favOnly" data-v="true">⭐ Favorites</div><div class="fc-chip ${f.newOnly?'on':''}" data-fk="newOnly" data-v="true">✨ Never tried</div></div></div>`:''}
     <div id="exList" style="padding:0 16px">${exList()}</div></div>`;
 };
+App._exFilter=function(t,v){
+  const f=normF(this.state.exFilters||{});
+  if(t==='favOnly'||t==='newOnly')f[t]=!f[t];
+  else{const a=f[t];f[t]=a.includes(v)?a.filter(x=>x!==v):[...a,v];if(t==='muscle')f.target=[]}
+  this.state.exFilters=f;this._reEx();
+};
+App._exClearFilters=function(){this.state.exFilters=normF({search:(this.state.exFilters||{}).search||''});this._reEx()};
+document.addEventListener('click',e=>{const c=e.target.closest('[data-fk]');if(c)App._exFilter(c.dataset.fk,c.dataset.v)});
 App._reEx=function(){this.render()};
 App._reExList=function(){const l=$id('exList');if(l)l.innerHTML=exList()};
 
@@ -7413,11 +7444,233 @@ Battle Ropes|Cardio|Total|Bodyweight|Intermediate`.split('\n').forEach((l,i)=>{
   }catch(e){}
 })();
 
+// ================= v2.1 =================
+// ---------- Variation exercises ----------
+`Bench Press|Chest|Total|Barbell,Dumbbell,Smith Machine,Machine|Intermediate
+Incline Bench Press|Chest|Upper|Barbell,Dumbbell,Smith Machine,Machine|Intermediate
+Chest Fly|Chest|Total|Dumbbell,Cable,Machine|Beginner
+Squat|Legs|Quadriceps|Barbell,Smith Machine,Dumbbell|Intermediate
+Shoulder Press|Shoulders|Front Delt|Barbell,Dumbbell,Machine,Smith Machine|Intermediate
+Lateral Raise|Shoulders|Lateral Delt|Dumbbell,Cable,Machine|Beginner
+Rear Delt Fly|Shoulders|Rear Delt|Dumbbell,Cable,Machine|Beginner
+Upright Row|Shoulders|Lateral Delt|Barbell,Dumbbell,Cable,EZ-Bar|Intermediate
+Row|Back|Middle/Upper|Barbell,Dumbbell,Cable,Machine,Smith Machine|Intermediate
+Lat Pulldown|Back|Middle/Upper|Cable,Machine|Beginner
+Shrug|Back|Traps|Barbell,Dumbbell,Smith Machine,Cable|Beginner
+Deadlift|Back|Lower|Barbell,Dumbbell|Intermediate
+Curl|Biceps|Short Head|Barbell,Dumbbell,Cable,EZ-Bar,Machine|Beginner
+Preacher Curl|Biceps|Short Head|Dumbbell,EZ-Bar,Machine,Barbell|Intermediate
+Triceps Extension|Triceps|Long Head|Dumbbell,Cable,EZ-Bar,Machine|Beginner
+Romanian Deadlift|Legs|Hamstrings|Barbell,Dumbbell,Smith Machine,Cable|Intermediate
+Lunge|Legs|Quadriceps|Barbell,Dumbbell,Smith Machine,Bodyweight|Beginner
+Hip Thrust|Glutes|Total|Barbell,Dumbbell,Machine,Smith Machine,Bodyweight|Intermediate
+Calf Raise|Calves|Gastrocnemius|Machine,Smith Machine,Dumbbell,Bodyweight|Beginner`.split('\n').forEach((l,i)=>{
+  const [b,muscle,target,eqs,level]=l.split('|');
+  eqs.split(',').forEach((eq,j)=>{
+    const name=`${eq} ${b}`;
+    if(!EXERCISE_DB.some(e=>e.name.toLowerCase()===name.toLowerCase()))EXERCISE_DB.push({id:4001+i*10+j,name,origName:name,muscle,target,secondary:'',equipment:eq,level});
+  });
+});
+const EQW=/\b(ez[- ]bar|barbell|dumbbells?|cable|rope|machine|smith|kettlebell|band|lever|plate|v-bar|bodyweight|trap bar)\b/g;
+const famKey=e=>e.muscle+'|'+e.name.toLowerCase().replace(/\(.*?\)/g,'').replace(EQW,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ').sort().join(' ');
+function variants(e){const k=famKey(e);return allExercises().filter(x=>x.id!==e.id&&famKey(x)===k)}
+
+// ---------- Switch equipment mid-workout ----------
+function swapSheet(kind,idx){
+  const src=kind==='live'?App.state.activeWorkout:DB.get('buildWorkout');
+  const cur=getExercise(src?.exercises?.[idx]?.exId);if(!cur)return;
+  const vs=variants(cur),rest=allExercises().filter(x=>x.muscle===cur.muscle&&x.id!==cur.id&&!vs.includes(x)).sort((a,b)=>(a.target===cur.target?0:1)-(b.target===cur.target?0:1)||a.name.localeCompare(b.name));
+  const row=x=>{const pb=getPersonalBest(x.id);return `<div class="ex-card" data-sw="${x.id}"><div class="ex-info"><div class="ex-name">${esc(x.name)}</div><div class="ex-meta">${esc(x.equipment||'Bodyweight')}${pb?` · best ${pb.weight}×${pb.reps}`:' · not tried'}</div></div><span class="pill p-a">${esc(x.equipment||'BW')}</span></div>`};
+  const o=sheet('🔄 Switch '+esc(cur.name),`<div class="ll-note" style="margin-bottom:10px">Gym busy or no machine today? Pick another version — your sets and the rest of the workout stay put.</div>
+    <div class="ll-h" style="margin-top:0">Same movement</div>${vs.length?vs.map(row).join(''):'<div class="ll-note">No close variations found.</div>'}
+    <div class="ll-h">Anything for ${esc(cur.muscle)}</div><input id="swQ" placeholder="Search…" style="margin-bottom:8px"><div id="swL">${rest.slice(0,40).map(row).join('')}</div>`);
+  o.querySelector('#swQ').oninput=e=>{const q=e.target.value.toLowerCase();o.querySelector('#swL').innerHTML=rest.filter(x=>x.name.toLowerCase().includes(q)).slice(0,40).map(row).join('')};
+  o.addEventListener('click',e=>{const c=e.target.closest('[data-sw]');if(!c)return;applySwap(kind,idx,+c.dataset.sw);o.remove()});
+}
+function applySwap(kind,idx,id){
+  if(kind==='live'){
+    const wk=App.state.activeWorkout,ex=wk.exercises[idx];
+    if(wk.exercises.some((e,k)=>k!==idx&&e.exId===id)){App.toast('Already in this workout');return}
+    ex.exId=id;ex.sets=(ex.sets||[]).map(s=>s.completed?s:{...s,weight:'',reps:''});DB.set('activeWorkout',wk);
+  }else{
+    const b=DB.get('buildWorkout');if(b.exercises.some((e,k)=>k!==idx&&e.exId===id)){App.toast('Already in this workout');return}
+    b.exercises[idx]={...b.exercises[idx],exId:id,sets:b.exercises[idx].sets.map(s=>({...s,weight:'',reps:'',completed:false}))};DB.set('buildWorkout',b);
+  }
+  App.render();App.toast('Switched to '+getExercise(id).name+' ✓');
+}
+window.LL3={swap:(k,i)=>{document.querySelectorAll('.overlay').forEach(o=>o.remove());swapSheet(k,i)}};
+const _bo=App.openBuildExOptions.bind(App);
+App.openBuildExOptions=function(i){
+  _bo(i);const b=[...document.querySelectorAll('.overlay')].pop()?.querySelector('.sh-body');
+  if(b)b.insertAdjacentHTML('afterbegin',`<button class="btn btn-p btn-full" style="margin-bottom:10px" onclick="LL3.swap('build',${i})">🔄 Switch equipment / variation</button>`);
+};
+let swT;
+const injSw=()=>{
+  document.querySelectorAll('[id^="liveex-"]').forEach(c=>{
+    if(c.querySelector('.ll-sw'))return;const h=c.firstElementChild;if(!h)return;
+    const b=document.createElement('button');b.className='ll-sw';b.textContent='🔄';b.title='Switch equipment';b.onclick=ev=>{ev.stopPropagation();swapSheet('live',+c.id.slice(7))};
+    h.insertBefore(b,h.children[2]||null);
+  });
+};
+new MutationObserver(()=>{clearTimeout(swT);swT=setTimeout(injSw,60)}).observe(document.getElementById('main'),{childList:true,subtree:true});
+
+// ---------- Smarter saving ----------
+const idsOf=a=>new Set((a||[]).map(e=>e.exId));
+const sim=(a,b)=>{const A=idsOf(a),B=idsOf(b);let n=0;A.forEach(x=>{if(B.has(x))n++});return A.size+B.size-n?n/(A.size+B.size-n):0};
+function saveSheet(kind){
+  const src=kind==='live'?App.state.activeWorkout:DB.get('buildWorkout');
+  if(!src||!(src.exercises||[]).length){App.toast('Add exercises first');return}
+  const plans=DB.get('savedPlans')||[];
+  const S={name:src.name&&!/^Today's Workout$/.test(src.name)?src.name:'',emoji:'💪',target:null,tags:new Set(),dup:false};
+  const ranked=plans.map(p=>({p,s:sim(src.exercises,p.exercises)})).sort((a,b)=>b.s-a.s);
+  const exact=ranked.find(r=>r.s===1&&(r.p.exercises||[]).length===src.exercises.length);
+  const tags=[...new Set(plans.flatMap(p=>p.folders||[p.folder].filter(Boolean)))];
+  const diff=p=>{const a=idsOf(src.exercises),b=idsOf(p.exercises);let add=0,rm=0;a.forEach(x=>{if(!b.has(x))add++});b.forEach(x=>{if(!a.has(x))rm++});return add||rm?`+${add} / −${rm} exercises`:'same exercises'};
+  const o=sheet('💾 Save workout',`
+    <div class="fgrp"><label class="f-lbl">Name</label><input id="svName" value="${esc(S.name)}" placeholder="e.g. Push Day A"></div>
+    ${exact?`<div class="ll-warn">✅ These exact exercises are already saved as <b>${esc(exact.p.emoji||'')} ${esc(exact.p.name)}</b>. Saving again creates a duplicate.</div>`:''}
+    <div class="ll-h">Save as</div>
+    <div id="svOpts">
+      <div class="ll-opt on" data-t="">➕ <div><b>New workout</b><div class="ll-note">Adds to your Saved tab</div></div></div>
+      ${ranked.slice(0,8).map(r=>`<div class="ll-opt" data-t="${r.p.id}">${esc(r.p.emoji||'📋')} <div style="flex:1"><b>Update “${esc(r.p.name)}”</b><div class="ll-note">${(r.p.exercises||[]).length} exercises · ${diff(r.p)}${r.s>=.5?' · <span style="color:var(--amber)">looks similar</span>':''}</div></div></div>`).join('')}
+      ${plans.length>8?`<div class="ll-note">Showing the 8 closest matches of ${plans.length} saved workouts.</div>`:''}
+    </div>
+    <div id="svWarn" class="ll-note" style="min-height:16px"></div>
+    <div class="ll-h">Icon</div><div class="ll-emo">${LL_EMO_ALL.map(e=>`<button data-em="${e}" class="${e===S.emoji?'on':''}">${e}</button>`).join('')}</div>
+    <div class="ll-h">Folders <span style="text-transform:none;font-weight:400">(optional)</span></div>
+    <div class="fc" style="padding:0">${tags.map(t=>`<div class="fc-chip" data-tag="${esc(t)}">${esc(t)}</div>`).join('')}</div>
+    <input id="svTag" placeholder="New folder…" style="margin-top:6px">
+    <div class="ll-h">Includes ${src.exercises.length} exercises</div>
+    <div class="ll-note">${src.exercises.map(e=>`${esc((getExercise(e.exId)||{}).name||'?')} (${(e.sets||[]).length||3})`).join(' · ')}</div>
+    <button class="btn btn-p btn-full" id="svGo" style="margin-top:16px">Save new workout</button>`);
+  const $=s=>o.querySelector(s),upd=()=>{
+    const t=plans.find(p=>p.id===S.target),nm=$('#svName').value.trim();
+    $('#svGo').textContent=t?`Update “${t.name}”`:'Save new workout';
+    const clash=!t&&nm&&plans.some(p=>p.name.toLowerCase()===nm.toLowerCase());
+    $('#svWarn').innerHTML=clash?`⚠️ A workout called “${esc(nm)}” exists — this will be saved as “${esc(nm)} (2)”.`:t?`The saved version will be replaced (${diff(t)}). Folders and name stay unless you change them.`:'';
+  };
+  o.addEventListener('click',e=>{
+    const op=e.target.closest('.ll-opt');if(op){S.target=op.dataset.t||null;o.querySelectorAll('.ll-opt').forEach(x=>x.classList.toggle('on',x===op));
+      const t=plans.find(p=>p.id===S.target);if(t){$('#svName').value=t.name;S.emoji=t.emoji||'💪';o.querySelectorAll('[data-em]').forEach(b=>b.classList.toggle('on',b.dataset.em===S.emoji));(t.folders||[]).forEach(f=>S.tags.add(f));o.querySelectorAll('[data-tag]').forEach(c=>c.classList.toggle('on',S.tags.has(c.dataset.tag)))}upd();return}
+    const em=e.target.closest('[data-em]');if(em){S.emoji=em.dataset.em;o.querySelectorAll('[data-em]').forEach(b=>b.classList.toggle('on',b===em))}
+    const tg=e.target.closest('[data-tag]');if(tg){const k=tg.dataset.tag;S.tags.has(k)?S.tags.delete(k):S.tags.add(k);tg.classList.toggle('on')}
+  });
+  $('#svName').oninput=upd;
+  $('#svGo').onclick=()=>{
+    let name=$('#svName').value.trim();if(!name){App.toast('Give it a name first');$('#svName').focus();return}
+    const nt=$('#svTag').value.trim();if(nt)S.tags.add(nt);
+    const all=DB.get('savedPlans')||[],t=all.find(p=>p.id===S.target);
+    if(!t){let n=name,k=2;while(all.some(p=>p.name.toLowerCase()===n.toLowerCase()))n=`${name} (${k++})`;name=n}
+    const folders=[...S.tags],plan={id:t?t.id:uuid(),name,emoji:S.emoji,folder:folders[0]||null,folders,
+      exercises:src.exercises.map(e=>({exId:e.exId,ssGroup:e.ssGroup||null,supersetWith:e.supersetWith||null,sets:Array.from({length:(e.sets||[{},{},{}]).length},()=>({weight:'',reps:'',completed:false,note:''}))})),
+      muscles:[...new Set(src.exercises.map(e=>getExercise(e.exId)?.muscle).filter(Boolean))],savedAt:new Date().toISOString(),custom:true};
+    if(t)all[all.indexOf(t)]=plan;else all.push(plan);
+    DB.set('savedPlans',all);schedSync();o.remove();App.toast(t?'Workout updated ✓ (Saved tab)':'Saved ✓ Find it in the Saved tab');
+  };
+  upd();
+}
+App.saveBuildAsTemplate=()=>saveSheet('build');
+App.saveAsTemplate=()=>saveSheet('live');
+
+// ---------- Exercise guides & images (free-exercise-db, public domain) ----------
+const FED={
+  list:null,base:'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/',
+  async load(){
+    if(this.list)return this.list;
+    try{const c=localStorage.getItem('fed_v1');if(c)return this.list=JSON.parse(c)}catch{}
+    const d=await(await fetch('https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/dist/exercises.json')).json();
+    this.list=d.map(x=>({id:x.id,n:x.name,i:x.instructions||[],c:(x.images||[]).length}));
+    try{localStorage.setItem('fed_v1',JSON.stringify(this.list))}catch{}
+    return this.list;
+  },
+  tok:s=>new Set(s.toLowerCase().replace(/ez[- ]?bar/g,'ezbar').replace(/dumbbells?/g,'dumbbell').replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(t=>t&&!['the','with','on','a'].includes(t))),
+  match(ex){
+    const a=this.tok(ex.name);let best=null,bs=0;
+    for(const f of this.list){const b=this.tok(f.n);let n=0;a.forEach(t=>{if(b.has(t))n++});const s=n/(a.size+b.size-n);if(s>bs){bs=s;best=f}}
+    return bs>=.6?best:null;
+  },
+};
+const _sd=App.showExerciseDetail.bind(App);
+App.showExerciseDetail=function(id){
+  _sd(id);const ex=getExercise(id),ov=[...document.querySelectorAll('.overlay')].pop();if(!ex||!ov)return;
+  const gen=[...ov.querySelectorAll('div')].find(d=>d.children.length===0&&d.textContent.trim()===App.getExerciseDesc(ex));if(!gen)return;
+  const q=encodeURIComponent(ex.name);
+  const box=document.createElement('div');box.style.marginBottom='14px';
+  box.innerHTML=`<div id="fedBody" class="ll-note" style="margin-bottom:8px">Loading guide…</div><div style="display:flex;gap:8px"><a class="btn btn-s btn-sm" style="flex:1;text-decoration:none" target="_blank" href="https://www.youtube.com/results?search_query=${q}+proper+form">▶ Video</a><a class="btn btn-s btn-sm" style="flex:1;text-decoration:none" target="_blank" href="https://www.google.com/search?tbm=isch&q=${q}+exercise">🖼 More images</a></div>`;
+  gen.after(box);
+  FED.load().then(()=>{
+    const f=FED.match(ex),b=box.querySelector('#fedBody');if(!b)return;
+    if(!f){b.textContent='No step-by-step guide for this one yet — try the video or image links.';return}
+    gen.style.display='none';
+    b.className='';
+    b.innerHTML=`${f.c?`<div class="ll-imgs">${Array.from({length:Math.min(f.c,2)},(_,k)=>`<img loading="lazy" alt="${esc(ex.name)} step ${k+1}" src="${FED.base}${f.id}/${k}.jpg">`).join('')}</div>`:''}
+      <ol class="ll-how">${f.i.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><div class="ll-note">Guide & photos: free-exercise-db (public domain) · matched “${esc(f.n)}”</div>`;
+  }).catch(()=>{const b=box.querySelector('#fedBody');if(b)b.textContent='Couldn’t load the guide (offline?). Video and image links still work.'});
+};
+
+// ---------- Richer profiles & friends ----------
+const avatar=(d,sz=44)=>d.photo?`<img src="${d.photo}" style="width:${sz}px;height:${sz}px;border-radius:50%;object-fit:cover;flex-shrink:0">`:`<div class="avatar" style="width:${sz}px;height:${sz}px;font-size:${sz*.5}px;background:var(--accent-dim)">${esc(d.emoji||'💪')}</div>`;
+Social.stats=function(pid){
+  const hist=(DB.get('workoutHistory')||[]).filter(w=>w.profileId===pid);
+  const day=w=>String(w.date||w.endTime||'').slice(0,10),days=new Set(hist.map(day));
+  let vol=0;const best={},mus={};
+  hist.forEach(w=>(w.exercises||[]).forEach(e=>{const x=getExercise(e.exId);if(x)mus[x.muscle]=(mus[x.muscle]||0)+1;
+    (e.sets||[]).forEach(s=>{if(!s.completed)return;const wt=+s.weight||0,r=+s.reps||0;vol+=wt*r;const e1=wt*(1+r/30);if(wt&&(!best[e.exId]||e1>best[e.exId].e))best[e.exId]={e:e1,w:wt,r}})}));
+  const wk=d=>Math.floor((Date.parse(d)+864e5*3)/(7*864e5)),weeks=new Set([...days].filter(Boolean).map(wk));
+  let cw=wk(new Date().toISOString().slice(0,10)),streak=0;if(!weeks.has(cw))cw--;while(weeks.has(cw)){streak++;cw--}
+  const week=[...days].filter(d=>Date.now()-Date.parse(d)<7*864e5).length;
+  const top=Object.entries(best).sort((a,b)=>b[1].e-a[1].e).slice(0,3).map(([id,b])=>({n:(getExercise(+id)||{}).name||'?',w:b.w,r:b.r}));
+  const fm=Object.entries(mus).sort((a,b)=>b[1]-a[1])[0];
+  return{stats:{n:hist.length,v:Math.round(vol),wk:week,sw:streak,fm:fm?fm[0]:''},top};
+};
+Social.summary=function(){
+  const pid=App.state.profileId,p=(DB.get('profiles')||[]).find(x=>x.id===pid)||{};
+  const ws=(DB.get('workoutHistory')||[]).filter(w=>w.profileId===pid).sort((a,b)=>String(b.endTime||b.date).localeCompare(String(a.endTime||a.date))).slice(0,15).map(w=>{
+    let s=0,v=0;const x=[];(w.exercises||[]).forEach(e=>{const ex=getExercise(e.exId);if(ex)x.push(ex.name);(e.sets||[]).forEach(t=>{if(t.completed){s++;v+=(+t.weight||0)*(+t.reps||0)}})});
+    return{d:w.endTime||w.date,n:w.name||'Workout',m:Math.round((w.duration||0)/60),s,v:Math.round(v),x:x.slice(0,6)}});
+  return{v:2,name:p.name||'Lifter',emoji:p.emoji||'💪',photo:p.photo||'',bio:p.bio||'',...Social.stats(pid),updated:new Date().toISOString(),workouts:ws};
+};
+function thumb(file){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d'),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);res(c.toDataURL('image/jpeg',.72))};im.src=URL.createObjectURL(file)})}
+const statGrid=s=>`<div class="stat-grid" style="margin:10px 0">${[[s.n,'Workouts'],[(s.v>=1000?Math.round(s.v/100)/10+'k':s.v),'Lbs lifted'],[s.sw+' wk','Streak'],[s.wk,'This week']].map(([v,l])=>`<div class="stat-card"><div class="stat-val">${v}</div><div class="stat-lbl">${l}</div></div>`).join('')}</div>`;
+const topList=t=>t&&t.length?`<div class="ll-h">Best lifts</div>${t.map(x=>`<div class="ri" style="padding:8px 0"><div class="ri-c"><div class="ri-t">${esc(x.n)}</div></div><div class="ri-r">${x.w} lbs × ${x.r}</div></div>`).join('')}`:'';
+LL2.editProfile=()=>{
+  const profs=DB.get('profiles')||[],p=profs.find(x=>x.id===App.state.profileId);if(!p)return;let photo=p.photo||'';
+  const o=sheet('Edit public profile',`<div style="text-align:center"><div id="epAv">${avatar({photo,emoji:p.emoji},84)}</div><label class="btn btn-s btn-sm" style="margin-top:8px">📷 Choose photo<input type="file" accept="image/*" id="epF" hidden></label>${photo?'<button class="btn-g" id="epRm">Remove</button>':''}</div>
+    <div class="fgrp"><label class="f-lbl">Name</label><input id="epN" value="${esc(p.name)}" maxlength="24"></div>
+    <div class="fgrp"><label class="f-lbl">Bio</label><input id="epB" value="${esc(p.bio||'')}" maxlength="80" placeholder="Goal, split, gym…"></div>
+    <div class="ll-note">Friends see your name, photo, bio, stats and recent workouts — only if sharing is on.</div><button class="btn btn-p btn-full" id="epS" style="margin-top:12px">Save</button>`);
+  o.querySelector('#epF').onchange=async e=>{if(e.target.files[0]){photo=await thumb(e.target.files[0]);o.querySelector('#epAv').innerHTML=avatar({photo},84)}};
+  const rm=o.querySelector('#epRm');if(rm)rm.onclick=()=>{photo='';o.querySelector('#epAv').innerHTML=avatar({emoji:p.emoji},84)};
+  o.querySelector('#epS').onclick=()=>{p.name=o.querySelector('#epN').value.trim()||p.name;p.bio=o.querySelector('#epB').value.trim();p.photo=photo;DB.set('profiles',profs);schedSync();Social.publish();o.remove();App.render()};
+};
+LL2.friend=g=>{
+  const f=(DB.get('friends')||[]).find(x=>x.g===g),d=(DB.get('friendCache')||{})[g]||f;if(!f)return;
+  const s=d.stats||{n:0,v:0,wk:0,sw:0};
+  sheet(esc(d.name||f.n),`<div style="display:flex;gap:12px;align-items:center">${avatar(d,64)}<div><div style="font-size:18px;font-weight:700">${esc(d.name||f.n)}</div><div class="ll-note">${esc(d.bio||'')}${d.stats&&d.stats.fm?` · Favors ${esc(d.stats.fm)}`:''}</div></div></div>${d.stats?statGrid(s):''}${topList(d.top)}
+    <div class="ll-h">Recent workouts</div>${(d.workouts||[]).slice(0,6).map(w=>`<div class="ri" style="padding:8px 0"><div class="ri-c"><div class="ri-t">${esc(w.n)}</div><div class="ri-s">${fmtDate(w.d)} · ${w.s} sets · ${w.v.toLocaleString()} lbs</div></div></div>`).join('')||'<div class="ll-note">Nothing yet.</div>'}
+    <button class="btn btn-d btn-full btn-sm" style="margin-top:14px" onclick="LL2.removeFriend('${g}')">Remove friend</button>`);
+};
+LL2.addFriend=()=>{sheet('Add a friend',`<div class="ll-note" style="margin-bottom:10px">Scan their code, or show them yours.</div><button class="btn btn-p btn-full" onclick="document.querySelector('.overlay').remove();LL2.scanFriend()">📷 Scan friend’s code</button><button class="btn btn-s btn-full" style="margin-top:8px" onclick="document.querySelector('.overlay').remove();LL2.pasteFriend()">📋 Paste a code or link</button><div class="ll-h">Your code</div>${Social.on()?qr(Social.code())+'<button class="btn btn-s btn-full btn-sm" style="margin-top:10px" onclick="LL2.sendFriend()">📤 Send my code</button>':'<div class="ll-note">Turn on sharing first to get your code.</div>'}`)};
+App.renderFriends=function(m,hT){
+  hT.textContent='Friends';
+  const c=GH.creds(),fr=DB.get('friends')||[],cache=DB.get('friendCache')||{};
+  if(!c){m.innerHTML=`<div class="empty"><span class="empty-ico">👥</span><div class="empty-t">Friends need sync</div><div class="empty-s">Friends share through your private GitHub sync. Set it up once (2 minutes).</div><button class="btn btn-p" style="margin-top:16px" onclick="App.openGHSetup()">Set up sync</button></div>`;return}
+  const me=Social.summary(),feed=fr.flatMap(f=>((cache[f.g]||{}).workouts||[]).map(w=>({f:{...f,...cache[f.g]},w}))).sort((a,b)=>String(b.w.d).localeCompare(String(a.w.d))).slice(0,30);
+  m.innerHTML=`<div style="padding:12px 16px">
+    <div class="ll-card"><div style="display:flex;gap:12px;align-items:center">${avatar(me,60)}<div style="flex:1;min-width:0"><div style="font-size:18px;font-weight:700">${esc(me.name)}</div><div class="ll-note">${esc(me.bio||'Add a bio so friends know who you are')}</div></div><button class="btn btn-s btn-xs" onclick="LL2.editProfile()">Edit</button></div>${statGrid(me.stats)}
+      ${Social.on()?`<div style="display:flex;gap:8px"><button class="btn btn-p btn-sm" style="flex:1" onclick="LL2.addFriend()">➕ Add friend</button><button class="btn btn-s btn-sm" style="flex:1" onclick="LL2.pickPlan()">📤 Text a workout</button></div>`
+      :`<div class="ll-note" style="margin-bottom:8px">Sharing is off. Friends would see your name, photo, bio, stats and last 15 workouts — nothing else.</div><button class="btn btn-p btn-full" onclick="LL2.enableShare()">Turn on sharing</button>`}</div>
+    ${fr.length?`<div class="ll-h">Friends · ${fr.length}</div><div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:6px">${fr.map(f=>{const d={...f,...cache[f.g]};return `<div class="ll-fr" onclick="LL2.friend('${f.g}')">${avatar(d,52)}<span>${esc(d.name||f.n)}</span></div>`}).join('')}</div>
+      <div class="ll-h">Recent activity</div>${feed.length?feed.map(({f,w})=>`<div class="ll-card" style="margin-bottom:8px;cursor:pointer" onclick="LL2.friend('${f.g}')"><div style="display:flex;gap:10px;align-items:center">${avatar(f,36)}<div style="flex:1"><b>${esc(f.name||f.n)}</b> · ${esc(w.n)}<div class="ll-note">${fmtDate(w.d)} · ${w.m?w.m+' min · ':''}${w.s} sets · ${w.v.toLocaleString()} lbs</div></div></div>${w.x&&w.x.length?`<div class="ll-note" style="margin-top:6px">${w.x.map(esc).join(' · ')}</div>`:''}</div>`).join(''):'<div class="ll-note">No workouts yet — they’ll show up after your friends train.</div>'}`
+    :`<div class="empty-s" style="text-align:center;padding:20px">No friends yet. Tap <b>Add friend</b> to scan a code.</div>`}</div>`;
+  if(fr.length&&Date.now()-(App._frT||0)>60000){App._frT=Date.now();Promise.all(fr.map(f=>Social.fetch(f))).then(()=>{if(App.state.view==='friends')App.render()})}
+};
+
 // ---------- Boot ----------
 document.addEventListener('DOMContentLoaded',()=>{
-  history.replaceState({v:'home'},'');
+  history.replaceState({v:'home',i:0},'');
   setTimeout(()=>{
-    if(location.hash.length>2){const h=location.href;history.replaceState({v:'home'},'',base());handleCode(h);return}
+    if(location.hash.length>2){const h=location.href;history.replaceState({v:'home',i:0},'',base());handleCode(h);return}
     if(!DB.get('onboarded')&&!DB.get('workoutHistory',[]).length)onboard();else DB.set('onboarded',true);
   },350);
 });
