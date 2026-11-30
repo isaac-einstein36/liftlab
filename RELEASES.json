@@ -1,5 +1,12 @@
 [
  {
+  "version": "2.0.0",
+  "date": "2026-11-29",
+  "notes": [
+    "New: friend interface and workout sharing",
+    "New: improved usability"
+},
+ {
   "version": "1.5.4",
   "date": "2026-05-14",
   "notes": [
