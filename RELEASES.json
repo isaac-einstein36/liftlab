@@ -1,5 +1,12 @@
 [
   {
+  "version": "2.5.0",
+  "date": "2026-12-03",
+  "notes": [
+    "New: workout visibility for friends",
+    "New: two-way friend request"
+},
+  {
   "version": "2.3.0",
   "date": "2026-11-30",
   "notes": [
