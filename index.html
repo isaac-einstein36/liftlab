@@ -368,6 +368,20 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
 #main.pg>*{animation:pgIn .38s cubic-bezier(.2,.8,.2,1) both}
 #main.pg>*:nth-child(2){animation-delay:.04s}#main.pg>*:nth-child(3){animation-delay:.08s}#main.pg>*:nth-child(4){animation-delay:.12s}#main.pg>*:nth-child(5){animation-delay:.16s}#main.pg>*:nth-child(n+6){animation-delay:.2s}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* lower dock */
+:root{--dock-b:max(6px,calc(env(safe-area-inset-bottom,0px) - 22px))}
+#nav{bottom:var(--dock-b)!important;height:58px!important;border-radius:22px}
+#main{padding-bottom:calc(58px + var(--dock-b) + 20px)!important}
+.toast{bottom:calc(58px + var(--dock-b) + 16px)!important}
+body::after{height:calc(var(--dock-b) + 78px)!important}
+
+.lib-row{display:flex;gap:12px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;margin:0 -2px}
+.lib-row::-webkit-scrollbar{display:none}
+.lib-card{flex:0 0 152px;min-height:136px;border-radius:20px;padding:14px;color:#fff;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;box-shadow:0 12px 28px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.18) inset;transition:transform .15s}
+.lib-card:active{transform:scale(.96)}
+.lib-t{font-weight:800;font-size:15px;line-height:1.2;letter-spacing:-.3px}
+.lib-s{font-size:11px;opacity:.82}
 </style>
 </head>
 <body>
@@ -404,7 +418,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
 // LiftLab — Full Workout Tracker App
 // ============================================================
 const LL_EMO_ALL=['💪','🏋️','🔥','⚡','🥊','🎯','🌟','🏆','💎','👑','🦾','🧠','❤️','💯','🚀','🌙','☀️','🌈','⭐','✨','🏃','🚴','🏊','🤸','🧘','🤼','🥋','⛹️','🏄','🧗','🏔️','🛡️','⚔️','🎽','🥇','🎖️','🦁','🐯','🐺','🐉','🦅','🦍','🐻','🐂','🦈','🐍','🦏','🦬','🍗','🥩','🥑','🍌','🥚','🍎','☕','🍺','💧','🧊','🌋','🌪️','🌊','🪨','⛓️','🔩','🎸','🎧','📈','💥','😤','😎','🫡','🙌','👊','🤝','🧨','🔱','🪽'];
-const CURRENT_VERSION = '2.3.0';
+const CURRENT_VERSION = '2.5.0';
 const RELEASES_URL = '';
 
 // ---- Exercise Database (injected) ----
@@ -7454,6 +7468,7 @@ App.render=function(){
     <div class="ri" onclick="App.openGHSetup()"><div class="ri-ico" style="background:var(--accent-dim)">☁️</div><div class="ri-c"><div class="ri-t">Sync & link devices</div><div class="ri-s">${GH.creds()?'Connected · '+GH.lastSync():'Scan a QR or connect GitHub'}</div></div><div class="ri-r">›</div></div>
     <div class="ri" onclick="App.nav('friends')"><div class="ri-ico" style="background:var(--green-dim)">👥</div><div class="ri-c"><div class="ri-t">Friends</div><div class="ri-s">Share workouts & see activity</div></div><div class="ri-r">›</div></div>
     <div class="ri" onclick="LL2.pickPlan()"><div class="ri-ico" style="background:var(--amber-dim)">📤</div><div class="ri-c"><div class="ri-t">Text a workout</div><div class="ri-s">Send a plan as a link</div></div><div class="ri-r">›</div></div>
+    <div class="ri" onclick="LL5.lib()"><div class="ri-ico" style="background:var(--accent-dim)">🌐</div><div class="ri-c"><div class="ri-t">Workout library</div><div class="ri-s">${LL5.summary()}</div></div><div class="ri-r">›</div></div>
     <div class="ri" onclick="LL2.replay()"><div class="ri-ico" style="background:var(--teal-dim)">🎓</div><div class="ri-c"><div class="ri-t">Replay tutorial</div></div><div class="ri-r">›</div></div></div></div>`);
   if(this.state.view==='plans')hB.insertAdjacentHTML('afterbegin','<button class="icon-btn" title="Share a workout" onclick="LL2.pickPlan()" style="margin-right:4px">📤</button>');
 };
@@ -7863,14 +7878,14 @@ function plBody(){
     if(q&&!list.length)return '';
     const isOpen=q||open.has(f);
     return `<div style="margin-bottom:12px"><div class="pl-head" data-folder="${esc(f)}"><span>${isOpen?'📂':'📁'}</span><b style="flex:1">${esc(f)}</b><span class="ll-note">${list.length}</span>${f!==UNC?`<button class="pl-b" data-act="renf" data-folder="${esc(f)}">✏️</button>`:''}<span style="color:var(--t3);display:inline-block;transform:rotate(${isOpen?90:0}deg)">›</span></div>
-      ${isOpen?`<div class="pl-list">${list.map(p=>`<div class="pl-row" draggable="true" data-id="${p.id}" data-from="${esc(f)}"><div style="font-size:24px">${esc(p.emoji||'💪')}</div><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700">${esc(p.name)}</div><div class="ll-note">${(p.exercises||[]).length} exercises · ${esc((p.muscles||[]).join(', ')||'Mixed')}</div></div>
+      ${isOpen?`<div class="pl-list">${list.map(p=>`<div class="pl-row" draggable="true" data-id="${p.id}" data-from="${esc(f)}"><div style="font-size:24px">${esc(p.emoji||'💪')}</div><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700">${esc(p.name)}</div><div class="ll-note">${(p.exercises||[]).length} exercises · ${esc((p.muscles||[]).join(', ')||'Mixed')}${isShared(p)?' · 🌐 shared':''}</div></div>
         <button class="pl-b" data-act="share" data-id="${p.id}">📤</button><button class="pl-b" data-act="move" data-id="${p.id}">📁</button><button class="pl-b" data-act="edit" data-id="${p.id}">✏️</button><button class="pl-b" data-act="del" data-id="${p.id}">🗑</button></div>`).join('')||'<div class="ll-note" style="padding:14px;text-align:center">Empty — drag a workout here</div>'}</div>`:''}</div>`;
   }).join('');
   return html||'<div class="empty"><span class="empty-ico">🔍</span><div class="empty-t">No matches</div></div>';
 }
 App.renderSavedPlans=function(m,hT,hB){
   hT.textContent='Saved Workouts';
-  hB.innerHTML=`<button class="icon-btn" title="New folder" onclick="LL4.newFolder()" style="margin-right:4px">📁</button><button class="icon-btn" title="Import" onclick="App.openImportWorkouts()"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>`;
+  hB.innerHTML=`<button class="icon-btn" title="Share with friends" onclick="LL5.lib()" style="margin-right:4px">🌐</button><button class="icon-btn" title="New folder" onclick="LL4.newFolder()" style="margin-right:4px">📁</button><button class="icon-btn" title="Import" onclick="App.openImportWorkouts()"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>`;
   if(!(DB.get('savedPlans')||[]).length&&!folderNames().length){m.innerHTML=`<div class="empty" style="margin-top:60px"><span class="empty-ico">📋</span><div class="empty-t">No saved workouts yet</div><div class="empty-s">Build a workout and tap the save icon.</div><button class="btn btn-p" style="margin-top:16px" onclick="App.nav('build')">Build a workout</button></div>`;return}
   m.innerHTML=`<div style="padding:12px 16px"><div class="sb" style="margin:0 0 10px"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><input type="text" placeholder="Search workouts or exercises…" value="${esc(App.state.plQ||'')}" oninput="App.state.plQ=this.value;LL4.redraw()"></div><div class="ll-note" style="margin-bottom:10px">Tip: press and hold a workout, then drag it onto a folder.</div><div id="plBody">${plBody()}</div></div>`;
   dragInit(m);
@@ -8091,6 +8106,204 @@ App.render=function(){
   Together.draw();
 };
 
+// ---------- Two-way friend requests ----------
+Social._ct=0;
+Social.add=async function(raw){
+  try{
+    const o=JSON.parse(b64d(raw.replace(/^LLF1-/,'')));if(!o.g)throw 0;
+    if(!GH.creds()){App.toast('Connect sync first to add friends');App.openGHSetup();return}
+    if(!Social.on()){
+      if(!confirm('Adding a friend also shares your name, photo, bio and recent workouts with them. You can turn sharing off anytime in Friends. Continue?'))return;
+      DB.set('share_on',true);
+    }
+    const fr=DB.get('friends')||[];
+    if(!fr.find(f=>f.g===o.g)){fr.push({g:o.g,n:o.n||'Friend',e:o.e||'💪',ann:0});DB.set('friends',fr)}
+    DB.set('friendReqs',(DB.get('friendReqs')||[]).filter(r=>r.g!==o.g));
+    document.querySelectorAll('.overlay').forEach(x=>x.remove());
+    await Social.publish();await Social.fetch(o);await Social.announce();
+    schedSync();App.toast(`Added ${o.n||'friend'} — they’ll get your request too 🎉`);App.nav('friends');
+  }catch{App.toast('That friend code didn’t work')}
+};
+Social.announce=async function(){
+  const mine=DB.get('share_gist_id');if(!GH.creds()||!mine)return;
+  const fr=DB.get('friends')||[];let ch=false;
+  for(const f of fr){
+    if(f.ann)continue;
+    try{
+      const s=Social.summary();
+      await GHX.api('/gists/'+f.g+'/comments',{method:'POST',body:JSON.stringify({body:'LLFRIEND '+JSON.stringify({g:mine,n:s.name,e:s.emoji})})});
+      f.ann=1;ch=true;
+    }catch(e){if(e.status===404||e.status===403){f.ann=1;ch=true}}
+  }
+  if(ch)DB.set('friends',fr);
+};
+Social.checkReqs=async function(force){
+  const id=DB.get('share_gist_id'),cur=()=>(DB.get('friendReqs')||[]).filter(r=>!(DB.get('friends')||[]).some(f=>f.g===r.g)).length;
+  if(!id||!GH.creds())return cur();
+  if(!force&&Date.now()-this._ct<45000)return cur();this._ct=Date.now();
+  try{
+    const cs=await GHX.api('/gists/'+id+'/comments?per_page=100');
+    const fr=DB.get('friends')||[],ign=DB.get('friendIgnored')||[],rq=DB.get('friendReqs')||[];let ch=false;
+    cs.forEach(c=>{
+      if(!String(c.body).startsWith('LLFRIEND '))return;
+      try{const j=JSON.parse(c.body.slice(9));
+        if(!j.g||j.g===id||fr.some(f=>f.g===j.g)||ign.includes(j.g)||rq.some(r=>r.g===j.g))return;
+        rq.push({g:j.g,n:String(j.n||'Friend').slice(0,24),e:String(j.e||'💪').slice(0,4)});ch=true}catch{}
+    });
+    if(ch)DB.set('friendReqs',rq);
+  }catch(e){console.warn('reqs',e)}
+  return cur();
+};
+Social.accept=async function(g){
+  const rq=(DB.get('friendReqs')||[]).find(r=>r.g===g);if(!rq)return;
+  if(!Social.on()){
+    if(!confirm('Accepting also shares your name, photo, bio and recent workouts with them. Continue?'))return;
+    DB.set('share_on',true);await Social.publish();
+  }
+  const fr=DB.get('friends')||[];if(!fr.find(f=>f.g===g))fr.push({g,n:rq.n,e:rq.e,ann:1});DB.set('friends',fr);
+  DB.set('friendReqs',(DB.get('friendReqs')||[]).filter(r=>r.g!==g));
+  await Social.fetch({g});schedSync();App.toast(`You and ${rq.n} are now friends 🎉`);App.render();
+};
+Social.ignore=g=>{
+  DB.set('friendReqs',(DB.get('friendReqs')||[]).filter(r=>r.g!==g));
+  DB.set('friendIgnored',[...(DB.get('friendIgnored')||[]),g]);App.render();
+};
+const _es=LL2.enableShare;
+LL2.enableShare=async()=>{DB.set('share_on',true);App.toast('Setting up…');await Social.publish();await Social.announce();App.render()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rq]');if(!b)return;b.dataset.rq==='a'?Social.accept(b.dataset.g):Social.ignore(b.dataset.g)});
+const reqCard=()=>{
+  const fr=DB.get('friends')||[],rq=(DB.get('friendReqs')||[]).filter(r=>!fr.some(f=>f.g===r.g));if(!rq.length)return '';
+  return `<div id="llReq" class="ll-card" style="margin-bottom:10px;border-color:var(--accent)"><div class="ll-h" style="margin-top:0">Friend requests</div>${rq.map(r=>`<div style="display:flex;align-items:center;gap:10px;padding:6px 0"><span style="font-size:26px">${esc(r.e)}</span><div style="flex:1;min-width:0"><b>${esc(r.n)}</b><div class="ll-note">wants to be friends</div></div><button class="btn btn-p btn-xs" data-rq="a" data-g="${r.g}">Accept</button><button class="btn-g" data-rq="i" data-g="${r.g}">Ignore</button></div>`).join('')}</div>`;
+};
+const _r3=App.render.bind(App);
+App.render=function(){
+  _r3();
+  const v=this.state.view,m=$id('main');if(!m)return;
+  if(v==='friends'){
+    const pad=m.firstElementChild;if(pad&&!m.querySelector('#llReq'))pad.insertAdjacentHTML('afterbegin',reqCard());
+    Social.announce();
+    Social.checkReqs().then(()=>{if(App.state.view==='friends'&&!m.querySelector('#llReq')&&reqCard())App.render()});
+  }
+  if(v==='home'){
+    const n=(DB.get('friendReqs')||[]).filter(r=>!(DB.get('friends')||[]).some(f=>f.g===r.g)).length,sp=m.querySelector('#llFr span');
+    if(sp&&n)sp.textContent=`${n} request${n>1?'s':''} waiting ›`;
+  }
+};
+const reqPing=()=>Social.checkReqs(true).then(n=>{if(n){App.toast(`${n} friend request${n>1?'s':''} waiting 👥`);if(App.state.view==='home'||App.state.view==='friends')App.render()}});
+document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{reqPing();Social.announce()},2500));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)Social.checkReqs().then(n=>{if(n&&App.state.view==='friends')App.render()})});
+
+// ---------- Workout library: share saved workouts with friends like playlists ----------
+const shareMode=()=>DB.get('plan_share_mode')||'off';
+const isShared=p=>{const m=shareMode();return m==='all'||(m==='selected'&&!!p.shared)};
+Social.library=function(){
+  const plans=(DB.get('savedPlans')||[]).filter(isShared).map(p=>({id:p.id,n:p.name,em:p.emoji||'💪',f:planFolders(p).find(x=>x!==UNC)||'',
+    e:(p.exercises||[]).map(e=>[(getExercise(e.exId)||{}).name,(e.sets||[]).length||3]).filter(x=>x[0]),u:p.savedAt||''})).filter(p=>p.e.length);
+  return{v:1,plans};
+};
+Social.publish=async function(){
+  if(!GH.creds()||!this.on())return;
+  const files={'liftlab-profile.json':{content:JSON.stringify(this.summary())},'liftlab-workouts.json':{content:JSON.stringify(this.library())}};
+  try{
+    const id=DB.get('share_gist_id');
+    if(id)await GHX.api('/gists/'+id,{method:'PATCH',body:JSON.stringify({files})});
+    else{const g=await GHX.api('/gists',{method:'POST',body:JSON.stringify({description:'LiftLab shared profile',public:false,files})});DB.set('share_gist_id',g.id);GH.push()}
+  }catch(e){console.warn('publish',e)}
+};
+Social.stop=async function(){
+  const id=DB.get('share_gist_id');DB.set('share_on',false);
+  if(id&&GH.creds()){try{await GHX.api('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{'liftlab-profile.json':{content:JSON.stringify({v:2,name:'Private',emoji:'🔒',workouts:[]})},'liftlab-workouts.json':{content:JSON.stringify({v:1,plans:[]})}}})})}catch(e){console.warn(e)}}
+  schedSync();
+};
+Social.fetch=async function(f){
+  try{
+    const t=(GH.creds()||{}).token;
+    const r=await fetch('https://api.github.com/gists/'+f.g,{headers:t?{Authorization:'token '+t}:{}});
+    if(!r.ok)throw 0;const g=await r.json();
+    const d=JSON.parse(g.files['liftlab-profile.json'].content);
+    try{d.lib=JSON.parse(g.files['liftlab-workouts.json'].content).plans||[]}catch{d.lib=[]}
+    const c=DB.get('friendCache')||{};c[f.g]=d;DB.set('friendCache',c);return d;
+  }catch{return null}
+};
+let pubT;const pubSoon=()=>{clearTimeout(pubT);pubT=setTimeout(()=>{Social.publish();schedSync()},1200)};
+function libSheet(){
+  const S={q:'',f:'All'};
+  const o=sheet('🌐 Workout library',`<div class="ll-note" style="margin-bottom:12px">Let friends browse your saved workouts like playlists and add the ones they like. They only see what you choose, and can’t change yours.</div>
+    <div class="seg">${[['off','Off'],['selected','Selected'],['all','All']].map(([k,l])=>`<button class="seg-b" data-lm="${k}">${l}</button>`).join('')}</div>
+    <div id="lbCtl"></div><div id="lbList"></div>
+    <button class="btn btn-d btn-full btn-sm" style="margin-top:18px" id="lbStop">Stop sharing everything with friends</button>`);
+  const q=s=>o.querySelector(s);
+  const drawCtl=()=>{
+    const mode=shareMode();o.querySelectorAll('[data-lm]').forEach(b=>b.classList.toggle('on',b.dataset.lm===mode));
+    q('#lbCtl').innerHTML=mode==='selected'?`<input id="lbQ" placeholder="🔍 Search workouts…" style="margin:12px 0 4px"><div class="fc" style="padding:6px 0">${['All',...folderNames(),UNC].map(f=>`<div class="fc-chip ${f===S.f?'on':''}" data-lf="${esc(f)}">${esc(f)}</div>`).join('')}</div><div class="ll-note" id="lbCnt" style="margin-bottom:6px"></div>`:'';
+    const qi=q('#lbQ');if(qi)qi.oninput=e=>{S.q=e.target.value.toLowerCase();drawList()};
+  };
+  const shown=()=>(DB.get('savedPlans')||[]).filter(p=>(S.f==='All'||planFolders(p).includes(S.f))&&(!S.q||planText(p).includes(S.q)));
+  const drawList=()=>{
+    const mode=shareMode(),ps=DB.get('savedPlans')||[];
+    if(mode==='off'){q('#lbList').innerHTML='<div class="ll-note" style="margin-top:12px">Nothing is visible to friends right now.</div>';return}
+    if(mode==='all'){q('#lbList').innerHTML=`<div class="ll-note" style="margin-top:12px">All ${ps.length} saved workouts are visible — including ones you save later.</div>`;return}
+    const r=shown();q('#lbCnt').innerHTML=`${ps.filter(p=>p.shared).length} of ${ps.length} shared · <a data-ls="1" style="color:var(--accent2)">Select shown</a> · <a data-ls="0" style="color:var(--accent2)">None</a>`;
+    q('#lbList').innerHTML=r.map(p=>`<div class="ll-opt ${p.shared?'on':''}" data-lt="${p.id}"><span>${p.shared?'✅':'⬜️'}</span><span style="font-size:20px">${esc(p.emoji||'📋')}</span><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><div class="ll-note">${(p.exercises||[]).length} exercises · ${esc(planFolders(p).join(', '))}</div></div></div>`).join('')||'<div class="ll-note">No matches</div>';
+  };
+  o.addEventListener('click',e=>{
+    const m=e.target.closest('[data-lm]');
+    if(m){const k=m.dataset.lm;if(k!=='off'&&!Social.on()){if(!confirm('Sharing also lets friends see your name, photo, bio and recent workouts. You can stop anytime. Continue?'))return;DB.set('share_on',true)}
+      DB.set('plan_share_mode',k);drawCtl();drawList();pubSoon();return}
+    const f=e.target.closest('[data-lf]');if(f){S.f=f.dataset.lf;o.querySelectorAll('[data-lf]').forEach(x=>x.classList.toggle('on',x===f));drawList();return}
+    const t=e.target.closest('[data-lt]');if(t){const ps=DB.get('savedPlans')||[],p=ps.find(x=>x.id===t.dataset.lt);if(p){p.shared=!p.shared;DB.set('savedPlans',ps);drawList();pubSoon()}return}
+    const s=e.target.closest('[data-ls]');if(s){const on=s.dataset.ls==='1',ids=new Set(shown().map(p=>p.id)),ps=DB.get('savedPlans')||[];ps.forEach(p=>{if(ids.has(p.id))p.shared=on});DB.set('savedPlans',ps);drawList();pubSoon()}
+  });
+  q('#lbStop').onclick=async()=>{if(!confirm('Hide your profile and workouts from all friends? Your friend list stays.'))return;await Social.stop();o.remove();App.toast('Sharing stopped');App.render()};
+  drawCtl();drawList();
+}
+// ----- browsing friends' workouts -----
+const hasPlan=(g,id)=>(DB.get('savedPlans')||[]).some(p=>p.src&&p.src.g===g&&p.src.id===id);
+const libOf=g=>((DB.get('friendCache')||{})[g]||{}).lib||[];
+const byName=g=>{const f=(DB.get('friends')||[]).find(x=>x.g===g)||{};return((DB.get('friendCache')||{})[g]||{}).name||f.n||'Friend'};
+function addLibPlan(g,p,folder){
+  const all=allExercises(),ex=p.e.map(([n,s])=>{const x=all.find(a=>a.name.toLowerCase()===String(n).toLowerCase());return x&&{exId:x.id,sets:Array.from({length:s||3},()=>({weight:'',reps:'',completed:false,note:''}))}}).filter(Boolean);
+  if(!ex.length)return false;
+  const ps=DB.get('savedPlans')||[];let name=p.n,k=2;while(ps.some(x=>x.name.toLowerCase()===name.toLowerCase()))name=`${p.n} (${k++})`;
+  const fo=folder===UNC?[]:[folder];
+  ps.push({id:uuid(),name,emoji:p.em||'💪',exercises:ex,muscles:[...new Set(ex.map(e=>getExercise(e.exId)?.muscle).filter(Boolean))],folders:fo,folder:fo[0]||null,savedAt:new Date().toISOString(),custom:true,imported:true,src:{g,id:p.id}});
+  DB.set('savedPlans',ps);return true;
+}
+function libPreview(g,id){
+  const p=libOf(g).find(x=>x.id===id);if(!p)return;const by=byName(g),all=allExercises();
+  const rows=p.e.map(([n,s])=>({n,s,x:all.find(a=>a.name.toLowerCase()===String(n).toLowerCase())})),added=hasPlan(g,id),def=`From ${by}`;
+  const folders=[def,...folderNames().filter(x=>x!==def),UNC];
+  const o=sheet(`${esc(p.em||'💪')} ${esc(p.n)}`,`<div class="ll-note" style="margin-bottom:6px">by ${esc(by)} · ${rows.length} exercises</div>${rows.map(r=>`<div class="ri" style="padding:8px 0"><div class="ri-c"><div class="ri-t">${esc(r.n)}</div></div><div class="ri-r">${r.s} sets${r.x?'':' · ✗'}</div></div>`).join('')}
+    <div class="fgrp" style="margin-top:12px"><label class="f-lbl">Add to folder</label><select id="lpF">${folders.map(f=>`<option>${esc(f)}</option>`).join('')}</select></div>
+    <button class="btn btn-p btn-full" id="lpA">${added?'✓ Already added — add another copy':'➕ Add to my workouts'}</button>`);
+  o.querySelector('#lpA').onclick=()=>{if(addLibPlan(g,p,o.querySelector('#lpF').value)){schedSync();o.remove();App.toast('Added to Saved ✓');if(App.state.view==='friends'||App.state.view==='plans')App.render()}else App.toast('None of these exercises are in your library')};
+}
+const hue=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7);
+const libCard=(g,p,by)=>{const h=hue(p.n);return `<div class="lib-card" style="background:linear-gradient(150deg,hsl(${h} 52% 40%),hsl(${(h+45)%360} 58% 20%))" data-lp="1" data-g="${g}" data-id="${p.id}"><div style="font-size:34px">${esc(p.em||'💪')}</div><div class="lib-t">${esc(p.n)}</div><div class="lib-s">${esc(by)} · ${p.e.length} exercises${hasPlan(g,p.id)?' · ✓ added':''}</div></div>`};
+const discover=()=>{
+  const items=(DB.get('friends')||[]).flatMap(f=>libOf(f.g).map(p=>({g:f.g,p,by:byName(f.g)})));
+  return items.length?`<div id="llDisc"><div class="ll-h">Shared by friends</div><div class="lib-row">${items.slice(0,24).map(i=>libCard(i.g,i.p,i.by)).join('')}</div></div>`:'';
+};
+document.addEventListener('click',e=>{const c=e.target.closest('[data-lp]');if(c)libPreview(c.dataset.g,c.dataset.id)});
+const _fr=LL2.friend;
+LL2.friend=g=>{
+  _fr(g);const ov=[...document.querySelectorAll('.overlay')].pop(),btn=ov&&ov.querySelector('.btn-d'),lib=libOf(g);
+  if(btn&&lib.length)btn.insertAdjacentHTML('beforebegin',`<div class="ll-h" style="display:flex;align-items:center">Workouts · ${lib.length}<button class="btn btn-s btn-xs" style="margin-left:auto;text-transform:none;letter-spacing:0" onclick="LL5.addAll('${g}')">Add all</button></div>${lib.map(p=>`<div class="ri" data-lp="1" data-g="${g}" data-id="${p.id}" style="cursor:pointer"><div class="ri-ico" style="background:var(--accent-dim)">${esc(p.em||'💪')}</div><div class="ri-c"><div class="ri-t">${esc(p.n)}</div><div class="ri-s">${p.e.length} exercises${hasPlan(g,p.id)?' · ✓ added':''}</div></div><div class="ri-r">›</div></div>`).join('')}`);
+};
+window.LL5={
+  lib:libSheet,
+  summary:()=>{const m=shareMode();return m==='all'?'Visible to friends: all':m==='selected'?`${(DB.get('savedPlans')||[]).filter(p=>p.shared).length} shared with friends`:'Private'},
+  addAll:g=>{const by=byName(g);let n=0;libOf(g).forEach(p=>{if(!hasPlan(g,p.id)&&addLibPlan(g,p,`From ${by}`))n++});schedSync();document.querySelectorAll('.overlay').forEach(o=>o.remove());App.toast(n?`Added ${n} workout${n>1?'s':''} to “From ${by}” ✓`:'Nothing new to add')},
+};
+const _r4=App.render.bind(App);
+App.render=function(){
+  _r4();
+  const v=this.state.view,m=$id('main');if(!m)return;
+  if(v==='friends'&&!m.querySelector('#llLib')){
+    const pad=m.firstElementChild,after=m.querySelector('#llTgc')||m.querySelector('.ll-card');
+    if(pad&&after&&GH.creds())after.insertAdjacentHTML('afterend',`<div id="llLib" class="ll-card" style="margin-top:10px"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:24px">🌐</span><div style="flex:1"><b>Workout library</b><div class="ll-note">${esc(LL5.summary())}</div></div><button class="btn btn-s btn-sm" onclick="LL5.lib()">Manage</button></div></div>${discover()}`);
+  }
+};
 // ---------- Boot ----------
 document.addEventListener('DOMContentLoaded',()=>{
   history.replaceState({v:'home',i:0},'');
