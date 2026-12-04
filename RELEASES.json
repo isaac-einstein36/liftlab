@@ -1,5 +1,14 @@
 [
  {
+  "version": "2.7.0",
+  "date": "2026-12-03",
+  "notes": [
+    "New: improvements to auto built workouts",
+    "New: fixed layout errors",
+    "New: weight suggestions and improved weight history loading"
+  ]
+ },
+ {
   "version": "2.6.0",
   "date": "2026-12-03",
   "notes": [
