@@ -5,13 +5,15 @@
   "notes": [
     "New: improved usability",
     "New: auto workout builder"
-   },
-  {
+  ]
+ },
+{
   "version": "2.5.0",
   "date": "2026-12-03",
   "notes": [
     "New: workout visibility for friends",
     "New: two-way friend request"
+  ]
 },
   {
   "version": "2.3.0",
@@ -19,6 +21,7 @@
   "notes": [
     "New: Updating styling",
     "New: fixed QR code scanner issues"
+  ]
 },
   {
   "version": "2.2.0",
@@ -26,6 +29,7 @@
   "notes": [
     "New: improved navigation and workout folders",
     "New: workout with friends v1"
+  ]
 },
   {
   "version": "2.1.0",
@@ -34,6 +38,7 @@
     "New: improved workout sharing, saving, and filtering",
     "New: friend interface and workout sharing",
     "New: improved usability"
+  ]
 },
  {
   "version": "2.0.0",
@@ -41,6 +46,7 @@
   "notes": [
     "New: friend interface and workout sharing",
     "New: improved usability"
+  ]
 },
  {
   "version": "1.5.4",
