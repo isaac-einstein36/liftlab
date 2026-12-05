@@ -406,6 +406,42 @@ div[id^="setrow-"]:has(.sc-btn.done) .set-note-input{opacity:.4}
 .ll-rec{background:var(--accent-dim);color:var(--accent2);border:.5px solid var(--border2);border-radius:10px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
 .ex-card.locked{border-color:var(--amber);background:linear-gradient(90deg,var(--amber-dim),transparent 60%),var(--surface)}
 .pl-b.lk{background:var(--amber-dim)}
+
+/* bottom bar: flush to the screen edge, no wasted space */
+:root{--nb-pad:max(4px,calc(env(safe-area-inset-bottom,0px) - 18px));--border:rgba(255,255,255,.15);--border2:rgba(255,255,255,.26);--surface:#14141f}
+[data-theme="light"]{--border:rgba(20,20,70,.14);--border2:rgba(20,20,70,.26);--surface:#fff}
+@media(prefers-color-scheme:light){[data-theme="auto"]{--border:rgba(20,20,70,.14);--border2:rgba(20,20,70,.26);--surface:#fff}}
+#app{position:fixed!important;inset:0;height:auto!important}
+#nav{left:0!important;right:0!important;bottom:0!important;height:calc(54px + var(--nb-pad))!important;padding:0 6px var(--nb-pad)!important;border-radius:22px 22px 0 0!important;border-bottom:none!important}
+.nb{margin:5px 1px!important;height:44px!important}
+#main{padding-bottom:calc(54px + var(--nb-pad) + 18px)!important}
+.toast{bottom:calc(54px + var(--nb-pad) + 14px)!important}
+body::after{display:none!important}
+/* clearer outlines */
+.card,.ll-card,.ex-card,.swipe-inner,.tmpl-card,.pl-head,.pl-list,.stat-card,.ll-opt,.sb,.ll-banner,.ll-tog,.badge-card,.ri-card{border:1px solid var(--border)}
+.sheet{border-top:1px solid var(--border2)}
+.sr{border-bottom:1px solid var(--border)}
+input,textarea,select{border:1px solid var(--border2)}
+/* sheet close button never covers header controls */
+.ll-x-flow{margin:2px 14px 0 auto!important}
+.done-badge{display:none!important}
+.card.exdone .ll-nm>div:first-child::before{content:'✓ ';color:var(--green);font-weight:800}
+.ll-desc{margin:10px 16px 0;padding:10px 14px;border-radius:14px;background:var(--surface2);border:1px solid var(--border);font-size:13px;color:var(--t2);line-height:1.45;white-space:pre-wrap}
+.ll-desc-in{width:100%;margin-top:8px;resize:none;font-size:14px;padding:10px 12px;font-family:inherit}
+.ll-tip{display:flex;gap:12px;align-items:center;margin:12px 16px 0;padding:12px 14px;border-radius:18px;background:linear-gradient(120deg,var(--accent-dim),rgba(34,211,238,.1));border:1px solid var(--border2);font-size:14px}
+#llUpd{position:fixed;left:12px;right:12px;top:calc(var(--hdr-h) + env(safe-area-inset-top,0px) + 8px);z-index:140;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--glass-nav);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--green);box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:13px;font-weight:600}
+#llUpd span{flex:1}
+/* tour */
+#llTour{position:fixed;inset:0;z-index:600}
+.tour-hole{position:fixed;border-radius:18px;box-shadow:0 0 0 9999px rgba(3,3,10,.8),0 0 0 2px var(--accent);pointer-events:none;transition:all .25s}
+.tour-tip{position:fixed;left:14px;right:14px;background:var(--surface2);border:1px solid var(--border2);border-radius:22px;padding:16px 18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.tour-n{font-size:11px;font-weight:700;color:var(--accent2);letter-spacing:.8px;text-transform:uppercase}
+.tour-t{font-size:20px;font-weight:800;letter-spacing:-.4px;margin:2px 0 4px}
+.tour-x{font-size:14px;color:var(--t2);line-height:1.5}
+/* smooth reorder */
+.drag-h{padding:12px 8px!important;margin:-8px -6px;touch-action:none}
+.bx-shift{transition:transform .2s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.bx-drag{position:relative;z-index:60;box-shadow:0 16px 44px rgba(0,0,0,.55);border-radius:16px;transition:none!important;will-change:transform}
 </style>
 </head>
 <body>
@@ -445,7 +481,7 @@ div[id^="setrow-"]:has(.sc-btn.done) .set-note-input{opacity:.4}
 // LiftLab — Full Workout Tracker App
 // ============================================================
 const LL_EMO_ALL=['💪','🏋️','🔥','⚡','🥊','🎯','🌟','🏆','💎','👑','🦾','🧠','❤️','💯','🚀','🌙','☀️','🌈','⭐','✨','🏃','🚴','🏊','🤸','🧘','🤼','🥋','⛹️','🏄','🧗','🏔️','🛡️','⚔️','🎽','🥇','🎖️','🦁','🐯','🐺','🐉','🦅','🦍','🐻','🐂','🦈','🐍','🦏','🦬','🍗','🥩','🥑','🍌','🥚','🍎','☕','🍺','💧','🧊','🌋','🌪️','🌊','🪨','⛓️','🔩','🎸','🎧','📈','💥','😤','😎','🫡','🙌','👊','🤝','🧨','🔱','🪽'];
-const CURRENT_VERSION = '2.7.0';
+const CURRENT_VERSION = '2.8.0';
 const RELEASES_URL = '';
 
 // ---- Exercise Database (injected) ----
@@ -7141,7 +7177,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const b64e=s=>btoa(unescape(encodeURIComponent(s)));
 const b64d=s=>decodeURIComponent(escape(atob(s)));
-const base=()=>location.href.split('#')[0];
+const base=()=>location.protocol==='file:'?location.href.split('#')[0].split('?')[0]:location.origin+location.pathname;
 const TABS=['home','build','plans','exercises','friends','history','profile','workout_live'];
 const hdrs=t=>({'Authorization':'token '+t,'Accept':'application/vnd.github+json','Content-Type':'application/json'});
 
@@ -7369,7 +7405,8 @@ App.renderFriends=function(m,hT){
 // shared workouts via link
 const planLink=p=>{
   const e=(p.exercises||[]).map(x=>[(getExercise(x.exId)||{}).name,(x.sets||[]).length||3]).filter(x=>x[0]);
-  return base()+'#w='+encodeURIComponent(b64e(JSON.stringify({n:p.name,e})));
+  const c=customDefs(p.exercises),o={n:p.name,e};if(c.length)o.c=c;if(p.description)o.d=p.description;
+  return base()+'#w='+encodeURIComponent(b64e(JSON.stringify(o)));
 };
 function openShared(d){
   const all=allExercises(),rows=d.e.map(([n,s])=>({n,s,ex:all.find(x=>x.name.toLowerCase()===String(n).toLowerCase())}));
@@ -7433,7 +7470,7 @@ function onboard(){
     <div style="display:flex;gap:6px;justify-content:center;margin:12px 0">${S.map((_,k)=>`<span style="width:${k===i?18:7}px;height:7px;border-radius:4px;background:${k===i?'var(--accent)':'var(--surface3)'};transition:.2s"></span>`).join('')}</div>
     ${last?`<button class="btn btn-p btn-full" id="obA">Set up sync</button><button class="btn btn-s btn-full" style="margin-top:8px" id="obB">Start lifting</button>`:`<div style="display:flex;gap:8px">${i?'<button class="btn btn-s" style="flex:1" id="obP">‹ Back</button>':''}<button class="btn btn-p" style="flex:2" id="obN">Next</button></div>`}</div>`;
     const g=id=>o.querySelector(id);g('#obS').onclick=()=>done();
-    if(last){g('#obA').onclick=()=>done(true);g('#obB').onclick=()=>done()}else{g('#obN').onclick=()=>{i++;draw()};if(i)g('#obP').onclick=()=>{i--;draw()}}};
+    if(last){g('#obA').onclick=()=>done(true);g('#obB').onclick=()=>{done();setTimeout(()=>LL8.tour(),450)}}else{g('#obN').onclick=()=>{i++;draw()};if(i)g('#obP').onclick=()=>{i--;draw()}}};
   document.body.appendChild(o);draw();
 }
 
@@ -7463,7 +7500,7 @@ const reconcile=()=>{
 new MutationObserver(ms=>{
   ms.forEach(m=>m.addedNodes.forEach(n=>{
     const sh=n.classList&&n.classList.contains('overlay')&&n.querySelector('.sheet');
-    if(sh&&!sh.querySelector('.ll-x')){const bar=sh.querySelector('.sh-bar'),x=document.createElement('button');x.className='ll-x';x.textContent='✕';x.onclick=()=>n.remove();bar?bar.after(x):sh.prepend(x)}
+    if(sh&&!sh.querySelector('.ll-x')){const bar=sh.querySelector('.sh-bar'),x=document.createElement('button');x.className='ll-x'+(sh.querySelector('.sh-title')?'':' ll-x-flow');x.textContent='✕';x.onclick=()=>n.remove();bar?bar.after(x):sh.prepend(x)}
   }));
   reconcile();
 }).observe(document.body,{childList:true});
@@ -7498,6 +7535,7 @@ App.render=function(){
     <div class="ri" onclick="LL6.swipeSheet()"><div class="ri-ico" style="background:var(--green-dim)">👉</div><div class="ri-c"><div class="ri-t">Swipe to add exercises</div><div class="ri-s">${LL6.swipeLabel()}</div></div><div class="ri-r">›</div></div>
     <div class="ri" onclick="LL6.autoEndSheet()"><div class="ri-ico" style="background:var(--amber-dim)">⏱️</div><div class="ri-c"><div class="ri-t">Auto-end workouts</div><div class="ri-s">${LL6.autoLabel()}</div></div><div class="ri-r">›</div></div>
     <div class="ri" onclick="LL5.lib()"><div class="ri-ico" style="background:var(--accent-dim)">🌐</div><div class="ri-c"><div class="ri-t">Workout library</div><div class="ri-s">${LL5.summary()}</div></div><div class="ri-r">›</div></div>
+    <div class="ri" onclick="LL8.help()"><div class="ri-ico" style="background:var(--teal-dim)">💡</div><div class="ri-c"><div class="ri-t">Help & tips</div><div class="ri-s">Tour, how-tos, version history</div></div><div class="ri-r">›</div></div>
     <div class="ri" onclick="LL2.replay()"><div class="ri-ico" style="background:var(--teal-dim)">🎓</div><div class="ri-c"><div class="ri-t">Replay tutorial</div></div><div class="ri-r">›</div></div></div></div>`);
   if(this.state.view==='plans')hB.insertAdjacentHTML('afterbegin','<button class="icon-btn" title="Share a workout" onclick="LL2.pickPlan()" style="margin-right:4px">📤</button>');
 };
@@ -7720,6 +7758,7 @@ function saveSheet(kind){
   const diff=p=>{const a=idsOf(src.exercises),b=idsOf(p.exercises);let add=0,rm=0;a.forEach(x=>{if(!b.has(x))add++});b.forEach(x=>{if(!a.has(x))rm++});return add||rm?`+${add} / −${rm} exercises`:'same exercises'};
   const o=sheet('💾 Save workout',`
     <div class="fgrp"><label class="f-lbl">Name</label><input id="svName" value="${esc(S.name)}" placeholder="e.g. Push Day A"></div>
+    <div class="fgrp"><label class="f-lbl">Description <span style="font-weight:400;color:var(--t3)">(optional)</span></label><textarea id="svDesc" rows="2" placeholder="Goal, notes, cues…">${esc(src.description||'')}</textarea></div>
     ${exact?`<div class="ll-warn">✅ These exact exercises are already saved as <b>${esc(exact.p.emoji||'')} ${esc(exact.p.name)}</b>. Saving again creates a duplicate.</div>`:''}
     <div class="ll-h">Save as</div>
     <div id="svOpts">
@@ -7745,7 +7784,7 @@ function saveSheet(kind){
   };
   o.addEventListener('click',e=>{
     const op=e.target.closest('.ll-opt');if(op){S.target=op.dataset.t||null;o.querySelectorAll('.ll-opt').forEach(x=>x.classList.toggle('on',x===op));
-      const t=plans.find(p=>p.id===S.target);if(t){$('#svName').value=t.name;S.emoji=t.emoji||'💪';o.querySelectorAll('[data-em]').forEach(b=>b.classList.toggle('on',b.dataset.em===S.emoji));(t.folders||[]).forEach(f=>S.tags.add(f));o.querySelectorAll('[data-tag]').forEach(c=>c.classList.toggle('on',S.tags.has(c.dataset.tag)))}upd();return}
+      const t=plans.find(p=>p.id===S.target);if(t){$('#svName').value=t.name;if(t.description)$('#svDesc').value=t.description;S.emoji=t.emoji||'💪';o.querySelectorAll('[data-em]').forEach(b=>b.classList.toggle('on',b.dataset.em===S.emoji));(t.folders||[]).forEach(f=>S.tags.add(f));o.querySelectorAll('[data-tag]').forEach(c=>c.classList.toggle('on',S.tags.has(c.dataset.tag)))}upd();return}
     const sf=e.target.closest('[data-sf]');if(sf){S.f=sf.dataset.sf;o.querySelectorAll('[data-sf]').forEach(x=>x.classList.toggle('on',x===sf));drawList();return}
     const em=e.target.closest('[data-em]');if(em){S.emoji=em.dataset.em;o.querySelectorAll('[data-em]').forEach(b=>b.classList.toggle('on',b===em))}
     const tg=e.target.closest('[data-tag]');if(tg){const k=tg.dataset.tag;S.tags.has(k)?S.tags.delete(k):S.tags.add(k);tg.classList.toggle('on')}
@@ -7758,7 +7797,7 @@ function saveSheet(kind){
     if(!t){let n=name,k=2;while(all.some(p=>p.name.toLowerCase()===n.toLowerCase()))n=`${name} (${k++})`;name=n}
     const folders=[...S.tags],plan={id:t?t.id:uuid(),name,emoji:S.emoji,folder:folders[0]||null,folders,
       exercises:src.exercises.map(e=>({exId:e.exId,ssGroup:e.ssGroup||null,supersetWith:e.supersetWith||null,sets:Array.from({length:(e.sets||[{},{},{}]).length},()=>({weight:'',reps:'',completed:false,note:''}))})),
-      muscles:[...new Set(src.exercises.map(e=>getExercise(e.exId)?.muscle).filter(Boolean))],savedAt:new Date().toISOString(),custom:true};
+      muscles:[...new Set(src.exercises.map(e=>getExercise(e.exId)?.muscle).filter(Boolean))],description:(($('#svDesc')||{}).value||'').trim(),savedAt:new Date().toISOString(),custom:true};
     if(t)all[all.indexOf(t)]=plan;else all.push(plan);
     DB.set('savedPlans',all);schedSync();o.remove();App.toast(t?'Workout updated ✓ (Saved tab)':'Saved ✓ Find it in the Saved tab');
   };
@@ -7907,7 +7946,7 @@ function plBody(){
     if(q&&!list.length)return '';
     const isOpen=q||open.has(f);
     return `<div style="margin-bottom:12px"><div class="pl-head" data-folder="${esc(f)}"><span>${isOpen?'📂':'📁'}</span><b style="flex:1">${esc(f)}</b><span class="ll-note">${list.length}</span>${f!==UNC?`<button class="pl-b" data-act="renf" data-folder="${esc(f)}">✏️</button>`:''}<span style="color:var(--t3);display:inline-block;transform:rotate(${isOpen?90:0}deg)">›</span></div>
-      ${isOpen?`<div class="pl-list">${list.map(p=>`<div class="pl-row" draggable="true" data-id="${p.id}" data-from="${esc(f)}"><div style="font-size:24px">${esc(p.emoji||'💪')}</div><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700">${esc(p.name)}</div><div class="ll-note">${(p.exercises||[]).length} exercises · ${esc((p.muscles||[]).join(', ')||'Mixed')}${isShared(p)?' · 🌐 shared':''}</div></div>
+      ${isOpen?`<div class="pl-list">${list.map(p=>`<div class="pl-row" draggable="true" data-id="${p.id}" data-from="${esc(f)}"><div style="font-size:24px">${esc(p.emoji||'💪')}</div><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700">${esc(p.name)}</div>${p.description?`<div class="ll-note" style="color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.description)}</div>`:''}<div class="ll-note">${(p.exercises||[]).length} exercises · ${esc((p.muscles||[]).join(', ')||'Mixed')}${isShared(p)?' · 🌐 shared':''}</div></div>
         <button class="pl-b" data-act="share" data-id="${p.id}">📤</button><button class="pl-b" data-act="move" data-id="${p.id}">📁</button><button class="pl-b" data-act="edit" data-id="${p.id}">✏️</button><button class="pl-b" data-act="del" data-id="${p.id}">🗑</button></div>`).join('')||'<div class="ll-note" style="padding:14px;text-align:center">Empty — drag a workout here</div>'}</div>`:''}</div>`;
   }).join('');
   return html||'<div class="empty"><span class="empty-ico">🔍</span><div class="empty-t">No matches</div></div>';
@@ -7966,7 +8005,7 @@ LL2.pickPlan=()=>plansPicker('Send which workout?',p=>shareOut(p.name,`💪 ${p.
 window.LL4={
   redraw:()=>{const b=$id('plBody');if(b)b.innerHTML=plBody()},
   newFolder:()=>askName('New folder','',n=>{const pf=DB.get('planFolders')||[];if(!pf.includes(n))DB.set('planFolders',[...pf,n]);if(App.state.expandedFolders)App.state.expandedFolders.add(n);schedSync();App.render()},'Create'),
-  shareCur:()=>{const src=App.state.view==='workout_live'?App.state.activeWorkout:DB.get('buildWorkout');if(!src||!(src.exercises||[]).length){App.toast('Add exercises first');return}const n=src.name||'Workout';shareOut(n,`💪 ${n} — ${src.exercises.length} exercises. Open it in LiftLab:`,planLink({name:n,exercises:src.exercises}))},
+  shareCur:()=>{const src=App.state.view==='workout_live'?App.state.activeWorkout:DB.get('buildWorkout');if(!src||!(src.exercises||[]).length){App.toast('Add exercises first');return}const n=src.name||'Workout';shareOut(n,`💪 ${n} — ${src.exercises.length} exercises. Open it in LiftLab:`,planLink({name:n,exercises:src.exercises,description:src.description}))},
   together:()=>{
     if(App.state.view==='build'){const b=DB.get('buildWorkout');if(!b||!(b.exercises||[]).length){App.toast('Add exercises first');return}if(!confirm('Start this workout now and invite a partner?'))return;App.startWorkoutNow();setTimeout(()=>Together.invite(),400)}
     else Together.invite();
@@ -8218,7 +8257,7 @@ App.render=function(){
     if(sp&&n)sp.textContent=`${n} request${n>1?'s':''} waiting ›`;
   }
 };
-const reqPing=()=>Social.checkReqs(true).then(n=>{if(n){App.toast(`${n} friend request${n>1?'s':''} waiting 👥`);if(App.state.view==='home'||App.state.view==='friends')App.render()}});
+const reqPing=()=>Social.checkReqs(true).then(n=>{if(n){App.toast(`${n} friend update${n>1?'s':''} waiting 👥`);if(App.state.view==='home'||App.state.view==='friends')App.render()}});
 document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{reqPing();Social.announce()},2500));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)Social.checkReqs().then(n=>{if(n&&App.state.view==='friends')App.render()})});
 
@@ -8302,7 +8341,7 @@ function libPreview(g,id){
   const p=libOf(g).find(x=>x.id===id);if(!p)return;const by=byName(g),all=allExercises();
   const rows=p.e.map(([n,s])=>({n,s,x:all.find(a=>a.name.toLowerCase()===String(n).toLowerCase())})),added=hasPlan(g,id),def=`From ${by}`;
   const folders=[def,...folderNames().filter(x=>x!==def),UNC];
-  const o=sheet(`${esc(p.em||'💪')} ${esc(p.n)}`,`<div class="ll-note" style="margin-bottom:6px">by ${esc(by)} · ${rows.length} exercises</div>${rows.map(r=>`<div class="ri" style="padding:8px 0"><div class="ri-c"><div class="ri-t">${esc(r.n)}</div></div><div class="ri-r">${r.s} sets${r.x?'':' · ✗'}</div></div>`).join('')}
+  const o=sheet(`${esc(p.em||'💪')} ${esc(p.n)}`,`<div class="ll-note" style="margin-bottom:6px">by ${esc(by)} · ${rows.length} exercises</div>${p.ds?`<div style="font-size:14px;margin:4px 0 10px;color:var(--t2)">${esc(p.ds)}</div>`:''}${rows.map(r=>`<div class="ri" style="padding:8px 0"><div class="ri-c"><div class="ri-t">${esc(r.n)}</div></div><div class="ri-r">${r.s} sets${r.x?'':((p.c||[]).some(c=>c.n.toLowerCase()===String(r.n).toLowerCase())?' · ✨ new':' · ✗')}</div></div>`).join('')}
     <div class="fgrp" style="margin-top:12px"><label class="f-lbl">Add to folder</label><select id="lpF">${folders.map(f=>`<option>${esc(f)}</option>`).join('')}</select></div>
     <button class="btn btn-p btn-full" id="lpA">${added?'✓ Already added — add another copy':'➕ Add to my workouts'}</button>`);
   o.querySelector('#lpA').onclick=()=>{if(addLibPlan(g,p,o.querySelector('#lpF').value)){schedSync();o.remove();App.toast('Added to Saved ✓');if(App.state.view==='friends'||App.state.view==='plans')App.render()}else App.toast('None of these exercises are in your library')};
@@ -8636,7 +8675,7 @@ const buildChip=()=>{
 const _rb=App._refreshBuild.bind(App);App._refreshBuild=function(){_rb();buildChip()};
 const _un=App.updateBuildName.bind(App);App.updateBuildName=function(v){_un(v);buildChip()};
 const _lsp=App.loadSavedPlan.bind(App);
-App.loadSavedPlan=function(i){const p=(DB.get('savedPlans')||[])[i];_lsp(i);if(p){const b=DB.get('buildWorkout');if(b){b.fromPlan=p.id;DB.set('buildWorkout',b)}buildChip()}};
+App.loadSavedPlan=function(i){const p=(DB.get('savedPlans')||[])[i];_lsp(i);if(p){const b=DB.get('buildWorkout');if(b){b.fromPlan=p.id;b.description=p.description||'';DB.set('buildWorkout',b)}buildChip();buildDescSafe()}};
 window.LL6={
   auto:autoForm,
   swipeLabel:()=>({right:'Swipe right',left:'Swipe left',off:'Off'}[swipeDir()]),
@@ -8727,7 +8766,7 @@ function recSheet(ei){
   };
 }
 let recT2;
-const injRec=()=>{
+let injRec=()=>{
   const wk=App.state.activeWorkout;if(!wk||App.state.view!=='workout_live')return;
   document.querySelectorAll('[id^="liveex-"]').forEach(c=>{
     if(c.querySelector('.ll-rec'))return;const h=c.firstElementChild;if(!h)return;
@@ -8746,6 +8785,316 @@ window.LL7={
     o.addEventListener('click',e=>{const r=e.target.closest('[data-f]');if(!r)return;o.remove();setTimeout(()=>new Function(r.dataset.f)(),50)});
   },
 };
+
+const buildDescSafe=()=>{try{buildDesc()}catch(e){}};
+// ================= v2.8 =================
+const todayStr=()=>new Date().toISOString().split('T')[0];
+// ---------- Version history + fast updates ----------
+const CHANGELOG=[
+ ['2.8.0',['Tour and tips for new users, plus Help & tips in Settings','Lift with a friend on one phone: their workout is sent to their own account','Custom exercises come along when you share a workout','Workout descriptions','Smoother drag-to-reorder in Build','Clearer outlines in dark mode and no wasted space under the tab bar','Set counter and % now update live, and the ✓ no longer covers the info button','Complete version history and a much faster update check']],
+ ['2.7.0',['Live workout header fits an iPhone (⋯ menu + Finish)','Autofill fixed: uses your last real session, set by set','Completed sets grey out with a check','Lock exercises and reshuffle the rest in the workout builder','⚖️ recommended weights from your variations']],
+ ['2.6.0',['Swipe an exercise to add it (direction in Settings)','Auto-end forgotten workouts','Friends tab','“Build me a workout” questionnaire','About 135 more exercises']],
+ ['2.5.0',['Share saved workouts with friends like playlists']],
+ ['2.4.0',['One scan adds a friend both ways (request + accept)','Lower tab bar']],
+ ['2.3.0',['Built-in QR scanner with photo fallback','New look: floating tab bar, glass header, smoother sheets']],
+ ['2.2.0',['Saved tab folders with search, move and drag & drop','Edit equipment','Many more badges','Lift together live on two phones']],
+ ['2.1.0',['Friend profiles with photo and stats','Exercise photos and step-by-step guides','Switch equipment mid-workout','Smarter saving and more emoji']],
+ ['2.0.0',['Easier GitHub sync with QR device linking','Friends and text-a-workout links','First-run tutorial','Better filters and sorting']],
+ ['1.5.4',['Original single-device version with GitHub sync']],
+];
+const verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
+let latestSeen=null,updT=0;
+function showUpd(){
+  let b=$id('llUpd');
+  if(!latestSeen){if(b)b.remove();return}
+  if(!b){b=document.createElement('div');b.id='llUpd';document.body.appendChild(b)}
+  b.innerHTML=`<span>🆕 Version ${latestSeen} is ready</span><button class="btn btn-p btn-xs" onclick="LL8.update()">Update now</button><button class="btn-g" onclick="this.parentElement.remove()" style="padding:4px 8px">✕</button>`;
+}
+async function checkUpdate(force){
+  if(location.protocol==='file:')return null;
+  if(!force&&Date.now()-updT<30000)return latestSeen;updT=Date.now();
+  try{
+    const r=await fetch(base()+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return latestSeen;
+    const m=(await r.text()).match(/const CURRENT_VERSION = '([\d.]+)'/);
+    if(m&&verCmp(m[1],CURRENT_VERSION)>0){latestSeen=m[1];App.state.updateAvailable={version:m[1]}}else{latestSeen=null;App.state.updateAvailable=null}
+    showUpd();
+  }catch{}
+  return latestSeen;
+}
+App._checkVersion=()=>checkUpdate(true);
+App.openVersionHistory=function(){
+  const o=sheet('Version history',`<div class="ll-card" style="margin-bottom:12px"><div style="font-weight:700">You’re on v${CURRENT_VERSION}</div><div class="ll-note" id="vhS" style="margin:4px 0 10px">${latestSeen?`Version ${latestSeen} is available.`:'Checking for updates…'}</div><div style="display:flex;gap:8px"><button class="btn btn-p btn-sm" id="vhU" style="flex:1;${latestSeen?'':'display:none'}" onclick="LL8.update()">Update to v${latestSeen||''}</button><button class="btn btn-s btn-sm" style="flex:1" id="vhC">Check again</button></div><div class="ll-note" style="margin-top:8px">Your workouts stay on your device and in your sync — updating never erases them.</div></div>
+    ${CHANGELOG.map(([v,n],i)=>`<div style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:8px"><b>v${v}</b>${v===CURRENT_VERSION?'<span class="pill p-g">Current</span>':''}</div><ul style="margin:6px 0 0 18px;font-size:13px;color:var(--t2);line-height:1.55">${n.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}`);
+  const st=o.querySelector('#vhS'),upd=o.querySelector('#vhU');
+  const run=async()=>{st.textContent='Checking…';const v=await checkUpdate(true);st.textContent=v?`Version ${v} is available.`:'You’re up to date ✓';if(v){upd.style.display='';upd.textContent='Update to v'+v}else upd.style.display='none'};
+  o.querySelector('#vhC').onclick=run;run();
+};
+document.addEventListener('DOMContentLoaded',()=>{try{history.replaceState(history.state,'',location.pathname+location.hash)}catch{}setTimeout(()=>checkUpdate(true),2000)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+setInterval(()=>checkUpdate(),300000);
+
+// ---------- Live set counter / % ----------
+function updProg(){
+  const wk=App.state.activeWorkout;if(!wk||App.state.view!=='workout_live')return;
+  const pid=App.state.liveActivePid||wk.profileId;let t=0,d=0;
+  wk.exercises.forEach(e=>{const s=App._getSetsForProfile(e,pid)||[];t+=s.length;d+=s.filter(x=>x.completed).length});
+  const pct=t?Math.round(d/t*100):0,a=$id('setsCounter'),b=$id('pctLabel'),c=document.querySelector('.prog-fill');
+  if(a)a.textContent=`${d}/${t} sets`;if(b)b.textContent=`${pct}% complete`;if(c)c.style.width=pct+'%';
+}
+['toggleSet','addSet','removeSet','deleteSet'].forEach(k=>{const f=App[k];if(f)App[k]=function(...a){const r=f.apply(this,a);updProg();return r}});
+// done state on exercise cards: no ✅ floating over the info button
+function liveDesc(){
+  const wk=App.state.activeWorkout;let d=$id('llDesc');
+  if(!wk||App.state.view!=='workout_live'||!wk.description){if(d)d.remove();return}
+  const m=$id('main');if(!d){d=document.createElement('div');d.id='llDesc';d.className='ll-desc';m.insertBefore(d,m.firstChild)}
+  if(d.dataset.t!==wk.description){d.textContent=wk.description;d.dataset.t=wk.description}
+}
+const _injRecOld=injRec;
+injRec=function(){
+  _injRecOld();updProg();liveDesc();
+  const wk=App.state.activeWorkout;if(!wk||App.state.view!=='workout_live')return;
+  const pid=App.state.liveActivePid||wk.profileId;
+  document.querySelectorAll('[id^="liveex-"]').forEach(c=>{
+    const ei=+c.id.slice(7),e=wk.exercises[ei];if(!e)return;const h=c.firstElementChild;if(!h)return;
+    [...h.children].forEach(x=>{if(x.tagName==='SPAN'&&x.textContent.trim()==='✅')x.remove()});
+    if(h.children[1])h.children[1].classList.add('ll-nm');
+    const s=App._getSetsForProfile(e,pid)||[];c.classList.toggle('exdone',s.length>0&&s.every(x=>x.completed));
+  });
+};
+
+// ---------- Friends on the same device ----------
+function guestProfile(f){
+  const profs=DB.get('profiles')||[];let p=profs.find(x=>x.friendG===f.g);
+  if(!p){const d=(DB.get('friendCache')||{})[f.g]||{};p={id:uuid(),name:d.name||f.n||'Friend',emoji:d.emoji||f.e||'💪',color:'#34d399',created:new Date().toISOString(),guest:true,friendG:f.g};profs.push(p);DB.set('profiles',profs)}
+  return p;
+}
+function friendPicker(){
+  const fr=DB.get('friends')||[],cache=DB.get('friendCache')||{};
+  if(!fr.length){sheet('Lift with a friend',`<div class="ll-note">Add a friend first (Friends tab → Add friend). Then you can log their sets on your phone and send the workout straight to their own LiftLab.</div><button class="btn btn-p btn-full" style="margin-top:12px" onclick="document.querySelector('.overlay').remove();App.nav('friends')">Go to Friends</button>`);return}
+  const o=sheet('Lift with a friend',`<div class="ll-note" style="margin-bottom:10px">You log everything on this phone. When you finish, their workout is sent to their own LiftLab to add to their history.</div>${fr.map(f=>{const d={...f,...cache[f.g]};return `<div class="ri" data-fg="${f.g}" style="cursor:pointer;padding:10px 0">${(typeof avatar==='function')?avatar(d,40):''}<div class="ri-c" style="margin-left:10px"><div class="ri-t">${esc(d.name||f.n)}</div></div><div class="ri-r">Add ›</div></div>`}).join('')}`);
+  o.addEventListener('click',e=>{
+    const r=e.target.closest('[data-fg]');if(!r)return;const f=fr.find(x=>x.g===r.dataset.fg),p=guestProfile(f);o.remove();
+    if(App.state.view==='workout_live'){const wk=App.state.activeWorkout;wk.participants=[...new Set([...(wk.participants||[wk.profileId]),p.id])];DB.set('activeWorkout',wk)}
+    else{const b=DB.get('buildWorkout')||{name:"Today's Workout",exercises:[],date:todayStr()};b.participants=[...new Set([...(b.participants||[App.state.profileId]),p.id])];DB.set('buildWorkout',b)}
+    App.render();App.toast(`${p.name} is lifting with you ✓`);
+  });
+}
+async function sendGuestLogs(wk){
+  const profs=DB.get('profiles')||[],hist=DB.get('workoutHistory')||[];let sent=0;
+  for(const pid of (wk.participants||[])){
+    const p=profs.find(x=>x.id===pid);if(!p||!p.guest||!p.friendG)continue;
+    const h=[...hist].reverse().find(w=>w.profileId===pid&&w.startTime===wk.startTime);if(!h)continue;
+    const ex=(h.exercises||[]).map(e=>[(getExercise(e.exId)||{}).name,(e.sets||[]).filter(s=>s.completed).map(s=>[+s.weight||0,+s.reps||0])]).filter(x=>x[0]&&x[1].length);
+    if(!ex.length)continue;
+    try{await GHX.api('/gists/'+p.friendG+'/comments',{method:'POST',body:JSON.stringify({body:'LLWORKOUT '+JSON.stringify({f:Social.summary().name,n:h.name,d:h.date,s:h.startTime,du:h.duration,ex})})});sent++}catch(e){console.warn(e)}
+  }
+  if(sent)App.toast(`Sent the workout to ${sent} friend${sent>1?'s':''} 📨`);
+}
+const _fw3=App.finishWorkout;
+App.finishWorkout=function(...a){const wk=App.state.activeWorkout?JSON.parse(JSON.stringify(App.state.activeWorkout)):null;_fw3.apply(this,a);if(wk&&!App.state.activeWorkout)sendGuestLogs(wk)};
+const reqCount=()=>(DB.get('friendReqs')||[]).filter(r=>!(DB.get('friends')||[]).some(f=>f.g===r.g)).length+(DB.get('friendLogs')||[]).length;
+Social.checkReqs=async function(force){
+  const id=DB.get('share_gist_id');
+  if(!id||!GH.creds())return reqCount();
+  if(!force&&Date.now()-this._ct<8000)return reqCount();this._ct=Date.now();
+  try{
+    const cs=await GHX.api('/gists/'+id+'/comments?per_page=100');
+    const fr=DB.get('friends')||[],ign=DB.get('friendIgnored')||[],rq=DB.get('friendReqs')||[],logs=DB.get('friendLogs')||[],seen=DB.get('fw_seen')||[];let c1=false,c2=false;
+    cs.forEach(c=>{const b=String(c.body);
+      if(b.startsWith('LLFRIEND ')){try{const j=JSON.parse(b.slice(9));if(!j.g||j.g===id||fr.some(f=>f.g===j.g)||ign.includes(j.g)||rq.some(r=>r.g===j.g))return;rq.push({g:j.g,n:String(j.n||'Friend').slice(0,24),e:String(j.e||'💪').slice(0,4)});c1=true}catch{}}
+      else if(b.startsWith('LLWORKOUT ')&&!seen.includes(c.id)&&!logs.some(l=>l.cid===c.id)){try{const w=JSON.parse(b.slice(10));if(w&&Array.isArray(w.ex)){logs.push({cid:c.id,w});c2=true}}catch{}}
+    });
+    if(c1)DB.set('friendReqs',rq);if(c2)DB.set('friendLogs',logs);
+    if((c1||c2)&&App.state.view==='friends')setTimeout(()=>App.render(),0);
+  }catch(e){console.warn('reqs',e)}
+  return reqCount();
+};
+const dropLog=cid=>{DB.set('friendLogs',(DB.get('friendLogs')||[]).filter(l=>l.cid!==cid));DB.set('fw_seen',[...(DB.get('fw_seen')||[]),cid].slice(-300))};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-fl]');if(!b)return;const cid=+b.dataset.cid||b.dataset.cid,l=(DB.get('friendLogs')||[]).find(x=>String(x.cid)===String(cid));if(!l)return;
+  if(b.dataset.fl==='d'){dropLog(l.cid);App.render();return}
+  const w=l.w,all=allExercises(),ex=w.ex.map(([n,sets])=>{const x=all.find(a=>a.name.toLowerCase()===String(n).toLowerCase());return x&&{exId:x.id,sets:sets.map(([wt,r])=>({weight:wt||'',reps:r||'',completed:true,note:''}))}}).filter(Boolean);
+  if(!ex.length){App.toast('None of those exercises are in your library');return}
+  const hist=DB.get('workoutHistory')||[],st=w.s||new Date().toISOString();
+  hist.push({id:uuid(),profileId:App.state.profileId,name:w.n||'Workout',date:w.d||todayStr(),startTime:st,endTime:st,duration:w.du||0,exercises:ex,fromFriend:w.f||'a friend'});
+  DB.set('workoutHistory',hist);dropLog(l.cid);schedSync();App.toast(`Added to your history ✓${ex.length<w.ex.length?` (${w.ex.length-ex.length} skipped)`:''}`);App.render();
+});
+const logsCard=()=>{const L=DB.get('friendLogs')||[];if(!L.length)return '';
+  return `<div id="llLogs" class="ll-card" style="margin-bottom:10px;border-color:var(--accent)"><div class="ll-h" style="margin-top:0">Workouts logged for you</div>${L.map(l=>`<div style="padding:6px 0"><div><b>${esc(l.w.f||'A friend')}</b> logged <b>${esc(l.w.n||'a workout')}</b> for you</div><div class="ll-note">${l.w.ex.length} exercises · ${l.w.ex.reduce((a,x)=>a+x[1].length,0)} sets · ${fmtDate(l.w.d)}</div><div style="display:flex;gap:8px;margin-top:6px"><button class="btn btn-p btn-xs" data-fl="a" data-cid="${l.cid}">Add to my history</button><button class="btn-g" data-fl="d" data-cid="${l.cid}">Dismiss</button></div></div>`).join('')}</div>`};
+
+// ---------- Custom exercises travel with shared workouts ----------
+const customDefs=exs=>{const cs=DB.get('customExercises')||[],seen=new Set();return(exs||[]).map(x=>cs.find(c=>c.id===x.exId)).filter(c=>c&&!seen.has(c.id)&&seen.add(c.id)).map(c=>({n:c.name,m:c.muscle,t:c.target||'',q:c.equipment||'Bodyweight',l:c.level||'Beginner',x:c.notes||''}))};
+function ensureCustoms(defs,only){
+  const all=allExercises(),cs=DB.get('customExercises')||[],eqs=getEquipmentListLive(),added=[];
+  (defs||[]).forEach((d,i)=>{
+    if(only&&!only.includes(d.n.toLowerCase()))return;
+    if(all.find(a=>a.name.toLowerCase()===d.n.toLowerCase())||cs.find(a=>a.name.toLowerCase()===d.n.toLowerCase()))return;
+    if(d.q&&!eqs.includes(d.q)){DB.set('customEquipment',[...(DB.get('customEquipment')||[]),d.q]);eqs.push(d.q)}
+    cs.push({id:Date.now()+i,name:d.n,origName:d.n,muscle:MUSCLE_META[d.m]?d.m:'Chest',target:d.t||'Total',secondary:'',equipment:d.q||'Bodyweight',level:d.l||'Beginner',pp:'',modality:'FW',joint:'M',ulc:'Upper',notes:d.x||'',custom:true});added.push(d.n);
+  });
+  if(added.length){DB.set('customExercises',cs);refreshEquipmentList()}
+  return added;
+}
+const addedNote=(title,names)=>{if(names.length)sheet('✅ '+title,`<div class="ll-note" style="margin-bottom:8px">These custom exercises came with the workout and were added to your library:</div>${names.map(n=>`<div class="ri" style="padding:8px 0"><div class="ri-c"><div class="ri-t">✨ ${esc(n)}</div></div></div>`).join('')}<div class="ll-note" style="margin-top:8px">Find them in the Exercises tab.</div>`)};
+openShared=function(d){
+  const all=allExercises(),defs=d.c||[];
+  const rows=d.e.map(([n,s])=>{const ex=all.find(x=>x.name.toLowerCase()===String(n).toLowerCase());return{n,s,ex,def:!ex&&defs.find(c=>c.n.toLowerCase()===String(n).toLowerCase())}});
+  const nNew=rows.filter(r=>r.def).length;
+  const o=sheet('📥 Shared workout',`<div style="font-size:18px;font-weight:700;margin-bottom:4px">${esc(d.n)}</div>${d.d?`<div style="font-size:14px;color:var(--t2);margin-bottom:8px">${esc(d.d)}</div>`:''}${rows.map(r=>`<div class="ri" style="padding:8px 0"><div class="ri-c"><div class="ri-t">${esc(r.n)}</div></div><div class="ri-r">${r.s} sets ${r.ex?'✓':r.def?'✨ new':'· not found'}</div></div>`).join('')}${nNew?`<div class="ll-warn">${nNew} custom exercise${nNew>1?'s':''} from the sender will be added to your library.</div>`:''}<button class="btn btn-p btn-full" style="margin-top:14px" id="llImp">Save to my workouts</button>`);
+  o.querySelector('#llImp').onclick=()=>{
+    const added=ensureCustoms(defs,rows.filter(r=>r.def).map(r=>r.n.toLowerCase())),all2=allExercises();
+    const ex=rows.map(r=>{const x=all2.find(a=>a.name.toLowerCase()===String(r.n).toLowerCase());return x&&{exId:x.id,sets:Array.from({length:r.s},()=>({weight:'',reps:'',completed:false,note:''}))}}).filter(Boolean);
+    if(!ex.length){App.toast('No matching exercises');return}
+    const sp=DB.get('savedPlans')||[];let name=d.n,k=2;while(sp.some(x=>x.name.toLowerCase()===name.toLowerCase()))name=`${d.n} (${k++})`;
+    sp.push({id:uuid(),name,emoji:'📋',description:d.d||'',exercises:ex,muscles:[...new Set(ex.map(e=>getExercise(e.exId)?.muscle).filter(Boolean))],folders:[],folder:null,savedAt:new Date().toISOString(),custom:true,imported:true});
+    DB.set('savedPlans',sp);schedSync();o.remove();App.toast('Saved ✓');App.nav('plans');setTimeout(()=>addedNote('Workout saved',added),300);
+  };
+};
+let libAdded=[],libT;
+addLibPlan=function(g,p,folder){
+  const defs=p.c||[],names=p.e.map(([n])=>String(n).toLowerCase()),added=ensureCustoms(defs,names),all=allExercises();
+  const ex=p.e.map(([n,s])=>{const x=all.find(a=>a.name.toLowerCase()===String(n).toLowerCase());return x&&{exId:x.id,sets:Array.from({length:s||3},()=>({weight:'',reps:'',completed:false,note:''}))}}).filter(Boolean);
+  if(!ex.length)return false;
+  const ps=DB.get('savedPlans')||[];let name=p.n,k=2;while(ps.some(x=>x.name.toLowerCase()===name.toLowerCase()))name=`${p.n} (${k++})`;
+  const fo=folder===UNC?[]:[folder];
+  ps.push({id:uuid(),name,emoji:p.em||'💪',description:p.ds||'',exercises:ex,muscles:[...new Set(ex.map(e=>getExercise(e.exId)?.muscle).filter(Boolean))],folders:fo,folder:fo[0]||null,savedAt:new Date().toISOString(),custom:true,imported:true,src:{g,id:p.id}});
+  DB.set('savedPlans',ps);
+  if(added.length){libAdded.push(...added);clearTimeout(libT);libT=setTimeout(()=>{addedNote('Workout added',[...new Set(libAdded)]);libAdded=[]},500)}
+  return true;
+};
+const _libOld=Social.library;
+Social.library=function(){
+  const r=_libOld.call(this),ps=(DB.get('savedPlans')||[]).filter(isShared);
+  r.plans.forEach(pl=>{const sp=ps.find(x=>x.id===pl.id);if(sp){const c=customDefs(sp.exercises);if(c.length)pl.c=c;if(sp.description)pl.ds=sp.description}});
+  return r;
+};
+
+// ---------- Descriptions ----------
+const buildDesc=()=>{
+  const inp=$id('wkName');if(!inp)return;const b=DB.get('buildWorkout')||{};let t=$id('wkDesc');
+  if(!t){inp.parentElement.insertAdjacentHTML('beforeend','<textarea id="wkDesc" rows="2" class="ll-desc-in" placeholder="Add a description: goal, notes, cues… (optional)"></textarea>');t=$id('wkDesc');
+    t.oninput=()=>{const bw=DB.get('buildWorkout')||{name:"Today's Workout",exercises:[],date:todayStr()};bw.description=t.value;DB.set('buildWorkout',bw)}}
+  if(document.activeElement!==t)t.value=b.description||'';
+};
+const _rb2=App._refreshBuild.bind(App);App._refreshBuild=function(){_rb2();buildDesc()};
+const _bw=App.beginWorkout.bind(App);
+App.beginWorkout=function(b){_bw(b);const wk=this.state.activeWorkout;if(wk&&b&&b.description){wk.description=b.description;DB.set('activeWorkout',wk);this.render()}};
+
+// ---------- Smooth drag-to-reorder in Build ----------
+App._touchDragStart=function(e,srcIdx){
+  e.stopPropagation();if(e.cancelable)e.preventDefault();
+  const els=[...document.querySelectorAll('[data-drag-idx]')].sort((a,b)=>+a.dataset.dragIdx-+b.dataset.dragIdx),src=els[srcIdx];if(!src)return;
+  const main=$id('main'),rects=els.map(x=>x.getBoundingClientRect()),r0=rects[srcIdx];
+  const startY=e.touches[0].clientY,startScroll=main.scrollTop;
+  const eff=srcIdx<els.length-1?rects[srcIdx+1].top-r0.top:(srcIdx>0?r0.top-rects[srcIdx-1].top:r0.height);
+  let cur=srcIdx,fy=startY,raf=0,alive=true;
+  src.classList.add('bx-drag');els.forEach((el,i)=>{if(i!==srcIdx)el.classList.add('bx-shift')});
+  navigator.vibrate&&navigator.vibrate(10);
+  const layout=()=>{
+    const dy=(fy-startY)+(main.scrollTop-startScroll);src.style.transform=`translateY(${dy}px) scale(1.02)`;
+    const c=r0.top+r0.height/2+dy;let n=srcIdx;
+    for(let i=srcIdx+1;i<els.length;i++)if(c>rects[i].top+rects[i].height/2)n=i;
+    if(n===srcIdx)for(let i=0;i<srcIdx;i++)if(c<rects[i].top+rects[i].height/2){n=i;break}
+    cur=n;
+    els.forEach((el,i)=>{if(i===srcIdx)return;let t=0;if(n>srcIdx&&i>srcIdx&&i<=n)t=-eff;else if(n<srcIdx&&i<srcIdx&&i>=n)t=eff;el.style.transform=t?`translateY(${t}px)`:''});
+  };
+  const loop=()=>{
+    if(!alive)return;const mr=main.getBoundingClientRect(),top=mr.top+80,bot=mr.bottom-80;let sp=0;
+    if(fy<top)sp=-Math.min(20,(top-fy)/3);else if(fy>bot)sp=Math.min(20,(fy-bot)/3);
+    if(sp)main.scrollTop+=sp;layout();raf=requestAnimationFrame(loop);
+  };
+  const mv=ev=>{fy=ev.touches[0].clientY;if(ev.cancelable)ev.preventDefault()};
+  const end=()=>{
+    alive=false;cancelAnimationFrame(raf);document.removeEventListener('touchmove',mv);document.removeEventListener('touchend',end);document.removeEventListener('touchcancel',end);
+    const fin=cur>srcIdx?rects[cur].top+rects[cur].height-(r0.top+r0.height):cur<srcIdx?rects[cur].top-r0.top:0;
+    src.classList.remove('bx-drag');src.classList.add('bx-shift');src.style.transform=`translateY(${fin}px)`;
+    setTimeout(()=>{
+      els.forEach(el=>{el.classList.remove('bx-shift','bx-drag');el.style.transform=''});
+      if(cur!==srcIdx){const build=DB.get('buildWorkout')||{exercises:[]},arr=build.exercises,item=arr.splice(srcIdx,1)[0];arr.splice(cur,0,item);DB.set('buildWorkout',build);App._refreshBuild()}
+    },180);
+  };
+  document.addEventListener('touchmove',mv,{passive:false});document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
+  loop();
+};
+
+// ---------- Tour, tips, help ----------
+const TOUR=[
+ {sel:'#nb-home',nav:'home',t:'Home',x:'Your dashboard: this week at a glance and quick ways to start. Tap ✨ to have a workout built for you.'},
+ {sel:'#nb-build',nav:'build',t:'Build',x:'Add exercises, set your sets, then tap Start. Add a description, lift with a friend, or let ✨ build it.'},
+ {sel:'#nb-plans',nav:'plans',t:'Saved',x:'Your saved workouts. Hold and drag one onto a folder, or tap 📁 to move it. 📤 texts it to a friend.'},
+ {sel:'#nb-exercises',nav:'exercises',t:'Exercises',x:'Browse everything, filter by muscle and equipment, and tap one for photos, steps and video. Swipe a card to add it.'},
+ {sel:'#nb-friends',nav:'friends',t:'Friends',x:'Share your code, see friends’ workouts, add the ones you like, or lift together live.'},
+ {sel:'#nb-history',nav:'history',t:'History',x:'Every workout you’ve logged, plus records and progress over time.'},
+ {sel:'#nb-profile',nav:'profile',t:'Settings',x:'Sync, badges, equipment, swipe and auto-end settings, and Help & tips all live here.'},
+];
+function tour(i=0){
+  const old=$id('llTour');if(old)old.remove();
+  const s=TOUR[i];if(!s){DB.set('tour_done',1);App.nav('home');return}
+  App.nav(s.nav);
+  const o=document.createElement('div');o.id='llTour';document.body.appendChild(o);
+  setTimeout(()=>{
+    const el=document.querySelector(s.sel);if(!el){o.remove();return}const r=el.getBoundingClientRect();
+    o.innerHTML=`<div class="tour-hole" style="left:${r.left-3}px;top:${r.top-3}px;width:${r.width+6}px;height:${r.height+6}px"></div><div class="tour-tip" style="bottom:${innerHeight-r.top+14}px"><div class="tour-n">${i+1} of ${TOUR.length}</div><div class="tour-t">${s.t}</div><div class="tour-x">${s.x}</div><div style="display:flex;align-items:center;gap:8px;margin-top:14px"><button class="btn-g" id="tkS">Skip</button><span style="flex:1"></span>${i?'<button class="btn btn-s btn-sm" id="tkB">Back</button>':''}<button class="btn btn-p btn-sm" id="tkN">${i===TOUR.length-1?'Done':'Next'}</button></div></div>`;
+    o.querySelector('#tkN').onclick=()=>tour(i+1);
+    const b=o.querySelector('#tkB');if(b)b.onclick=()=>tour(i-1);
+    o.querySelector('#tkS').onclick=()=>{DB.set('tour_done',1);o.remove();App.nav('home')};
+  },280);
+}
+const TIPS={
+ home:['🏠','Start here','Tap ✨ Build me a workout for a plan based on what’s due, or open Build to pick your own exercises.'],
+ build:['🛠','Building a workout','Add exercises by muscle. Hold ⋮⋮ and drag to reorder, swipe a card to remove it, and add a description. Tap “Lift with a friend” to log for someone on your phone.'],
+ plans:['📋','Saved workouts','Folders start closed. Hold a workout and drag it onto a folder, or tap 📁. The 🌐 button shares your workouts with friends.'],
+ exercises:['🔎','Finding exercises','Tap a card for photos, steps and video. Use Filters for equipment and muscle, and swipe a card to add it to your workout.'],
+ friends:['👥','Friends','Turn on sharing, then scan a friend’s code. One scan connects you both. You can also text a workout or lift together live.'],
+ history:['📈','History','Tap any past workout to review its sets. Records and progress build as you log.'],
+ profile:['⚙️','Settings','Sync backs up your data and links devices. Swipe direction, auto-end and Help & tips are all here.'],
+ workout_live:['🏋️','During a workout','Tick ✓ after each set. ⚖️ shows a recommended weight, 🔄 switches equipment, and ⋯ has more options. Tap Finish when done.'],
+};
+const tipsSeen=()=>DB.get('tips_seen')||{};
+const _r6=App.render.bind(App);
+App.render=function(){
+  _r6();
+  const v=this.state.view,m=$id('main');if(!m)return;
+  if(v==='build')buildDesc();
+  if(v==='friends'&&m.firstElementChild){
+    const pad=m.firstElementChild;
+    if(!m.querySelector('#llLogs')&&logsCard())pad.insertAdjacentHTML('afterbegin',logsCard());
+    Social.checkReqs().then(()=>{if(App.state.view==='friends'&&!$id('main').querySelector('#llLogs')&&logsCard())App.render()});
+  }
+  if(v==='build'&&!m.querySelector('#llFriendB')&&m.firstElementChild)m.firstElementChild.insertAdjacentHTML('afterbegin','<div id="llFriendB" class="ll-banner" style="margin:0 0 12px" onclick="LL8.friendLift()">👥 <b>Lift with a friend</b><span>Log for them on this phone ›</span></div>');
+  const T=TIPS[v];
+  if(T&&!tipsSeen()[v]&&!$id('llTour')&&!document.querySelector('.overlay')&&!m.querySelector('#llTip')&&DB.get('onboarded')){
+    m.insertAdjacentHTML('afterbegin',`<div id="llTip" class="ll-tip"><div style="font-size:26px">${T[0]}</div><div style="flex:1"><b>${T[1]}</b><div class="ll-note" style="color:var(--t2);margin-top:2px">${T[2]}</div></div><button class="btn btn-s btn-xs" onclick="LL8.tipDone('${v}')">Got it</button></div>`);
+  }
+  const nb=$id('nb-friends');if(nb)nb.classList.toggle('dot',reqCount()>0);
+};
+function helpSheet(){
+  const Q=[['How do I add a friend?','Friends tab → turn on sharing → Add friend → scan their code (or paste the link they text you). One scan connects you both; they just tap Accept.'],
+   ['How do I lift with a friend on my phone?','In Build, tap “Lift with a friend” (or ⋯ → during a workout). You log their sets, and when you finish their workout is sent to their own LiftLab.'],
+   ['How do I lift together on two phones?','Start a workout, tap ⋯ → Lift together, and show the QR. Your partner uses Friends → Join a workout.'],
+   ['How do I organize saved workouts?','Saved tab: tap 📁 on a workout, or hold it and drag onto a folder. Moving never makes a copy.'],
+   ['How do I share a workout?','Tap 📤 on any saved workout, in Build, or during a workout. Custom exercises come along automatically.'],
+   ['Where did my weight suggestion come from?','Tap the ⚖️ box on an exercise during a workout to see your history on it and its variations.'],
+   ['How do I switch equipment mid-workout?','Tap 🔄 on the exercise. Your sets stay in place.'],
+   ['How do I sync or link another device?','Settings → Sync & link devices. On the new device choose Scan code.'],
+   ['Something looks out of date','Settings → Version history → Check again. Updating never erases your data.']];
+  const o=sheet('Help & tips',`<div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn btn-p btn-sm" style="flex:1" id="hpT">🎓 Take the tour</button><button class="btn btn-s btn-sm" style="flex:1" id="hpR">Show tips again</button></div>${Q.map(([q,a])=>`<div style="margin-bottom:14px"><div style="font-weight:700;font-size:14px">${q}</div><div class="ll-note" style="color:var(--t2);margin-top:2px;font-size:13px">${a}</div></div>`).join('')}<button class="btn btn-s btn-full btn-sm" onclick="App.openVersionHistory()">Version history</button>`);
+  o.querySelector('#hpT').onclick=()=>{o.remove();setTimeout(()=>tour(0),150)};
+  o.querySelector('#hpR').onclick=()=>{DB.set('tips_seen',{});o.remove();App.toast('Tips will show again');App.render()};
+}
+window.LL8={
+  update:()=>{if(!latestSeen)return;try{sessionStorage.clear()}catch{}location.replace(base()+'?v='+latestSeen+'&t='+Date.now())},
+  tour:()=>tour(0),help:helpSheet,friendLift:friendPicker,
+  tipDone:v=>{const s=tipsSeen();s[v]=1;DB.set('tips_seen',s);const t=$id('llTip');if(t)t.remove()},
+};
+document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{
+  if(DB.get('onboarded')&&!DB.get('tour_done')&&!DB.get('tour_offer')&&!document.querySelector('.overlay')){
+    DB.set('tour_offer',1);
+    const o=sheet('👋 New: quick tour & tips',`<div class="ll-note" style="margin-bottom:12px">Want a 30-second walkthrough of where everything is? You can always find it later in Settings → Help & tips.</div><button class="btn btn-p btn-full" id="toY">Take the tour</button><button class="btn-g" style="width:100%;margin-top:6px" id="toN">Not now</button>`);
+    o.querySelector('#toY').onclick=()=>{o.remove();setTimeout(()=>tour(0),150)};o.querySelector('#toN').onclick=()=>{DB.set('tour_done',1);o.remove()};
+  }
+},3200));
+
 
 // ---------- Boot ----------
 document.addEventListener('DOMContentLoaded',()=>{
