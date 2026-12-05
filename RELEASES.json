@@ -1,5 +1,18 @@
 [
  {
+  "version": "2.8.0",
+  "date": "2026-12-04",
+  "notes": [
+    "New: tour and tips for new users, plus Help & tips in Settings",
+    "New: lift with a friend on one phone and their workout is sent to their own account",
+    "New: custom exercises come along when you share a workout",
+    "New: workout descriptions",
+    "New: smoother drag-to-reorder in Build",
+    "New: full version history and a faster update check",
+    "New: fixed live set counter, overlapping buttons, bottom spacing and dark-mode outlines"
+  ]
+},
+ {
   "version": "2.7.0",
   "date": "2026-12-03",
   "notes": [
