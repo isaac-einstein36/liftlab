@@ -1,5 +1,15 @@
 [
  {
+  "version": "2.9.0",
+  "date": "2026-12-06",
+  "notes": [
+    "New: Auto-sync across devices; saved workouts, folders, edits and deletions appear within about 30 seconds",
+    "New: History search and muscle filters, plus add past exercises or whole workouts to Build",
+    "New: Supersets drag as one and flow to the next exercise; edit supersets mid-workout",
+    "New: Progress photos, muscle heat map, confetti, sticky progress bar, rest timer on every tab, and a Send feedback form"
+  ]
+}
+ {
   "version": "2.8.0",
   "date": "2026-12-04",
   "notes": [
