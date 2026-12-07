@@ -481,7 +481,7 @@ input,textarea,select{border:1px solid var(--border2)}
 // LiftLab — Full Workout Tracker App
 // ============================================================
 const LL_EMO_ALL=['💪','🏋️','🔥','⚡','🥊','🎯','🌟','🏆','💎','👑','🦾','🧠','❤️','💯','🚀','🌙','☀️','🌈','⭐','✨','🏃','🚴','🏊','🤸','🧘','🤼','🥋','⛹️','🏄','🧗','🏔️','🛡️','⚔️','🎽','🥇','🎖️','🦁','🐯','🐺','🐉','🦅','🦍','🐻','🐂','🦈','🐍','🦏','🦬','🍗','🥩','🥑','🍌','🥚','🍎','☕','🍺','💧','🧊','🌋','🌪️','🌊','🪨','⛓️','🔩','🎸','🎧','📈','💥','😤','😎','🫡','🙌','👊','🤝','🧨','🔱','🪽'];
-const CURRENT_VERSION = '3.03.0';
+const CURRENT_VERSION = '3.04.0';
 const RELEASES_URL = '';
 
 // ---- Exercise Database (injected) ----
@@ -10464,6 +10464,7 @@ window.LL_SYNC_BRIDGE = { GHX, Social, Together };
       else{await FS.resetPassword(email);App.toast('Password reset email sent. Check your inbox.');return;}
       await finishFirebaseConnect();
       App.toast(action==='signup'?'LiftLab account created and sync connected!':'Signed in and sync connected!');
+      document.querySelectorAll('.ll-auth-gate').forEach(o=>o.remove());
       App.openSyncSheet();
     }catch(e){
       console.error('Firebase account action:',e);
@@ -10475,34 +10476,47 @@ window.LL_SYNC_BRIDGE = { GHX, Social, Together };
 
   window.FBSignOut=function(){
     if(!confirm('Sign out of LiftLab on this device? Your local workouts and cloud data will remain.'))return;
-    DB.del('fb_auth');App.toast('Signed out');App.openSyncSheet();App.refreshSync();App.render();
+    DB.del('fb_auth');App.toast('Signed out');
+    document.querySelectorAll('.overlay').forEach(o=>o.remove());
+    App.openSyncSheet(true);App.refreshSync();App.render();
   };
 
   // Simplified account-only sync UI: no project credentials or Sync ID entry is required.
-  App.openGHSetup=App.openSyncSheet=function(){
-    const a=FS.auth(),overlay=document.createElement('div');overlay.className='overlay';
-    overlay.onclick=e=>{if(e.target===overlay)overlay.remove();};
+  App.openGHSetup=App.openSyncSheet=function(force=false){
+    const a=FS.auth(),overlay=document.createElement('div');overlay.className='overlay'+(force?' ll-auth-gate':'');
+    overlay.onclick=e=>{if(e.target===overlay&&!force)overlay.remove();};
     let bodyHtml='';
     if(!a?.refreshToken){
       bodyHtml=`
-        <div style="font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:14px">Sign in or create a LiftLab account. Your workouts will sync automatically across devices using the same account.</div>
-        <div class="fgrp"><label class="f-lbl">Email</label><input type="email" class="gh-f" id="fbAuthEmail" autocomplete="email" placeholder="you@example.com"></div>
-        <div class="fgrp"><label class="f-lbl">Password</label><input type="password" class="gh-f" id="fbAuthPassword" autocomplete="current-password" placeholder="At least 6 characters"></div>
-        <button class="btn btn-p btn-full" style="margin-bottom:8px" onclick="FBAuthAction('signin',this)">Sign In</button>
-        <button class="btn btn-s btn-full" style="margin-bottom:8px" onclick="FBAuthAction('signup',this)">Create Account</button>
-        <button class="btn btn-s btn-full btn-sm" onclick="FBAuthAction('reset',this)">Send Password Reset Email</button>
-        <div style="font-size:11px;color:var(--t3);line-height:1.5;margin-top:12px">Use the same email and password on each device. Passwords are handled by Firebase Authentication and are not stored by LiftLab.</div>`;
+        <div style="font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:14px">Create a free account to keep your workouts safe and sync them across your devices. Your existing workouts on this device will be connected when you sign up.</div>
+        <div class="fgrp"><label class="f-lbl">Email address</label><input type="email" class="gh-f" id="fbAuthEmail" autocomplete="email" placeholder="you@example.com"></div>
+        <div class="fgrp"><label class="f-lbl">Password</label><input type="password" class="gh-f" id="fbAuthPassword" autocomplete="new-password" placeholder="Choose at least 6 characters"></div>
+        <button class="btn btn-p btn-full" style="margin-bottom:8px" onclick="FBAuthAction('signup',this)">Create Free Account &amp; Save My Workouts</button>
+        <button class="btn btn-s btn-full" style="margin-bottom:8px" onclick="FBAuthAction('signin',this)">I Already Have an Account — Sign In</button>
+        <button class="btn btn-s btn-full btn-sm" onclick="FBAuthAction('reset',this)">Forgot password? Send reset email</button>
+        <div style="padding:11px 12px;background:var(--surface2);border-radius:10px;margin-top:14px;font-size:11px;color:var(--t2);line-height:1.6"><b style="color:var(--t1)">How cloud sync works</b><br>Your workouts remain on this device and are also saved to your private Firebase account document. Sign in with the same email and password on another device to sync. GitHub hosts the LiftLab app; it does not host your personal workout history.</div>
+        <div style="font-size:11px;color:var(--t3);line-height:1.5;margin-top:10px">Firebase securely handles your password. LiftLab never stores your password in your workout data.</div>`;
     }else{
       const email=String(a.email||'Signed-in account').replace(/[&<>"']/g,'');
       bodyHtml=`
         <div style="display:flex;align-items:center;gap:10px;padding:12px;background:var(--green-dim);border:.5px solid rgba(52,211,153,.2);border-radius:12px;margin-bottom:14px"><span style="font-size:22px">☁️</span><div><div style="font-size:13px;font-weight:700;color:var(--green)">Account connected</div><div style="font-size:11px;color:var(--t2)">${email}</div><div style="font-size:11px;color:var(--t3)">Last synced: ${String(DB.get('lastGhSync')||'Not yet').replace(/[&<>"']/g,'')}</div></div></div>
         <button class="btn btn-p btn-full" style="margin-bottom:8px" onclick="GH.sync().then(ok=>App.toast(ok?'Synced! ✓':'Sync could not complete — check connection and Firestore rules')).then(()=>{App.refreshSync();App.openSyncSheet()})">🔄 Sync Now</button>
-        <div class="ll-note" style="margin:0 0 12px">Changes sync automatically while LiftLab is open. Sign in with this same account on another device to access your workouts.</div>
+        <div class="ll-note" style="margin:0 0 12px">Changes sync automatically while LiftLab is open. Your personal workout data is stored in a private Firestore document tied to your account ID. Sign in with this same account on another device to access your workouts. GitHub only serves the LiftLab app files.</div>
         <button class="btn btn-s btn-full btn-sm" onclick="FBSignOut()">Sign Out</button>`;
     }
-    overlay.innerHTML=`<div class="sheet"><div class="sh-bar"></div><div class="sh-title">☁️ LiftLab Cloud Sync</div><div class="sh-body" style="padding-bottom:24px">${bodyHtml}</div></div>`;
+    const heading=force&&!a?.refreshToken?'Welcome to LiftLab':'☁️ LiftLab Cloud Sync';
+    overlay.innerHTML=`<div class="sheet"><div class="sh-bar"></div><div class="sh-title">${heading}</div><div class="sh-body" style="padding-bottom:24px">${bodyHtml}</div></div>`;
     document.body.appendChild(overlay);
   };
+
+  // New and signed-out users are guided straight to account setup on every fresh app load.
+  // The gate cannot be dismissed accidentally; successful sign-in/sign-up releases it.
+  document.addEventListener('DOMContentLoaded',()=>{
+    setTimeout(()=>{
+      if(!FS.auth()?.refreshToken&&!document.querySelector('.ll-auth-gate'))
+        App.openSyncSheet(true);
+    },700);
+  });
 
   App.ghDisconnect=function(o){
     if(!confirm('Sign out of LiftLab on this device? Your local workouts and cloud data will remain.'))return;
