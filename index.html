@@ -481,7 +481,7 @@ input,textarea,select{border:1px solid var(--border2)}
 // LiftLab — Full Workout Tracker App
 // ============================================================
 const LL_EMO_ALL=['💪','🏋️','🔥','⚡','🥊','🎯','🌟','🏆','💎','👑','🦾','🧠','❤️','💯','🚀','🌙','☀️','🌈','⭐','✨','🏃','🚴','🏊','🤸','🧘','🤼','🥋','⛹️','🏄','🧗','🏔️','🛡️','⚔️','🎽','🥇','🎖️','🦁','🐯','🐺','🐉','🦅','🦍','🐻','🐂','🦈','🐍','🦏','🦬','🍗','🥩','🥑','🍌','🥚','🍎','☕','🍺','💧','🧊','🌋','🌪️','🌊','🪨','⛓️','🔩','🎸','🎧','📈','💥','😤','😎','🫡','🙌','👊','🤝','🧨','🔱','🪽'];
-const CURRENT_VERSION = '2.9.0';
+const CURRENT_VERSION = '2.10.0';
 const RELEASES_URL = '';
 
 // ---- Exercise Database (injected) ----
@@ -5602,7 +5602,7 @@ Leg Day,Back Squat,4,Legs</div>
 
   // ==================== PROFILE ====================
   renderProfile(m,hT,hB){
-    hT.textContent='Profile';
+    hT.textContent='Profile & Settings';
     hB.innerHTML=`<button onclick="App.openGHSetup()" class="icon-btn" title="GitHub Sync"><svg viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg></button>`;
     const profiles=DB.get('profiles')||[];
     const settings=DB.get('settings')||{};
@@ -5638,6 +5638,41 @@ Leg Day,Back Squat,4,Legs</div>
           <div class="stat-card"><div class="stat-val">${[...new Set(history.flatMap(w=>(w.exercises||[]).map(e=>{const ex=getExercise(e.exId);return ex?.id||null})).filter(Boolean))].length}</div><div class="stat-lbl">Exercises Used</div></div>
         </div>
       </div>`:''}
+
+      <!-- Progress -->
+      <div class="section-lbl">Progress</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+        ${[
+          {ico:'📸',bg:'var(--accent-dim)',title:'Progress photos',sub:'Compare your physique',nav:'photos'},
+          {ico:'🏅',bg:'var(--amber-dim)',title:'Badges',sub:'Milestones &amp; streaks',nav:'badges'},
+          {ico:'📈',bg:'var(--teal-dim)',title:'Charts',sub:'Lift progress over time',nav:'charts'},
+          {ico:'📅',bg:'var(--accent-dim)',title:'Calendar',sub:'Month view of workouts',nav:'calendar'},
+        ].map(t=>`
+          <button onclick="App.nav('${t.nav}')" style="background:var(--surface);border:.5px solid var(--border);border-radius:14px;padding:14px 12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:8px;font-family:inherit;transition:background .15s" onmouseenter="this.style.background='var(--surface2)'" onmouseleave="this.style.background='var(--surface)'">
+            <div style="width:36px;height:36px;border-radius:10px;background:${t.bg};display:flex;align-items:center;justify-content:center;font-size:18px">${t.ico}</div>
+            <div>
+              <div style="font-size:13px;font-weight:700;color:var(--t1);margin-bottom:2px">${t.title}</div>
+              <div style="font-size:11px;color:var(--t3);line-height:1.4">${t.sub}</div>
+            </div>
+          </button>`).join('')}
+      </div>
+
+      <!-- Tools & setup -->
+      <div class="section-lbl">Tools &amp; setup</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+        ${[
+          {ico:'⚖️',bg:'var(--green-dim)',title:'Plate calculator',sub:'Plates · kg converter · templates',nav:'tools'},
+          {ico:'🦾',bg:'var(--surface3)',title:'Muscle groups',sub:'Edit sub-muscle targets',nav:'muscles'},
+          {ico:'🏋️',bg:'var(--surface3)',title:'Equipment',sub:'Rename, hide or add',nav:'equipment'},
+        ].map(t=>`
+          <button onclick="App.nav('${t.nav}')" style="background:var(--surface);border:.5px solid var(--border);border-radius:14px;padding:14px 12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:8px;font-family:inherit;transition:background .15s" onmouseenter="this.style.background='var(--surface2)'" onmouseleave="this.style.background='var(--surface)'">
+            <div style="width:36px;height:36px;border-radius:10px;background:${t.bg};display:flex;align-items:center;justify-content:center;font-size:18px">${t.ico}</div>
+            <div>
+              <div style="font-size:13px;font-weight:700;color:var(--t1);margin-bottom:2px">${t.title}</div>
+              <div style="font-size:11px;color:var(--t3);line-height:1.4">${t.sub}</div>
+            </div>
+          </button>`).join('')}
+      </div>
 
       <!-- Settings -->
       <div class="section-lbl">Settings</div>
@@ -5715,27 +5750,6 @@ Leg Day,Back Squat,4,Legs</div>
           </div>
           <div class="ri-r">›</div>
         </div>
-      </div>
-
-      <!-- Tools & Progress -->
-      <div class="section-lbl">Tools & Progress</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
-        ${[
-          {ico:'📅',bg:'var(--accent-dim)',title:'Calendar',sub:'Workout heatmap',nav:'calendar'},
-          {ico:'📈',bg:'var(--teal-dim)',title:'Charts',sub:'Progress graphs',nav:'charts'},
-          {ico:'🏅',bg:'var(--amber-dim)',title:'Badges',sub:'18 achievements',nav:'badges'},
-          {ico:'⚖️',bg:'var(--green-dim)',title:'Tools',sub:'Plate calc · Templates',nav:'tools'},
-          {ico:'📋',bg:'var(--surface3)',title:'Saved Plans',sub:'Your workout library',nav:'plans'},
-          {ico:'🦾',bg:'var(--surface3)',title:'Muscle Groups',sub:'Edit groups & sub-muscles',nav:'muscles'},
-          {ico:'🏋️',bg:'var(--surface3)',title:'Equipment',sub:'Edit equipment list',nav:'equipment'},
-        ].map(t=>`
-          <button onclick="App.nav('${t.nav}')" style="background:var(--surface);border:.5px solid var(--border);border-radius:14px;padding:14px 12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:8px;font-family:inherit;transition:background .15s" onmouseenter="this.style.background='var(--surface2)'" onmouseleave="this.style.background='var(--surface)'">
-            <div style="width:36px;height:36px;border-radius:10px;background:${t.bg};display:flex;align-items:center;justify-content:center;font-size:18px">${t.ico}</div>
-            <div>
-              <div style="font-size:13px;font-weight:700;color:var(--t1);margin-bottom:2px">${t.title}</div>
-              <div style="font-size:11px;color:var(--t3);line-height:1.4">${t.sub}</div>
-            </div>
-          </button>`).join('')}
       </div>
 
       <!-- Danger zone -->
@@ -9025,7 +9039,7 @@ const TOUR=[
  {sel:'#nb-exercises',nav:'exercises',t:'Exercises',x:'Browse everything, filter by muscle and equipment, and tap one for photos, steps and video. Swipe a card to add it.'},
  {sel:'#nb-friends',nav:'friends',t:'Friends',x:'Share your code, see friends’ workouts, add the ones you like, or lift together live.'},
  {sel:'#nb-history',nav:'history',t:'History',x:'Every workout you’ve logged, plus records and progress over time.'},
- {sel:'#nb-profile',nav:'profile',t:'Settings',x:'Sync, badges, equipment, swipe and auto-end settings, and Help & tips all live here.'},
+ {sel:'#nb-profile',nav:'profile',t:'Profile & settings',x:'Sync, badges, equipment, swipe and auto-end settings, and Help & tips all live here.'},
 ];
 function tour(i=0){
   const old=$id('llTour');if(old)old.remove();
@@ -9468,7 +9482,7 @@ st9.textContent=`
 .rt-skip{display:inline-flex;align-items:center;gap:6px;background:var(--grad);color:#fff;border:none;border-radius:100px;padding:9px 16px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;box-shadow:0 6px 16px rgba(106,92,240,.4)}
 .rt-skip:active{transform:scale(.95)}
 #restPill{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--hdr-h) + env(safe-area-inset-top,0px) + 38px);z-index:105;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 14px;border-radius:100px;background:var(--glass-nav);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--accent);box-shadow:0 10px 30px rgba(0,0,0,.4);white-space:nowrap}
-#restPill.live{top:calc(var(--hdr-h) + env(safe-area-inset-top,0px) + 74px)}
+#restPill.live{top:calc(var(--hdr-h) + env(safe-area-inset-top,0px) + 8px)}
 #restPill .rp-t{cursor:pointer;font-size:15px;font-variant-numeric:tabular-nums;margin-right:2px}
 #restPill .rt-b{padding:6px 10px;font-size:12px}
 #restPill .rt-skip{padding:7px 12px}
@@ -9913,7 +9927,6 @@ const st10=document.createElement('style');
 st10.textContent=`
 html,body,button,.btn,.chip,.fc-chip,.nb{touch-action:manipulation}
 input,textarea,select{font-size:16px!important}
-.ll-sticky-prog{position:sticky;top:calc(var(--hdr-h) + env(safe-area-inset-top,0px));z-index:30}
 .ll-i{color:var(--accent2);font-size:12px;margin-left:5px}
 .ss-link{margin:-2px auto 6px;width:fit-content;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;background:var(--accent-dim);color:var(--accent2);cursor:pointer}
 .ss-link.on{background:var(--amber-dim);color:var(--amber)}
@@ -9941,8 +9954,6 @@ App.render=function(){
   if(v==='profile'){
     const labels=[...m.querySelectorAll('.section-lbl')],sl=labels.find(x=>/^settings$/i.test(x.textContent.trim())),tl=labels.find(x=>/tools/i.test(x.textContent));
     if(sl&&tl&&(tl.compareDocumentPosition(sl)&Node.DOCUMENT_POSITION_PRECEDING)){const grid=tl.nextElementSibling;if(grid&&grid.tagName==='DIV')sl.before(tl,grid);else sl.before(tl)}
-    if(tl&&!m.querySelector('#llPhT')){const grid=tl.nextElementSibling,first=grid&&grid.firstElementChild;
-      if(first){const c=first.cloneNode(true);c.id='llPhT';c.setAttribute('onclick',"App.nav('photos')");c.removeAttribute('onmouseenter');c.removeAttribute('onmouseleave');const ico=c.querySelector('div');ico.innerHTML='📸';ico.style.background='var(--accent-dim)';const tx=c.querySelectorAll('div');tx[2].textContent='Progress photos';tx[3].textContent='Compare your physique';grid.appendChild(c)}}
     const card=m.querySelector('#llPf .card');
     if(card&&!m.querySelector('#llFb'))card.insertAdjacentHTML('beforeend','<div class="ri" id="llFb" onclick="LL9.feedback()"><div class="ri-ico" style="background:var(--green-dim)">✉️</div><div class="ri-c"><div class="ri-t">Send feedback</div><div class="ri-s">Questions, ideas, complaints</div></div><div class="ri-r">›</div></div>');
   }
@@ -9950,6 +9961,206 @@ App.render=function(){
     if(!m.querySelector('#llPastB')&&m.firstElementChild){const a=m.querySelector('#llAutoB');const h='<div id="llPastB" class="ll-banner" style="margin:0 0 12px" onclick="LL9.past()">🕘 <b>Add from past workouts</b><span>Exercises or a whole workout ›</span></div>';a?a.insertAdjacentHTML('afterend',h):m.firstElementChild.insertAdjacentHTML('afterbegin',h)}
     buildExtras();
   }
+};
+
+// ================= v2.10 =================
+CHANGELOG.unshift(['2.10.0',[
+ 'Progress bar no longer sticks; a small progress badge flashes in the corner when you log a set',
+ 'Edit-workout list drags as smoothly as Build, and tapping an exercise opens its info with a Swap button',
+ 'Progress photos: save all to Photos/Files/Google Photos via the share sheet, restore, and a backup reminder',
+ 'Profile reorganized: Progress, Tools & setup, then Settings; gear shortcut on Home and quick-jump chips',
+ 'Feedback is now a real contact form that sends straight to the developer']]);
+const FB_KEY='YOUR_WEB3FORMS_ACCESS_KEY';
+
+// ---------- Corner progress flash ----------
+function progStat(wk){
+  const pid=App.state.liveActivePid||wk.profileId;let t=0,d=0;
+  wk.exercises.forEach(e=>{const s=App._getSetsForProfile(e,pid)||[];t+=s.length;d+=s.filter(x=>x.completed).length});
+  return{d,t,p:t?d/t:0};
+}
+let pfT=0,pfT2=0;
+function progFlash(a,b){
+  const C=94.25;let el=$id('progFlash');
+  if(!el){el=document.createElement('div');el.id='progFlash';el.innerHTML=`<svg viewBox="0 0 36 36" width="34" height="34"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--surface3)" stroke-width="4"/><circle id="pfR" cx="18" cy="18" r="15" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" transform="rotate(-90 18 18)"/></svg><div><b id="pfN"></b><div class="ll-note" id="pfS"></div></div>`;document.body.appendChild(el)}
+  const r=el.querySelector('#pfR');r.style.transition='none';r.style.strokeDashoffset=String((1-a.p)*C);void r.getBoundingClientRect();
+  r.style.transition='stroke-dashoffset .6s ease';r.style.strokeDashoffset=String((1-b.p)*C);
+  el.querySelector('#pfN').textContent=`${b.d}/${b.t} sets`;el.querySelector('#pfS').textContent=`${Math.round(a.p*100)}% → ${Math.round(b.p*100)}%`;
+  requestAnimationFrame(()=>el.classList.add('show'));
+  clearTimeout(pfT);clearTimeout(pfT2);
+  pfT=setTimeout(()=>{el.classList.remove('show');pfT2=setTimeout(()=>el.remove(),400)},2400);
+}
+const _ts11=App.toggleSet;
+App.toggleSet=function(ei,si){
+  const wk=this.state.activeWorkout;let pre=null;try{if(wk)pre=progStat(wk)}catch(e){}
+  const r=_ts11.call(this,ei,si);
+  try{
+    const w2=this.state.activeWorkout;
+    if(w2&&pre){const st=this._getSetsForProfile(w2.exercises[ei],this.state.liveActivePid||w2.profileId)||[];if(st[si]&&st[si].completed)progFlash(pre,progStat(w2))}
+  }catch(e){console.warn(e)}
+  return r;
+};
+
+// ---------- Edit workout (live): block drag, tap for info + swap ----------
+function refreshEdit(){
+  const old=document.querySelector('.overlay');if(!old||!old.querySelector('#liveEditList'))return;
+  const sT=(old.querySelector('.sheet')||{}).scrollTop||0;old.remove();App.openLiveEdit();
+  const n=[...document.querySelectorAll('.overlay')].pop();if(n){n.style.animation='none';const s=n.querySelector('.sheet');if(s){s.style.animation='none';s.scrollTop=sT}}
+}
+const _ole3=App.openLiveEdit;
+App.openLiveEdit=function(){
+  _ole3.call(this);
+  const wk=this.state.activeWorkout,list=$id('liveEditList');if(!wk||!list)return;
+  const bl=bxBlocks(wk.exercises||[]),kids=[...list.children];
+  list.innerHTML='';
+  bl.forEach((b,bi)=>{
+    const d=document.createElement('div');d.className='le-blk';d.dataset.lb=bi;
+    kids.forEach(k=>{const i=k.dataset.liveIdx!==undefined?+k.dataset.liveIdx:(k.dataset.ssl!==undefined?+k.dataset.ssl:-1);if(i>=b.s&&i<=b.e)d.appendChild(k)});
+    list.appendChild(d);
+  });
+  kids.forEach(k=>{if(!k.parentElement||k.parentElement===list&&!k.classList.contains('le-blk'))list.appendChild(k)});
+  list.querySelectorAll('[data-live-idx]').forEach(r=>{r.style.cursor='pointer';const nm=r.querySelector('[style*="font-weight:600"]');if(nm&&!nm.querySelector('.ll-i'))nm.insertAdjacentHTML('beforeend','<span class="ll-i">ⓘ</span>')});
+  const hint=[...document.querySelectorAll('.overlay .sheet div')].find(x=>x.children.length===0&&/^Drag to reorder/.test(x.textContent));
+  if(hint)hint.textContent='Hold ⋮⋮ and drag to reorder · tap a name for info & swap · ✕ removes';
+};
+document.addEventListener('click',e=>{
+  const r=e.target.closest('[data-live-idx]');if(!r||e.target.closest('button,.drag-h'))return;
+  const i=+r.dataset.liveIdx,wk=App.state.activeWorkout,ex=wk&&wk.exercises[i];if(!ex)return;
+  App.showExerciseDetail(ex.exId);
+  const ov=[...document.querySelectorAll('.overlay')].pop(),ab=ov&&[...ov.querySelectorAll('button')].find(x=>/Add to Workout/.test(x.textContent));
+  if(ab){ab.outerHTML='<button class="btn btn-p" style="flex:1" id="leSw">🔄 Swap this exercise</button>';ov.querySelector('#leSw').onclick=()=>{ov.remove();swapSheet('live',i)}}
+});
+const _ap9=applySwap;
+applySwap=function(...a){const r=_ap9.apply(this,a);if($id('liveEditList'))setTimeout(refreshEdit,0);return r};
+App._liveEditDragStart=function(e,srcIdx){
+  e.stopPropagation();if(e.cancelable)e.preventDefault();
+  const list=$id('liveEditList'),wk=App.state.activeWorkout;if(!list||!wk)return;
+  const blocks=bxBlocks(wk.exercises||[]),bi=blocks.findIndex(b=>srcIdx>=b.s&&srcIdx<=b.e);
+  const els=[...list.querySelectorAll('.le-blk')].sort((a,b)=>+a.dataset.lb-+b.dataset.lb);
+  if(bi<0||els.length!==blocks.length)return;
+  const sc=list.closest('.sheet'),rects=els.map(x=>x.getBoundingClientRect()),r0=rects[bi],src=els[bi];
+  const span=rects.map((r,i)=>i<rects.length-1?rects[i+1].top-r.top:r.height+6);
+  const startY=e.touches[0].clientY,startScroll=sc.scrollTop;
+  let cur=bi,fy=startY,raf=0,alive=true;
+  src.classList.add('bx-drag');els.forEach((el,i)=>{if(i!==bi)el.classList.add('bx-shift')});
+  navigator.vibrate&&navigator.vibrate(10);
+  const layout=()=>{
+    const dy=(fy-startY)+(sc.scrollTop-startScroll);
+    src.style.transform=`translateY(${dy}px) scale(1.02)`;
+    const c=r0.top+r0.height/2+dy;let n=bi;
+    for(let i=bi+1;i<els.length;i++)if(c>rects[i].top+rects[i].height/2)n=i;
+    if(n===bi)for(let i=0;i<bi;i++)if(c<rects[i].top+rects[i].height/2){n=i;break}
+    cur=n;
+    els.forEach((el,i)=>{if(i===bi)return;let t=0;if(n>bi&&i>bi&&i<=n)t=-span[bi];else if(n<bi&&i<bi&&i>=n)t=span[bi];el.style.transform=t?`translateY(${t}px)`:''});
+  };
+  const loop=()=>{
+    if(!alive)return;const sr=sc.getBoundingClientRect(),top=sr.top+60,bot=sr.bottom-60;let sp=0;
+    if(fy<top)sp=-Math.min(18,(top-fy)/3);else if(fy>bot)sp=Math.min(18,(fy-bot)/3);
+    if(sp)sc.scrollTop+=sp;layout();raf=requestAnimationFrame(loop);
+  };
+  const mv=ev=>{fy=ev.touches[0].clientY;if(ev.cancelable)ev.preventDefault()};
+  const end=()=>{
+    alive=false;cancelAnimationFrame(raf);
+    document.removeEventListener('touchmove',mv);document.removeEventListener('touchend',end);document.removeEventListener('touchcancel',end);
+    const fin=cur>bi?rects[cur].top+rects[cur].height-(r0.top+r0.height):cur<bi?rects[cur].top-r0.top:0;
+    src.classList.remove('bx-drag');src.classList.add('bx-shift');src.style.transform=`translateY(${fin}px)`;
+    setTimeout(()=>{
+      els.forEach(el=>{el.classList.remove('bx-shift','bx-drag');el.style.transform=''});
+      if(cur!==bi){wk.exercises=moveBlock(wk.exercises,blocks,bi,cur);DB.set('activeWorkout',wk);App.state.activeWorkout=wk;refreshEdit();App.renderWorkoutLive($id('main'),$id('hT'),$id('hB'))}
+    },180);
+  };
+  document.addEventListener('touchmove',mv,{passive:false});document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
+  loop();
+};
+
+// ---------- Photo backup / restore ----------
+const bkAge=()=>{const t=+DB.get('ph_backup')||0;return t?Math.floor((Date.now()-t)/864e5):null};
+async function myPhotos(){return(await PH.all()).filter(p=>p.pid===App.state.profileId).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id)}
+async function phExport(){
+  const all=await myPhotos();if(!all.length){App.toast('No photos yet');return}
+  App.toast(`Preparing ${all.length} photo${all.length>1?'s':''}…`);
+  const files=await Promise.all(all.map(async p=>new File([await(await fetch(p.img)).blob()],`liftlab-${p.date}-${p.pose}-${String(p.id).slice(-4)}.jpg`,{type:'image/jpeg'})));
+  try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,title:'LiftLab progress photos'});DB.set('ph_backup',Date.now());App.render();return}}catch(err){if(err&&err.name==='AbortError')return}
+  files.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()},i*450));
+  DB.set('ph_backup',Date.now());App.toast('Downloading photos…');
+}
+async function phImport(files){
+  let n=0;
+  for(const f of [...files]){
+    try{
+      const m=f.name.match(/liftlab-(\d{4}-\d{2}-\d{2})-(Front|Side|Back|Other)/i);
+      const img=await shrink(await fileUrl(f),1100,.8),th=await shrink(img,360,.7);
+      await PH.put({id:Date.now()+n,pid:App.state.profileId,date:m?m[1]:localDay(new Date(f.lastModified||Date.now())),pose:m?m[2][0].toUpperCase()+m[2].slice(1).toLowerCase():'Front',weight:null,note:'',img,th});n++;
+    }catch(err){console.warn(err)}
+  }
+  App.toast(n?`Restored ${n} photo${n>1?'s':''} ✓`:'No photos imported');App.render();
+}
+const _pv9=photosView;
+photosView=async function(m,hT,hB){
+  await _pv9(m,hT,hB);
+  if(App.state.view!=='photos')return;const root=m.firstElementChild;if(!root||root.querySelector('#phBk'))return;
+  let all=[];try{all=await myPhotos()}catch(err){return}
+  if(App.state.view!=='photos'||root.querySelector('#phBk'))return;
+  const age=bkAge(),stale=all.length&&(age===null||age>30);
+  root.insertAdjacentHTML('afterbegin',`<div id="phBk" class="ll-card" style="margin-bottom:10px;${stale?'border-color:var(--amber)':''}"><div class="ll-h" style="margin-top:0">💾 Backup</div>
+    <div class="ll-note" style="margin-bottom:8px">${all.length?(age===null?'Not backed up yet.':age===0?'Backed up today.':`Last backup ${age} day${age>1?'s':''} ago.`):'Add photos, then back them up here.'} Saving sends them through the iOS share sheet — choose <b>Save Images</b> (iCloud Photos), <b>Google Photos</b>, or <b>Save to Files</b>.</div>
+    <div style="display:flex;gap:8px"><button class="btn btn-p btn-sm" style="flex:1" onclick="LL10.phExport()" ${all.length?'':'disabled'}>📤 Save all</button><label class="btn btn-s btn-sm" style="flex:1">📥 Restore<input type="file" accept="image/*" multiple hidden onchange="LL10.phImport(this.files)"></label></div></div>`);
+};
+
+// ---------- Feedback: contact form ----------
+function feedbackForm(){
+  const S={t:'Idea'},live=!/^YOUR_/.test(FB_KEY);
+  const o=sheet('✉️ Send feedback',`<div id="fbV"><div class="ll-note" style="margin-bottom:10px">Questions, ideas, complaints — type it here and tap Send. It goes straight to the developer.</div>
+    <div class="fc" style="padding:0 0 8px">${['Question','Idea','Complaint','Bug'].map(t=>`<div class="fc-chip ${t===S.t?'on':''}" data-ft="${t}">${t}</div>`).join('')}</div>
+    <textarea id="fbM" rows="6" class="note-in" placeholder="What’s on your mind?"></textarea>
+    <input id="fbE" type="email" placeholder="Your email (optional — only if you want a reply)" style="margin-top:8px" value="${esc(DB.get('fb_em')||'')}">
+    <input type="checkbox" id="fbBot" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px">
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--t2);margin-top:8px"><input type="checkbox" id="fbI" checked style="width:auto"> Include app version and device info</label>
+    <div id="fbSt" class="ll-note" style="min-height:18px;margin-top:6px"></div>
+    <button class="btn btn-p btn-full" id="fbS" style="margin-top:6px">Send</button></div>`);
+  o.addEventListener('click',e=>{const c=e.target.closest('[data-ft]');if(c){S.t=c.dataset.ft;o.querySelectorAll('[data-ft]').forEach(x=>x.classList.toggle('on',x===c))}});
+  const q=s=>o.querySelector(s),st=m=>{q('#fbSt').textContent=m};
+  const info=()=>q('#fbI').checked?`\n\n— LiftLab v${CURRENT_VERSION} · ${/iPad/.test(navigator.userAgent)?'iPad':/iPhone/.test(navigator.userAgent)?'iPhone':'Desktop'} · ${App.state.view}`:'';
+  q('#fbS').onclick=async()=>{
+    const msg=q('#fbM').value.trim(),em=q('#fbE').value.trim();
+    if(!msg){st('Write something first.');return}
+    if(em&&!/^\S+@\S+\.\S+$/.test(em)){st('That email doesn’t look right (or leave it blank).');return}
+    if(Date.now()-(+DB.get('fb_last')||0)<20000){st('Hold on a few seconds before sending another.');return}
+    if(em)DB.set('fb_em',em);
+    if(!live){location.href=`mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent('LiftLab feedback: '+S.t)}&body=${encodeURIComponent(msg+info())}`;return}
+    const b=q('#fbS');b.disabled=true;b.textContent='Sending…';st('');
+    try{
+      const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:FB_KEY,subject:'LiftLab '+S.t,from_name:'LiftLab app',name:'LiftLab user',email:em||undefined,type:S.t,message:msg+info(),botcheck:q('#fbBot').checked})});
+      const j=await r.json();if(!j.success)throw new Error(j.message||'failed');
+      DB.set('fb_last',Date.now());q('#fbV').innerHTML='<div style="text-align:center;padding:24px 0"><div style="font-size:54px">🙌</div><div style="font-size:20px;font-weight:800;margin:8px 0 4px">Thanks!</div><div class="ll-note">Your message was sent.</div><button class="btn btn-s btn-full" style="margin-top:16px" onclick="this.closest(\'.overlay\').remove()">Close</button></div>';
+    }catch(err){b.disabled=false;b.textContent='Try again';st('Couldn’t send (check your connection). Your text is still here — or open an email draft instead:');q('#fbSt').insertAdjacentHTML('beforeend',` <a style="color:var(--accent2)" id="fbMail">Email draft</a>`);q('#fbMail').onclick=()=>{location.href=`mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent('LiftLab feedback: '+S.t)}&body=${encodeURIComponent(msg+info())}`}}
+  };
+}
+window.LL9.feedback=feedbackForm;
+
+// ---------- Settings discoverability + shortcuts ----------
+window.LL10={
+  phExport,phImport,
+  settings:()=>{App.nav('profile');setTimeout(()=>{const l=[...document.querySelectorAll('.section-lbl')].find(x=>/^settings$/i.test(x.textContent.trim()));if(l)l.scrollIntoView({block:'start',behavior:'smooth'})},140)},
+};
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-pj]');if(!c)return;
+  const re=new RegExp('^'+c.dataset.pj,'i'),l=[...document.querySelectorAll('#main .section-lbl')].find(x=>re.test(x.textContent.trim()));
+  if(l)l.scrollIntoView({block:'start',behavior:'smooth'});
+});
+const st11=document.createElement('style');
+st11.textContent=`
+#progFlash{position:fixed;right:12px;bottom:calc(54px + var(--nb-pad,4px) + 64px);z-index:104;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:99px;background:var(--glass-nav);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--border2);box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;pointer-events:none;font-size:13px}
+#progFlash.show{opacity:1;transform:none}#progFlash b{font-size:14px}#progFlash .ll-note{font-size:11px}
+.le-blk{margin-bottom:0}.le-blk>[data-live-idx]{margin-bottom:6px}
+#main .section-lbl{scroll-margin-top:calc(var(--hdr-h) + env(safe-area-inset-top,0px) + 8px)}
+`;
+document.head.appendChild(st11);
+const _r11=App.render.bind(App);
+App.render=function(){
+  _r11();
+  const v=this.state.view,m=$id('main'),hB=$id('hB');if(!m)return;
+  if(v==='home'&&hB&&!$id('llGear'))hB.insertAdjacentHTML('afterbegin','<button class="icon-btn" id="llGear" title="Settings" onclick="LL10.settings()" style="margin-right:6px"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>');
+  if(v==='profile'&&!m.querySelector('#llJump')&&m.firstElementChild)m.firstElementChild.insertAdjacentHTML('afterbegin','<div id="llJump" class="fc" style="padding:0 0 10px"><div class="fc-chip" data-pj="Progress">📸 Progress</div><div class="fc-chip" data-pj="Tools">🧰 Tools</div><div class="fc-chip" data-pj="Settings">⚙︎ Settings</div><div class="fc-chip" data-pj="Social">☁️ Sync &amp; social</div></div>');
 };
 })();
 
@@ -9965,5 +10176,287 @@ document.addEventListener('DOMContentLoaded',()=>{
 })();
 
 </script>
+
+<script>
+/* ==================== FIREBASE FIRESTORE SYNC ADAPTER ==================== */
+(function(){
+  const FS = {
+    creds(){
+      const projectId = DB.get('fb_project_id');
+      const apiKey = DB.get('fb_api_key');
+      const syncId = DB.get('fb_sync_id');
+      return (projectId && apiKey && syncId) ? { projectId, apiKey, syncId } : null;
+    },
+    baseUrl(c){
+      c = c || this.creds();
+      return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(c.projectId)}/databases/(default)/documents`;
+    },
+    docUrl(col, docId, c){
+      c = c || this.creds();
+      return `${this.baseUrl(c)}/${col}/${encodeURIComponent(docId)}?key=${encodeURIComponent(c.apiKey)}`;
+    },
+    async readDoc(col, docId, c){
+      const r = await fetch(this.docUrl(col, docId, c), { cache: 'no-store' });
+      if (r.status === 404) return null;
+      if (!r.ok) { const e = new Error('Firestore ' + r.status); e.status = r.status; throw e; }
+      const d = await r.json();
+      const raw = d.fields?.json?.stringValue;
+      return raw ? JSON.parse(raw) : null;
+    },
+    async writeDoc(col, docId, obj, c){
+      const body = JSON.stringify({
+        fields: {
+          json: { stringValue: JSON.stringify(obj) },
+          updatedAt: { stringValue: new Date().toISOString() }
+        }
+      });
+      const r = await fetch(this.docUrl(col, docId, c), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body
+      });
+      if (!r.ok) { const e = new Error('Firestore ' + r.status); e.status = r.status; throw e; }
+      return r.json();
+    },
+    genId(){
+      const a = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/-/g, '');
+      const b = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)).replace(/-/g, '');
+      return (a + b).slice(0, 32);
+    }
+  };
+
+  // 1. Route GH credentials & REST adapter to Firestore
+  GH.creds = () => FS.creds();
+  GH.createGist = async () => FS.genId();
+
+  GHX.api = async function(path, opt = {}){
+    const c = FS.creds();
+    if (!c) throw new Error('Not connected to Firebase');
+    const method = (opt.method || 'GET').toUpperCase();
+
+    // Main sync document: /gists/{syncId}
+    if (path.startsWith('/gists/')){
+      const rest = path.slice('/gists/'.length);
+      const id = rest.split('/')[0];
+      const col = id === c.syncId ? 'liftlab_sync'
+                : id === DB.get('share_gist_id') ? 'liftlab_share'
+                : 'liftlab_live';
+
+      if (rest.endsWith('/comments')){
+        if (method === 'GET'){
+          const doc = await FS.readDoc(col, id, c);
+          return (doc && doc._comments) || [];
+        }
+        if (method === 'POST'){
+          const payload = JSON.parse(opt.body || '{}');
+          const doc = (await FS.readDoc(col, id, c)) || {};
+          doc._comments = doc._comments || [];
+          doc._comments.push({ body: payload.body, created_at: new Date().toISOString() });
+          await FS.writeDoc(col, id, doc, c);
+          return { ok: true };
+        }
+      }
+
+      if (method === 'GET'){
+        const doc = await FS.readDoc(col, id, c);
+        if (!doc) return { files: {} };
+        const files = {};
+        if (doc.main) files['liftlab-data.json'] = { content: JSON.stringify(doc.main) };
+        if (doc.profile) files['liftlab-profile.json'] = { content: JSON.stringify(doc.profile) };
+        if (doc.workouts) files['liftlab-workouts.json'] = { content: JSON.stringify(doc.workouts) };
+        if (doc.live) files['liftlab-live.json'] = { content: JSON.stringify(doc.live) };
+        return { id, files };
+      }
+
+      if (method === 'PATCH'){
+        const body = JSON.parse(opt.body || '{}');
+        const files = body.files || {};
+        const existing = (await FS.readDoc(col, id, c)) || {};
+        if (files['liftlab-data.json']) existing.main = JSON.parse(files['liftlab-data.json'].content);
+        if (files['liftlab-profile.json']) existing.profile = JSON.parse(files['liftlab-profile.json'].content);
+        if (files['liftlab-workouts.json']) existing.workouts = JSON.parse(files['liftlab-workouts.json'].content);
+        if (files['liftlab-live.json']) existing.live = JSON.parse(files['liftlab-live.json'].content);
+        await FS.writeDoc(col, id, existing, c);
+        return { id };
+      }
+    }
+
+    // Creating a new share or live document: POST /gists
+    if (path === '/gists' && method === 'POST'){
+      const newId = FS.genId();
+      const body = JSON.parse(opt.body || '{}');
+      const files = body.files || {};
+      const col = files['liftlab-live.json'] ? 'liftlab_live' : 'liftlab_share';
+      const doc = {};
+      if (files['liftlab-profile.json']) doc.profile = JSON.parse(files['liftlab-profile.json'].content);
+      if (files['liftlab-workouts.json']) doc.workouts = JSON.parse(files['liftlab-workouts.json'].content);
+      if (files['liftlab-live.json']) doc.live = JSON.parse(files['liftlab-live.json'].content);
+      await FS.writeDoc(col, newId, doc, c);
+      return { id: newId };
+    }
+
+    return {};
+  };
+
+  // 2. Update Social.fetch to read friend profiles from Firestore
+  Social.fetch = async function(f){
+    try {
+      const c = FS.creds();
+      if (!c) return null;
+      const doc = await FS.readDoc('liftlab_share', f.g, c);
+      if (!doc || !doc.profile) return null;
+      const d = doc.profile;
+      if (doc.workouts) d.lib = doc.workouts;
+      const cache = DB.get('friendCache') || {};
+      cache[f.g] = d;
+      DB.set('friendCache', cache);
+      return d;
+    } catch { return null; }
+  };
+
+  // 3. Connect & Link helpers
+  window.FBConnect = async function(btn){
+    const projectId = document.getElementById('fbProjectId')?.value?.trim();
+    const apiKey = document.getElementById('fbApiKey')?.value?.trim();
+    let syncId = document.getElementById('fbSyncId')?.value?.trim();
+    if (!projectId || !apiKey){
+      App.toast('Enter both Project ID and Web API Key');
+      return;
+    }
+    if (!syncId) syncId = FS.genId();
+    if (syncId.length < 16){
+      App.toast('Sync ID must be at least 16 characters');
+      return;
+    }
+    btn.textContent = 'Connecting...';
+    btn.disabled = true;
+    try {
+      const testCreds = { projectId, apiKey, syncId };
+      const existing = await FS.readDoc('liftlab_sync', syncId, testCreds);
+      DB.set('fb_project_id', projectId);
+      DB.set('fb_api_key', apiKey);
+      DB.set('fb_sync_id', syncId);
+      if (!existing){
+        await FS.writeDoc('liftlab_sync', syncId, { main: GH.gather() }, testCreds);
+        DB.set('lastGhSync', new Date().toISOString());
+      } else {
+        await GH.sync();
+      }
+      document.querySelectorAll('.overlay').forEach(o => o.remove());
+      App.toast('Connected to Firebase! ✓');
+      App.refreshSync();
+      App.render();
+    } catch (e){
+      console.error(e);
+      DB.del('fb_project_id'); DB.del('fb_api_key'); DB.del('fb_sync_id');
+      App.toast('Connection failed — check Project ID, API Key & Firestore rules');
+      btn.textContent = 'Connect Firebase';
+      btn.disabled = false;
+    }
+  };
+
+  window.FBCopyLinkCode = function(){
+    const c = FS.creds();
+    if (!c) return;
+    const code = 'LLFB1-' + btoa(JSON.stringify({ p: c.projectId, k: c.apiKey, s: c.syncId }));
+    navigator.clipboard?.writeText(code).then(() => App.toast('Device link code copied! ✓'));
+  };
+
+  window.FBApplyLinkCode = async function(){
+    const raw = document.getElementById('fbLinkCode')?.value?.trim();
+    if (!raw || !raw.startsWith('LLFB1-')){
+      App.toast('Paste a valid LLFB1-... code');
+      return;
+    }
+    try {
+      const o = JSON.parse(atob(raw.slice(6)));
+      const testCreds = { projectId: o.p, apiKey: o.k, syncId: o.s };
+      await FS.readDoc('liftlab_sync', o.s, testCreds);
+      DB.set('fb_project_id', o.p);
+      DB.set('fb_api_key', o.k);
+      DB.set('fb_sync_id', o.s);
+      await GH.sync();
+      document.querySelectorAll('.overlay').forEach(o => o.remove());
+      App.toast('Device linked! ✓');
+      App.refreshSync();
+      App.render();
+    } catch {
+      App.toast('Invalid link code or unreachable project');
+    }
+  };
+
+  // 4. Replace Sync & Setup Modal with Firebase UI
+  App.openGHSetup = App.openSyncSheet = function(){
+    const c = FS.creds();
+    const overlay = document.createElement('div');
+    overlay.className = 'overlay';
+    overlay.onclick = e => { if (e.target === overlay) overlay.remove(); };
+
+    const bodyHtml = !c ? `
+      <div style="font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:12px">
+        LiftLab syncs your workouts to <strong>Firebase Firestore</strong> (free Spark plan, never pauses).
+      </div>
+      <div class="fgrp">
+        <label class="f-lbl">Firebase Project ID</label>
+        <input type="text" class="gh-f" id="fbProjectId" placeholder="e.g. liftlab-sync-12345">
+      </div>
+      <div class="fgrp">
+        <label class="f-lbl">Web API Key</label>
+        <input type="password" class="gh-f" id="fbApiKey" placeholder="AIzaSy...">
+      </div>
+      <div class="fgrp">
+        <label class="f-lbl">Sync ID <span style="color:var(--t3);font-weight:400">(leave blank to auto-generate)</span></label>
+        <input type="text" class="gh-f" id="fbSyncId" placeholder="Auto-generated 32-char secret ID">
+      </div>
+      <button class="btn btn-p btn-full" style="margin-bottom:14px" onclick="FBConnect(this)">Connect Firebase</button>
+      <div style="border-top:.5px solid var(--border2);padding-top:12px">
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px">Already set up on another device?</div>
+        <div class="fgrp">
+          <input type="text" class="gh-f" id="fbLinkCode" placeholder="Paste LLFB1-... code">
+        </div>
+        <button class="btn btn-s btn-full btn-sm" onclick="FBApplyLinkCode()">Link Existing Device</button>
+      </div>
+    ` : `
+      <div style="display:flex;align-items:center;gap:10px;padding:12px;background:var(--green-dim);border:.5px solid rgba(52,211,153,.2);border-radius:10px;margin-bottom:14px">
+        <span style="font-size:22px">🔥</span>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--green)">Connected to Firebase</div>
+          <div style="font-size:11px;color:var(--t2)">Project: ${c.projectId} · Last synced: ${GH.lastSync()}</div>
+        </div>
+      </div>
+      <button class="btn btn-p btn-full" style="margin-bottom:8px" onclick="GH.sync().then(()=>{App.toast('Synced! ✓');App.refreshSync()})">🔄 Sync Now</button>
+      <button class="btn btn-s btn-full btn-sm" style="margin-bottom:8px" onclick="FBCopyLinkCode()">📋 Copy Device Link Code (LLFB1)</button>
+      <div class="fgrp" style="margin-top:8px">
+        <label class="f-lbl">Sync ID</label>
+        <input type="text" class="gh-f" readonly value="${c.syncId}">
+      </div>
+      <button class="btn btn-d btn-full btn-sm" onclick="App.ghDisconnect(this.closest('.overlay'))">Disconnect</button>
+    `;
+
+    overlay.innerHTML = `
+      <div class="sheet">
+        <div class="sh-bar"></div>
+        <div class="sh-title">🔥 Firebase Cloud Sync</div>
+        <div class="sh-body" style="padding-bottom:24px">${bodyHtml}</div>
+      </div>`;
+    document.body.appendChild(overlay);
+  };
+
+  App.ghDisconnect = function(o){
+    if (!confirm('Disconnect Firebase sync? Your local data stays on this device.')) return;
+    ['fb_project_id', 'fb_api_key', 'fb_sync_id', 'lastGhSync'].forEach(k => DB.del(k));
+    if (o) o.remove();
+    App.refreshSync();
+    App.render();
+    App.toast('Disconnected');
+  };
+
+  // Trigger initial sync if Firebase credentials are already saved
+  if (FS.creds()){
+    GH.sync().then(() => App.refreshSync());
+  }
+})();
+</script>
+
 </body>
 </html>
