@@ -1,4 +1,13 @@
 [
+ 
+ [
+ {
+  "version": "3.04.0",
+  "date": "2026-12-06",
+  "notes": [
+    "New: Improved user sign-in workflow and clearer instructions"
+  ]
+},
  [
  {
   "version": "3.03.0",
