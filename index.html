@@ -481,7 +481,7 @@ input,textarea,select{border:1px solid var(--border2)}
 // LiftLab — Full Workout Tracker App
 // ============================================================
 const LL_EMO_ALL=['💪','🏋️','🔥','⚡','🥊','🎯','🌟','🏆','💎','👑','🦾','🧠','❤️','💯','🚀','🌙','☀️','🌈','⭐','✨','🏃','🚴','🏊','🤸','🧘','🤼','🥋','⛹️','🏄','🧗','🏔️','🛡️','⚔️','🎽','🥇','🎖️','🦁','🐯','🐺','🐉','🦅','🦍','🐻','🐂','🦈','🐍','🦏','🦬','🍗','🥩','🥑','🍌','🥚','🍎','☕','🍺','💧','🧊','🌋','🌪️','🌊','🪨','⛓️','🔩','🎸','🎧','📈','💥','😤','😎','🫡','🙌','👊','🤝','🧨','🔱','🪽'];
-const CURRENT_VERSION = '3.01.0';
+const CURRENT_VERSION = '2.10.0';
 const RELEASES_URL = '';
 
 // ---- Exercise Database (injected) ----
@@ -10173,6 +10173,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(!DB.get('onboarded')&&!DB.get('workoutHistory',[]).length)onboard();else DB.set('onboarded',true);
   },350);
 });
+// Expose the sync internals to the Firebase adapter loaded immediately after this script.
+window.LL_SYNC_BRIDGE = { GHX, Social, Together };
 })();
 
 </script>
@@ -10229,7 +10231,13 @@ document.addEventListener('DOMContentLoaded',()=>{
   GH.creds = () => FS.creds();
   GH.createGist = async () => FS.genId();
 
-  GHX.api = async function(path, opt = {}){
+  const syncBridge = window.LL_SYNC_BRIDGE;
+  if (!syncBridge || !syncBridge.GHX || !syncBridge.Social) {
+    console.error("LiftLab Firebase adapter: sync bridge is unavailable; Firebase overrides were not installed.");
+    return;
+  }
+
+  syncBridge.GHX.api = async function(path, opt = {}){
     const c = FS.creds();
     if (!c) throw new Error('Not connected to Firebase');
     const method = (opt.method || 'GET').toUpperCase();
@@ -10299,7 +10307,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   };
 
   // 2. Update Social.fetch to read friend profiles from Firestore
-  Social.fetch = async function(f){
+  syncBridge.Social.fetch = async function(f){
     try {
       const c = FS.creds();
       if (!c) return null;
