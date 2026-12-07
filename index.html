@@ -481,7 +481,7 @@ input,textarea,select{border:1px solid var(--border2)}
 // LiftLab — Full Workout Tracker App
 // ============================================================
 const LL_EMO_ALL=['💪','🏋️','🔥','⚡','🥊','🎯','🌟','🏆','💎','👑','🦾','🧠','❤️','💯','🚀','🌙','☀️','🌈','⭐','✨','🏃','🚴','🏊','🤸','🧘','🤼','🥋','⛹️','🏄','🧗','🏔️','🛡️','⚔️','🎽','🥇','🎖️','🦁','🐯','🐺','🐉','🦅','🦍','🐻','🐂','🦈','🐍','🦏','🦬','🍗','🥩','🥑','🍌','🥚','🍎','☕','🍺','💧','🧊','🌋','🌪️','🌊','🪨','⛓️','🔩','🎸','🎧','📈','💥','😤','😎','🫡','🙌','👊','🤝','🧨','🔱','🪽'];
-const CURRENT_VERSION = '3.02.0';
+const CURRENT_VERSION = '3.03.0';
 const RELEASES_URL = '';
 
 // ---- Exercise Database (injected) ----
@@ -7475,7 +7475,7 @@ function onboard(){
   const S=[['👋','Welcome to LiftLab','Plan workouts, log every set, and watch your strength climb. This takes 30 seconds.'],
     ['🛠','Build or pick a workout','Tap <b>Build</b>, add exercises by muscle, or start a saved plan. Tap the ✓ after each set — rest timer included.'],
     ['🔎',`${n}+ exercises`,'Filter by muscle, equipment or difficulty, sort by what you use most, and save favorites. Add your own anytime.'],
-    ['☁️','Sync is optional, but easy','Back up to a private GitHub Gist, then link your other devices by scanning a QR code. No servers, no new accounts.'],
+    ['☁️','Sync across your devices','Create a free LiftLab account or sign in. Your workouts sync automatically whenever you use the same account on another device.'],
     ['👥','Lift with friends','Swap friend codes to see each other’s workouts, or text any workout as a link they open right in LiftLab.']];
   let i=0;const o=document.createElement('div');o.className='overlay';o.style.cssText='justify-content:center;align-items:center;z-index:300';
   const done=go=>{DB.set('onboarded',true);o.remove();if(go)App.openGHSetup()};
@@ -10180,27 +10180,33 @@ window.LL_SYNC_BRIDGE = { GHX, Social, Together };
 </script>
 
 <script>
-/* ==================== FIREBASE FIRESTORE + AUTH SYNC ADAPTER ==================== */
+/* ==================== LIFTLAB FIREBASE ACCOUNT SYNC ==================== */
 (function(){
+  // Firebase Web App client configuration (public client values, not service credentials).
+  const firebaseConfig = {
+    apiKey: "AIzaSyAvubug4g6AHGzGv7b7CfXYlAj3lJaGQq0",
+    authDomain: "liftlab-sync.firebaseapp.com",
+    projectId: "liftlab-sync",
+    storageBucket: "liftlab-sync.firebasestorage.app",
+    messagingSenderId: "477946573065",
+    appId: "1:477946573065:web:9acb85298dbae7bf2ca3d8"
+  };
+
+  let refreshInFlight = null;
   const FS = {
-    creds(){
-      const projectId = DB.get('fb_project_id');
-      const apiKey = DB.get('fb_api_key');
-      const syncId = DB.get('fb_sync_id');
-      return (projectId && apiKey && syncId) ? { projectId, apiKey, syncId } : null;
-    },
+    creds(){ return {projectId:firebaseConfig.projectId,apiKey:firebaseConfig.apiKey}; },
     auth(){ return DB.get('fb_auth'); },
     baseUrl(c){
-      c = c || this.creds();
+      c=c||this.creds();
       return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(c.projectId)}/databases/(default)/documents`;
     },
-    docUrl(col, docId, c){
-      c = c || this.creds();
+    docUrl(col,docId,c){
+      c=c||this.creds();
       return `${this.baseUrl(c)}/${col}/${encodeURIComponent(docId)}?key=${encodeURIComponent(c.apiKey)}`;
     },
-    authError(data, fallback){
-      const code = data?.error?.message || '';
-      const map = {
+    authError(data,fallback){
+      const code=data?.error?.message||'';
+      const map={
         EMAIL_EXISTS:'That email already has an account. Sign in instead.',
         INVALID_EMAIL:'Enter a valid email address.',
         WEAK_PASSWORD:'Choose a password with at least 6 characters.',
@@ -10210,87 +10216,99 @@ window.LL_SYNC_BRIDGE = { GHX, Social, Together };
         USER_DISABLED:'This account has been disabled.',
         TOO_MANY_ATTEMPTS_TRY_LATER:'Too many attempts. Wait a while and try again.',
         OPERATION_NOT_ALLOWED:'Email/Password sign-in is not enabled in Firebase Authentication.',
-        API_KEY_INVALID:'The Web API Key is invalid. Check Firebase Project Settings.',
-        PROJECT_NOT_FOUND:'Firebase project was not found. Check the Project ID.'
+        API_KEY_INVALID:'The embedded Firebase Web API Key is invalid.',
+        PROJECT_NOT_FOUND:'The LiftLab Firebase project was not found.'
       };
-      return new Error(map[code] || code || fallback || 'Firebase Authentication request failed.');
+      return new Error(map[code]||code||fallback||'Firebase request failed.');
     },
-    async authPost(endpoint, payload, c){
-      c = c || this.creds();
-      if (!c) throw new Error('Save your Firebase Project ID and Web API Key first.');
-      const r = await fetch(`https://identitytoolkit.googleapis.com/v1/${endpoint}?key=${encodeURIComponent(c.apiKey)}`, {
-        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)
+    async authPost(endpoint,payload){
+      const c=this.creds();
+      const r=await fetch(`https://identitytoolkit.googleapis.com/v1/${endpoint}?key=${encodeURIComponent(c.apiKey)}`,{
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)
       });
-      const data = await r.json().catch(()=>({}));
-      if (!r.ok) throw this.authError(data, 'Firebase Authentication error ('+r.status+').');
-      return data;
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok)throw this.authError(d,'Firebase Authentication error ('+r.status+').');
+      return d;
     },
-    async signUp(email, password){
-      const d = await this.authPost('accounts:signUp', {email, password, returnSecureToken:true});
-      this.saveAuth(d); return d;
+    async signUp(email,password){
+      const d=await this.authPost('accounts:signUp',{email,password,returnSecureToken:true});
+      this.saveAuth(d);return d;
     },
-    async signIn(email, password){
-      const d = await this.authPost('accounts:signInWithPassword', {email, password, returnSecureToken:true});
-      this.saveAuth(d); return d;
+    async signIn(email,password){
+      const d=await this.authPost('accounts:signInWithPassword',{email,password,returnSecureToken:true});
+      this.saveAuth(d);return d;
     },
     saveAuth(d){
-      DB.set('fb_auth', {
-        uid:d.localId || d.user_id,
-        email:d.email || '',
-        idToken:d.idToken || d.id_token,
-        refreshToken:d.refreshToken || d.refresh_token,
-        expiresAt:Date.now() + Math.max(60, Number(d.expiresIn || d.expires_in || 3600)-60)*1000
+      const uid=d.localId||d.user_id||this.auth()?.uid;
+      const idToken=d.idToken||d.id_token;
+      const refreshToken=d.refreshToken||d.refresh_token||this.auth()?.refreshToken;
+      if(!uid||!idToken||!refreshToken)throw new Error('Firebase returned an incomplete sign-in session. Please sign in again.');
+      DB.set('fb_auth',{
+        uid,email:d.email||this.auth()?.email||'',
+        idToken,refreshToken,
+        expiresAt:Date.now()+Math.max(60,Number(d.expiresIn||d.expires_in||3600)-60)*1000
       });
     },
     async idToken(){
-      const a = this.auth();
-      if (!a?.refreshToken) throw new Error('Sign in to your LiftLab account first.');
-      if (a.idToken && a.expiresAt > Date.now()+15000) return a.idToken;
-      const c = this.creds();
-      const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(c.apiKey)}`, {
-        method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'},
-        body:new URLSearchParams({grant_type:'refresh_token',refresh_token:a.refreshToken})
-      });
-      const d = await r.json().catch(()=>({}));
-      if (!r.ok) { DB.del('fb_auth'); throw this.authError(d, 'Your session expired. Please sign in again.'); }
-      this.saveAuth({...d, email:a.email});
-      return (this.auth()||{}).idToken;
+      const a=this.auth();
+      if(!a?.uid||!a?.refreshToken)throw new Error('Sign in to your LiftLab account first.');
+      if(a.idToken&&a.expiresAt>Date.now()+15000)return a.idToken;
+      if(refreshInFlight)return refreshInFlight;
+      refreshInFlight=(async()=>{
+        const c=this.creds();
+        const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(c.apiKey)}`,{
+          method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+          body:new URLSearchParams({grant_type:'refresh_token',refresh_token:a.refreshToken})
+        });
+        const d=await r.json().catch(()=>({}));
+        if(!r.ok)throw this.authError(d,'Your session expired. Please sign in again.');
+        this.saveAuth({...d,email:a.email,localId:a.uid});
+        return this.auth().idToken;
+      })().catch(e=>{
+        if(/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_DISABLED|USER_NOT_FOUND/.test(String(e.message)))DB.del('fb_auth');
+        throw e;
+      }).finally(()=>{refreshInFlight=null;});
+      return refreshInFlight;
     },
     async resetPassword(email){
-      return this.authPost('accounts:sendOobCode', {requestType:'PASSWORD_RESET', email});
+      return this.authPost('accounts:sendOobCode',{requestType:'PASSWORD_RESET',email});
     },
-    async readDoc(col, docId, c){
-      const token = await this.idToken();
-      const r = await fetch(this.docUrl(col, docId, c), { cache:'no-store', headers:{Authorization:`Bearer ${token}`} });
-      if (r.status === 404) return null;
-      if (!r.ok) {
-        const data = await r.json().catch(()=>({}));
-        const e = new Error(r.status===403 ? 'Firestore denied access. Check your security rules and make sure you are signed into the account that owns this LiftLab sync.' : 'Firestore read failed ('+r.status+'): '+(data.error?.message||''));
-        e.status = r.status; throw e;
+    async readDoc(col,docId,c){
+      const token=await this.idToken();
+      const r=await fetch(this.docUrl(col,docId,c),{cache:'no-store',headers:{Authorization:`Bearer ${token}`}});
+      if(r.status===404)return null;
+      if(!r.ok){
+        const d=await r.json().catch(()=>({}));
+        const e=new Error(r.status===403
+          ?'Firestore denied access. Check the security rules for this collection and your signed-in account.'
+          :'Firestore read failed ('+r.status+'): '+(d.error?.message||''));
+        e.status=r.status;throw e;
       }
-      const d = await r.json();
-      const raw = d.fields?.json?.stringValue;
-      const obj = raw ? JSON.parse(raw) : {};
-      obj._firestoreOwnerUid = d.fields?.ownerUid?.stringValue || null;
+      const d=await r.json();
+      const raw=d.fields?.json?.stringValue;
+      const obj=raw?JSON.parse(raw):{};
+      obj._firestoreOwnerUid=d.fields?.ownerUid?.stringValue||null;
       return obj;
     },
-    async writeDoc(col, docId, obj, c){
-      const token = await this.idToken();
-      const uid = this.auth()?.uid;
-      if (!uid) throw new Error('Sign in to your LiftLab account first.');
-      const clean = {...obj}; delete clean._firestoreOwnerUid;
-      const body = JSON.stringify({fields:{
+    async writeDoc(col,docId,obj,c,createOnly=false){
+      const token=await this.idToken(),uid=this.auth()?.uid;
+      if(!uid)throw new Error('Sign in to your LiftLab account first.');
+      const clean={...obj};delete clean._firestoreOwnerUid;
+      const body=JSON.stringify({fields:{
         json:{stringValue:JSON.stringify(clean)},
         ownerUid:{stringValue:uid},
         updatedAt:{stringValue:new Date().toISOString()}
       }});
-      const r = await fetch(this.docUrl(col, docId, c), {
-        method:'PATCH', headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`}, body
+      const url=this.docUrl(col,docId,c)+(createOnly?'&currentDocument.exists=false':'');
+      const r=await fetch(url,{
+        method:'PATCH',headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},body
       });
-      if (!r.ok) {
-        const data = await r.json().catch(()=>({}));
-        const e = new Error(r.status===403 ? 'Firestore denied this write. Confirm the security rules are installed and that this is your account.' : 'Firestore write failed ('+r.status+'): '+(data.error?.message||''));
-        e.status = r.status; throw e;
+      if(!r.ok){
+        const d=await r.json().catch(()=>({}));
+        const e=new Error(r.status===403
+          ?'Firestore denied this write. Check the security rules for this collection and your signed-in account.'
+          :'Firestore write failed ('+r.status+'): '+(d.error?.message||''));
+        e.status=r.status;e.firebaseStatus=d.error?.status||'';throw e;
       }
       return r.json();
     },
@@ -10301,58 +10319,60 @@ window.LL_SYNC_BRIDGE = { GHX, Social, Together };
     }
   };
 
-  // Route the existing LiftLab Gist-shaped sync engine through authenticated Firestore REST.
-  GH.creds = () => (FS.creds() && FS.auth()?.refreshToken) ? FS.creds() : null;
-  GH.createGist = async () => FS.genId();
-  GH.sync = async function(){
-    const pulled = await this.pull();
-    const pushed = pulled ? await this.push() : false;
+  // Personal data uses the authenticated UID as its document ID. Share/live IDs remain independent.
+  GH.creds=()=>{const a=FS.auth();return a?.uid&&a?.refreshToken?{...FS.creds(),gistId:a.uid}:null;};
+  GH.createGist=async()=>FS.genId();
+  GH.sync=async function(){
+    const pulled=await this.pull();
+    const pushed=pulled?await this.push():false;
     App.refreshSync();
-    return !!(pulled && pushed);
+    return !!(pulled&&pushed);
   };
-  const syncBridge = window.LL_SYNC_BRIDGE;
-  if (!syncBridge || !syncBridge.GHX || !syncBridge.Social) {
+
+  const syncBridge=window.LL_SYNC_BRIDGE;
+  if(!syncBridge||!syncBridge.GHX||!syncBridge.Social){
     console.error('LiftLab Firebase adapter: sync bridge is unavailable; Firebase overrides were not installed.');
     return;
   }
 
-  syncBridge.GHX.api = async function(path, opt={}){
-    const c=FS.creds();
-    if(!c) throw new Error('Firebase project is not configured.');
+  syncBridge.GHX.api=async function(path,opt={}){
+    const c=FS.creds(),uid=FS.auth()?.uid;
+    if(!uid)throw new Error('Sign in to your LiftLab account first.');
     await FS.idToken();
     const method=(opt.method||'GET').toUpperCase();
     if(path.startsWith('/gists/')){
-      const rest=path.slice('/gists/'.length), id=rest.split('/')[0];
-      const col=id===c.syncId?'liftlab_sync':id===DB.get('share_gist_id')?'liftlab_share':'liftlab_live';
+      const rest=path.slice('/gists/'.length),id=rest.split('/')[0];
+      const col=id===uid?'liftlab_sync':id===DB.get('share_gist_id')?'liftlab_share':'liftlab_live';
       if(rest.endsWith('/comments')){
-        if(method==='GET'){const doc=await FS.readDoc(col,id,c);return (doc&&doc._comments)||[];}
+        if(method==='GET'){const doc=await FS.readDoc(col,id,c);return(doc&&doc._comments)||[];}
         if(method==='POST'){
           const payload=JSON.parse(opt.body||'{}'),doc=(await FS.readDoc(col,id,c))||{};
-          delete doc._firestoreOwnerUid;
-          doc._comments=doc._comments||[];
+          delete doc._firestoreOwnerUid;doc._comments=doc._comments||[];
           doc._comments.push({body:payload.body,created_at:new Date().toISOString()});
-          await FS.writeDoc(col,id,doc,c); return {ok:true};
+          await FS.writeDoc(col,id,doc,c);return{ok:true};
         }
       }
       if(method==='GET'){
         const doc=await FS.readDoc(col,id,c);
-        if(!doc)return {files:{}};
+        if(!doc)return{files:{}};
         const files={};
         if(doc.main)files['liftlab-data.json']={content:JSON.stringify(doc.main)};
         if(doc.profile)files['liftlab-profile.json']={content:JSON.stringify(doc.profile)};
         if(doc.workouts)files['liftlab-workouts.json']={content:JSON.stringify(doc.workouts)};
         if(doc.live)files['liftlab-live.json']={content:JSON.stringify(doc.live)};
-        return {id,files};
+        return{id,files};
       }
       if(method==='PATCH'){
         const body=JSON.parse(opt.body||'{}'),files=body.files||{};
         const existing=(await FS.readDoc(col,id,c))||{};
+        if(col==='liftlab_sync'&&existing._firestoreOwnerUid!==uid)
+          throw new Error('This personal workout document is not owned by the signed-in account.');
         delete existing._firestoreOwnerUid;
         if(files['liftlab-data.json'])existing.main=JSON.parse(files['liftlab-data.json'].content);
         if(files['liftlab-profile.json'])existing.profile=JSON.parse(files['liftlab-profile.json'].content);
         if(files['liftlab-workouts.json'])existing.workouts=JSON.parse(files['liftlab-workouts.json'].content);
         if(files['liftlab-live.json'])existing.live=JSON.parse(files['liftlab-live.json'].content);
-        await FS.writeDoc(col,id,existing,c); return {id};
+        await FS.writeDoc(col,id,existing,c);return{id};
       }
     }
     if(path==='/gists'&&method==='POST'){
@@ -10361,9 +10381,9 @@ window.LL_SYNC_BRIDGE = { GHX, Social, Together };
       if(files['liftlab-profile.json'])doc.profile=JSON.parse(files['liftlab-profile.json'].content);
       if(files['liftlab-workouts.json'])doc.workouts=JSON.parse(files['liftlab-workouts.json'].content);
       if(files['liftlab-live.json'])doc.live=JSON.parse(files['liftlab-live.json'].content);
-      await FS.writeDoc(col,newId,doc,c);return {id:newId};
+      await FS.writeDoc(col,newId,doc,c);return{id:newId};
     }
-    return {};
+    return{};
   };
 
   syncBridge.Social.fetch=async function(f){
@@ -10373,33 +10393,61 @@ window.LL_SYNC_BRIDGE = { GHX, Social, Together };
       if(!doc||!doc.profile)return null;
       const d=doc.profile;if(doc.workouts)d.lib=doc.workouts;
       const cache=DB.get('friendCache')||{};cache[f.g]=d;DB.set('friendCache',cache);return d;
-    }catch{return null;}
-  };
-
-  window.FBSaveConfig=function(btn){
-    const projectId=document.getElementById('fbProjectId')?.value?.trim();
-    const apiKey=document.getElementById('fbApiKey')?.value?.trim();
-    let syncId=document.getElementById('fbSyncId')?.value?.trim();
-    if(!projectId||!apiKey){App.toast('Enter both Firebase Project ID and Web API Key');return;}
-    if(!syncId)syncId=FS.genId();
-    if(syncId.length<16){App.toast('Sync ID must be at least 16 characters');return;}
-    DB.set('fb_project_id',projectId);DB.set('fb_api_key',apiKey);DB.set('fb_sync_id',syncId);
-    App.toast('Firebase project settings saved');App.openSyncSheet();
+    }catch(e){console.warn('Friend data could not be loaded:',e);return null;}
   };
 
   async function finishFirebaseConnect(){
-    const c=FS.creds();if(!c||!FS.auth())throw new Error('Save your Firebase settings and sign in first.');
-    const existing=await FS.readDoc('liftlab_sync',c.syncId,c);
-    if(!existing){
-      await FS.writeDoc('liftlab_sync',c.syncId,{main:GH.gather()},c);
-      DB.set('lastGhSync',new Date().toISOString());
-    }else if(existing.main){
-      if(existing._firestoreOwnerUid && existing._firestoreOwnerUid!==FS.auth().uid)throw new Error('This Sync ID belongs to a different Firebase account. Sign in with its original account or create a new Sync ID.');
-      const synced=await GH.sync();
-      if(!synced)throw new Error('Signed in, but the existing cloud data could not be fully synchronized. Check Firestore rules and try Sync Now.');
+    const c=FS.creds(),a=FS.auth(),uid=a?.uid;
+    if(!uid)throw new Error('Sign in to your LiftLab account first.');
+
+    // Never replace an existing UID document. Merge through LiftLab's timestamp-aware sync engine.
+    let accountDoc=await FS.readDoc('liftlab_sync',uid,c);
+    if(accountDoc){
+      if(accountDoc._firestoreOwnerUid!==uid)
+        throw new Error('The account document owner does not match this signed-in account. No data was changed.');
+      if(!accountDoc.main){
+        await FS.writeDoc('liftlab_sync',uid,{...accountDoc,main:GH.gather()},c);
+      }
     }else{
-      await FS.writeDoc('liftlab_sync',c.syncId,{...existing,main:GH.gather()},c);
+      let migrated=false;
+      const legacyId=DB.get('fb_sync_id');
+      if(legacyId&&legacyId!==uid){
+        const legacy=await FS.readDoc('liftlab_sync',legacyId,c);
+        if(legacy){
+          if(legacy._firestoreOwnerUid!==uid)
+            throw new Error('Legacy Sync ID data was found, but its owner cannot be verified as this account. It was left untouched; no automatic migration was attempted.');
+          const copy={...legacy};delete copy._firestoreOwnerUid;
+          if(!copy.main)copy.main=GH.gather();
+          try{
+            await FS.writeDoc('liftlab_sync',uid,copy,c,true);
+            const verify=await FS.readDoc('liftlab_sync',uid,c);
+            if(!verify||verify._firestoreOwnerUid!==uid||JSON.stringify(verify.main)!==JSON.stringify(copy.main))
+              throw new Error('The legacy data copy could not be verified. The original Sync ID document remains untouched.');
+            migrated=true;
+          }catch(writeError){
+            if(writeError.status!==409&&writeError.status!==412&&writeError.firebaseStatus!=='FAILED_PRECONDITION'&&writeError.firebaseStatus!=='ALREADY_EXISTS')throw writeError;
+            accountDoc=await FS.readDoc('liftlab_sync',uid,c);
+            if(!accountDoc||accountDoc._firestoreOwnerUid!==uid)
+              throw new Error('A UID sync document was created concurrently but could not be verified. The legacy document remains untouched.');
+          }
+        }
+      }
+      if(!migrated){
+        try{
+          await FS.writeDoc('liftlab_sync',uid,{main:GH.gather()},c,true);
+        }catch(writeError){
+          if(writeError.status!==409&&writeError.status!==412&&writeError.firebaseStatus!=='FAILED_PRECONDITION'&&writeError.firebaseStatus!=='ALREADY_EXISTS')throw writeError;
+        }
+        accountDoc=await FS.readDoc('liftlab_sync',uid,c);
+        if(!accountDoc||accountDoc._firestoreOwnerUid!==uid)
+          throw new Error('Your new account sync document could not be verified.');
+        if(!accountDoc.main)await FS.writeDoc('liftlab_sync',uid,{...accountDoc,main:GH.gather()},c);
+      }
     }
+
+    const synced=await GH.sync();
+    if(!synced)throw new Error('Your account was authenticated, but workout synchronization did not complete. Check Firestore rules and try again.');
+    DB.set('lastGhSync',new Date().toISOString());
     App.refreshSync();App.render();
   }
 
@@ -10413,94 +10461,52 @@ window.LL_SYNC_BRIDGE = { GHX, Social, Together };
     try{
       if(action==='signup')await FS.signUp(email,password);
       else if(action==='signin')await FS.signIn(email,password);
-      else {await FS.resetPassword(email);App.toast('Password reset email sent. Check your inbox.');App.openSyncSheet();return;}
+      else{await FS.resetPassword(email);App.toast('Password reset email sent. Check your inbox.');return;}
       await finishFirebaseConnect();
       App.toast(action==='signup'?'LiftLab account created and sync connected!':'Signed in and sync connected!');
       App.openSyncSheet();
-    }catch(e){console.error('Firebase account action:',e);App.toast(e.message||'Firebase account action failed.');}
-    finally{if(btn){btn.disabled=false;btn.textContent=action==='signup'?'Create Account':action==='signin'?'Sign In':'Reset Password';}}
+    }catch(e){
+      console.error('Firebase account action:',e);
+      App.toast(e.message||'Firebase account action failed.');
+    }finally{
+      if(btn){btn.disabled=false;btn.textContent=action==='signup'?'Create Account':action==='signin'?'Sign In':'Reset Password';}
+    }
   };
 
   window.FBSignOut=function(){
     if(!confirm('Sign out of LiftLab on this device? Your local workouts and cloud data will remain.'))return;
-    DB.del('fb_auth');App.toast('Signed out');App.openSyncSheet();App.refreshSync();
+    DB.del('fb_auth');App.toast('Signed out');App.openSyncSheet();App.refreshSync();App.render();
   };
 
-  window.FBCopyLinkCode=function(){
-    const c=FS.creds();if(!c||!FS.auth()){App.toast('Sign in before linking another device');return;}
-    const code='LLFB1-'+btoa(JSON.stringify({p:c.projectId,k:c.apiKey,s:c.syncId}));
-    navigator.clipboard?.writeText(code).then(()=>App.toast('Device link code copied! ✓')).catch(()=>App.toast('Could not copy link code.'));
-  };
-
-  window.FBLoadLinkCode=function(){
-    const raw=document.getElementById('fbLinkCode')?.value?.trim();
-    if(!raw||!raw.startsWith('LLFB1-')){App.toast('Paste a valid LLFB1-... code');return;}
-    try{
-      const o=JSON.parse(atob(raw.slice(6)));
-      if(!o.p||!o.k||!o.s)throw new Error('Malformed link code');
-      DB.set('fb_project_id',o.p);DB.set('fb_api_key',o.k);DB.set('fb_sync_id',o.s);
-      App.toast('Device settings loaded. Now sign in to the same account.');App.openSyncSheet();
-    }catch(e){App.toast('Invalid device link code.');}
-  };
-
-  window.FBApplyLinkCode=async function(){
-    const raw=document.getElementById('fbLinkCode')?.value?.trim();
-    if(!raw||!raw.startsWith('LLFB1-')){App.toast('Paste a valid LLFB1-... code');return;}
-    if(!FS.auth()){App.toast('Sign in to the same Firebase account used by the other device first.');return;}
-    try{
-      const o=JSON.parse(atob(raw.slice(6)));
-      if(!o.p||!o.k||!o.s)throw new Error('Malformed link code');
-      DB.set('fb_project_id',o.p);DB.set('fb_api_key',o.k);DB.set('fb_sync_id',o.s);
-      await finishFirebaseConnect();
-      document.querySelectorAll('.overlay').forEach(x=>x.remove());
-      App.toast('Device linked! ✓');App.openSyncSheet();
-    }catch(e){console.error(e);App.toast(e.message||'Link failed. Use the same Firebase account as the original device.');}
-  };
-
-  // Authenticated sync is only active once both Firebase config and a user session exist.
+  // Simplified account-only sync UI: no project credentials or Sync ID entry is required.
   App.openGHSetup=App.openSyncSheet=function(){
-    const c=FS.creds(),a=FS.auth();
-    const overlay=document.createElement('div');overlay.className='overlay';
+    const a=FS.auth(),overlay=document.createElement('div');overlay.className='overlay';
     overlay.onclick=e=>{if(e.target===overlay)overlay.remove();};
     let bodyHtml='';
-    if(!c){
+    if(!a?.refreshToken){
       bodyHtml=`
-        <div style="font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:12px">Connect LiftLab to your Firebase project. These settings are stored locally in this browser.</div>
-        <div class="fgrp"><label class="f-lbl">Firebase Project ID</label><input type="text" class="gh-f" id="fbProjectId" placeholder="e.g. liftlab-sync-12345"></div>
-        <div class="fgrp"><label class="f-lbl">Web API Key</label><input type="password" class="gh-f" id="fbApiKey" placeholder="AIzaSy..."></div>
-        <div class="fgrp"><label class="f-lbl">Sync ID <span style="color:var(--t3);font-weight:400">(leave blank to generate)</span></label><input type="text" class="gh-f" id="fbSyncId" placeholder="Auto-generated secure ID"></div>
-        <button class="btn btn-p btn-full" style="margin-bottom:14px" onclick="FBSaveConfig(this)">Save Firebase Settings</button>
-        <div style="border-top:.5px solid var(--border2);padding-top:12px"><div style="font-size:12px;font-weight:700;margin-bottom:6px">Already connected on another device?</div><div class="fgrp"><input type="text" class="gh-f" id="fbLinkCode" placeholder="Paste LLFB1-... device code"></div><button class="btn btn-s btn-full btn-sm" onclick="FBLoadLinkCode()">Load Device Link Code</button></div>`;
-    }else if(!a){
-      bodyHtml=`
-        <div style="font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:12px">Firebase project <strong>${c.projectId.replace(/[&<>"']/g,'')}</strong> is configured. Create a LiftLab account or sign in to secure and sync your workouts.</div>
+        <div style="font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:14px">Sign in or create a LiftLab account. Your workouts will sync automatically across devices using the same account.</div>
         <div class="fgrp"><label class="f-lbl">Email</label><input type="email" class="gh-f" id="fbAuthEmail" autocomplete="email" placeholder="you@example.com"></div>
         <div class="fgrp"><label class="f-lbl">Password</label><input type="password" class="gh-f" id="fbAuthPassword" autocomplete="current-password" placeholder="At least 6 characters"></div>
         <button class="btn btn-p btn-full" style="margin-bottom:8px" onclick="FBAuthAction('signin',this)">Sign In</button>
         <button class="btn btn-s btn-full" style="margin-bottom:8px" onclick="FBAuthAction('signup',this)">Create Account</button>
         <button class="btn btn-s btn-full btn-sm" onclick="FBAuthAction('reset',this)">Send Password Reset Email</button>
-        <div style="font-size:11px;color:var(--t3);line-height:1.5;margin-top:12px">Use the same account on every device you want to sync. Your password is sent directly to Firebase Authentication and is not stored by LiftLab.</div>
-        <button class="btn btn-s btn-full btn-sm" style="margin-top:12px" onclick="DB.del('fb_project_id');DB.del('fb_api_key');DB.del('fb_sync_id');App.openSyncSheet()">Change Firebase Project Settings</button>`;
+        <div style="font-size:11px;color:var(--t3);line-height:1.5;margin-top:12px">Use the same email and password on each device. Passwords are handled by Firebase Authentication and are not stored by LiftLab.</div>`;
     }else{
+      const email=String(a.email||'Signed-in account').replace(/[&<>"']/g,'');
       bodyHtml=`
-        <div style="display:flex;align-items:center;gap:10px;padding:12px;background:var(--green-dim);border:.5px solid rgba(52,211,153,.2);border-radius:10px;margin-bottom:14px"><span style="font-size:22px">🔥</span><div><div style="font-size:13px;font-weight:700;color:var(--green)">Firebase connected</div><div style="font-size:11px;color:var(--t2)">${(a.email||'Signed-in account').replace(/[&<>"']/g,'')} · ${c.projectId.replace(/[&<>"']/g,'')}</div></div></div>
-        <button class="btn btn-p btn-full" style="margin-bottom:8px" onclick="GH.sync().then(ok=>App.toast(ok?'Synced! ✓':'Sync could not complete — check connection and rules')).then(()=>{App.refreshSync();App.openSyncSheet()})">🔄 Sync Now</button>
-        <button class="btn btn-s btn-full btn-sm" style="margin-bottom:8px" onclick="FBCopyLinkCode()">📋 Copy Device Link Code</button>
-        <div class="fgrp" style="margin-top:8px"><label class="f-lbl">Sync ID</label><input type="text" class="gh-f" readonly value="${c.syncId}"></div>
-        <div style="font-size:11px;color:var(--t3);line-height:1.5;margin:8px 0 8px">Use this same account on your other devices. A device link code is not a substitute for signing in.</div>
-        <div class="fgrp"><label class="f-lbl">Link an existing LiftLab device</label><input type="text" class="gh-f" id="fbLinkCode" placeholder="Paste LLFB1-... device code"></div>
-        <button class="btn btn-s btn-full btn-sm" style="margin-bottom:8px" onclick="FBApplyLinkCode()">Link Existing Device</button>
-        <button class="btn btn-s btn-full btn-sm" style="margin-bottom:8px" onclick="FBSignOut()">Sign Out</button>
-        <button class="btn btn-d btn-full btn-sm" onclick="App.ghDisconnect(this.closest('.overlay'))">Disconnect Firebase on this device</button>`;
+        <div style="display:flex;align-items:center;gap:10px;padding:12px;background:var(--green-dim);border:.5px solid rgba(52,211,153,.2);border-radius:12px;margin-bottom:14px"><span style="font-size:22px">☁️</span><div><div style="font-size:13px;font-weight:700;color:var(--green)">Account connected</div><div style="font-size:11px;color:var(--t2)">${email}</div><div style="font-size:11px;color:var(--t3)">Last synced: ${String(DB.get('lastGhSync')||'Not yet').replace(/[&<>"']/g,'')}</div></div></div>
+        <button class="btn btn-p btn-full" style="margin-bottom:8px" onclick="GH.sync().then(ok=>App.toast(ok?'Synced! ✓':'Sync could not complete — check connection and Firestore rules')).then(()=>{App.refreshSync();App.openSyncSheet()})">🔄 Sync Now</button>
+        <div class="ll-note" style="margin:0 0 12px">Changes sync automatically while LiftLab is open. Sign in with this same account on another device to access your workouts.</div>
+        <button class="btn btn-s btn-full btn-sm" onclick="FBSignOut()">Sign Out</button>`;
     }
-    overlay.innerHTML=`<div class="sheet"><div class="sh-bar"></div><div class="sh-title">🔥 Firebase Cloud Sync</div><div class="sh-body" style="padding-bottom:24px">${bodyHtml}</div></div>`;
+    overlay.innerHTML=`<div class="sheet"><div class="sh-bar"></div><div class="sh-title">☁️ LiftLab Cloud Sync</div><div class="sh-body" style="padding-bottom:24px">${bodyHtml}</div></div>`;
     document.body.appendChild(overlay);
   };
 
   App.ghDisconnect=function(o){
-    if(!confirm('Disconnect Firebase on this device? Your local workouts and cloud data will remain.'))return;
-    ['fb_project_id','fb_api_key','fb_sync_id','fb_auth','lastGhSync'].forEach(k=>DB.del(k));
-    if(o)o.remove();App.toast('Firebase disconnected on this device');App.refreshSync();App.render();
+    if(!confirm('Sign out of LiftLab on this device? Your local workouts and cloud data will remain.'))return;
+    DB.del('fb_auth');if(o)o.remove();App.toast('Signed out');App.refreshSync();App.render();
   };
 })();
 </script>
