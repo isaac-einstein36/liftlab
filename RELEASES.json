@@ -1,5 +1,12 @@
 [
  {
+  "version": "3.02.0",
+  "date": "2026-12-06",
+  "notes": [
+    "New: Adding sign-in feature for Firebase"
+  ]
+},
+ {
   "version": "3.01.0",
   "date": "2026-12-06",
   "notes": [
