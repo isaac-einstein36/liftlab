@@ -1,5 +1,21 @@
 [
  {
+  "version": "3.01.0",
+  "date": "2026-12-06",
+  "notes": [
+    "New: Introducing Firebase sync and login"
+  ]
+},
+ {
+  "version": "2.10.0",
+  "date": "2026-12-06",
+  "notes": [
+    "New: Corner progress badge flashes when you log a set (no more sticky bar)",
+    "New: Edit-workout list drags smoothly; tap an exercise for info and swap",
+    "New: Photo backup and restore, reorganized Profile with Settings shortcuts, and a feedback contact form"
+  ]
+},
+ {
   "version": "2.9.0",
   "date": "2026-12-06",
   "notes": [
