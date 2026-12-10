@@ -481,7 +481,7 @@ input,textarea,select{border:1px solid var(--border2)}
 // LiftLab — Full Workout Tracker App
 // ============================================================
 const LL_EMO_ALL=['💪','🏋️','🔥','⚡','🥊','🎯','🌟','🏆','💎','👑','🦾','🧠','❤️','💯','🚀','🌙','☀️','🌈','⭐','✨','🏃','🚴','🏊','🤸','🧘','🤼','🥋','⛹️','🏄','🧗','🏔️','🛡️','⚔️','🎽','🥇','🎖️','🦁','🐯','🐺','🐉','🦅','🦍','🐻','🐂','🦈','🐍','🦏','🦬','🍗','🥩','🥑','🍌','🥚','🍎','☕','🍺','💧','🧊','🌋','🌪️','🌊','🪨','⛓️','🔩','🎸','🎧','📈','💥','😤','😎','🫡','🙌','👊','🤝','🧨','🔱','🪽'];
-const CURRENT_VERSION = '3.05.0';
+const CURRENT_VERSION = '3.06.0';
 const RELEASES_URL = '';
 
 // ---- Exercise Database (injected) ----
@@ -5135,10 +5135,10 @@ window.LL2={
   enableShare:async()=>{DB.set('share_on',true);App.toast('Setting up…');await Social.publish();App.render()},
   removeFriend:g=>{
     const f=(DB.get('friends')||[]).find(x=>x.g===g),nm=f?f.n:'this friend';
-    if(!confirm('Remove '+nm+' from your friends? They stop appearing in your feed and you stop seeing their workouts. You can add each other again later.'))return;
+    if(!confirm('Remove '+nm+'? You’ll both be removed from each other’s friends lists. You can add each other again later.'))return;
     DB.set('friends',(DB.get('friends')||[]).filter(x=>x.g!==g));
     DB.set('friendReqs',(DB.get('friendReqs')||[]).filter(r=>r.g!==g));
-    const ig=DB.get('friendIgnored')||[];if(!ig.includes(g))DB.set('friendIgnored',[...ig,g]);
+    Social.unfriend(g);
     const c=DB.get('friendCache')||{};delete c[g];DB.set('friendCache',c);
     document.querySelectorAll('.overlay').forEach(o=>o.remove());
     schedSync();App.toast('Friend removed');App.render();
@@ -5886,11 +5886,13 @@ Social.add=async function(raw){
     DB.set('friendReqs',(DB.get('friendReqs')||[]).filter(r=>r.g!==o.g));
     document.querySelectorAll('.overlay').forEach(x=>x.remove());
     await Social.publish();await Social.fetch(o);await Social.announce();
-    schedSync();App.toast(`Added ${o.n||'friend'} — they’ll get your request too 🎉`);App.nav('friends');
-  }catch{App.toast('That friend code didn’t work')}
+    schedSync();App.toast(`Added ${o.n||'friend'} — they’ll get a request to accept 🎉`);App.nav('friends');
+  }catch(e){console.warn('add friend',e);let g=null;try{g=JSON.parse(b64d(raw.replace(/^LLF1-/,''))).g}catch{}
+    if(g&&(DB.get('friends')||[]).some(f=>f.g===g))App.toast('Friend added ✓ — their details may take a moment to load');else App.toast('That friend code didn’t work')}
 };
 Social.announce=async function(){
   const mine=DB.get('share_gist_id');if(!GH.creds()||!mine)return;
+  Social.flushUnfriend();
   const fr=DB.get('friends')||[];let ch=false;
   for(const f of fr){
     if(f.ann)continue;
@@ -5898,7 +5900,7 @@ Social.announce=async function(){
       const s=Social.summary();
       await GHX.api('/gists/'+f.g+'/comments',{method:'POST',body:JSON.stringify({body:'LLFRIEND '+JSON.stringify({g:mine,n:s.name,e:s.emoji})})});
       f.ann=1;ch=true;
-    }catch(e){if(e.status===404||e.status===403){f.ann=1;ch=true}}
+    }catch(e){if(e.status===404){f.ann=1;ch=true}else console.warn('announce',e)}
   }
   if(ch)DB.set('friends',fr);
 };
@@ -5928,6 +5930,14 @@ Social.accept=async function(g){
   const fr=DB.get('friends')||[];if(!fr.find(f=>f.g===g))fr.push({g,n:rq.n,e:rq.e,ann:1});DB.set('friends',fr);
   DB.set('friendReqs',(DB.get('friendReqs')||[]).filter(r=>r.g!==g));
   await Social.fetch({g});schedSync();App.toast(`You and ${rq.n} are now friends 🎉`);App.render();
+};
+Social.unfriend=function(g){DB.set('pendingUnfriend',[...new Set([...(DB.get('pendingUnfriend')||[]),g])]);return Social.flushUnfriend()};
+Social.flushUnfriend=async function(){
+  const mine=DB.get('share_gist_id'),q=(DB.get('pendingUnfriend')||[]).filter(g=>!(DB.get('friends')||[]).some(f=>f.g===g));
+  if(!mine||!GH.creds()){return}if(!q.length){DB.set('pendingUnfriend',[]);return}
+  const left=[];
+  for(const g of q){try{await GHX.api('/gists/'+g+'/comments',{method:'POST',body:JSON.stringify({body:'LLUNFRIEND '+JSON.stringify({g:mine})})})}catch(e){if(e.status!==404)left.push(g)}}
+  DB.set('pendingUnfriend',left);
 };
 Social.ignore=g=>{
   DB.set('friendReqs',(DB.get('friendReqs')||[]).filter(r=>r.g!==g));
@@ -6596,13 +6606,21 @@ Social.checkReqs=async function(force){
   if(!force&&Date.now()-this._ct<8000)return reqCount();this._ct=Date.now();
   try{
     const cs=await GHX.api('/gists/'+id+'/comments?per_page=100');
-    const fr=DB.get('friends')||[],ign=DB.get('friendIgnored')||[],rq=DB.get('friendReqs')||[],logs=DB.get('friendLogs')||[],seen=DB.get('fw_seen')||[];let c1=false,c2=false;
-    cs.forEach(c=>{const b=String(c.body);
-      if(b.startsWith('LLFRIEND ')){try{const j=JSON.parse(b.slice(9));if(!j.g||j.g===id||fr.some(f=>f.g===j.g)||ign.includes(j.g)||rq.some(r=>r.g===j.g))return;rq.push({g:j.g,n:String(j.n||'Friend').slice(0,24),e:String(j.e||'💪').slice(0,4)});c1=true}catch{}}
-      else if(b.startsWith('LLWORKOUT ')&&!seen.includes(c.id)&&!logs.some(l=>l.cid===c.id)){try{const w=JSON.parse(b.slice(10));if(w&&Array.isArray(w.ex)){logs.push({cid:c.id,w});c2=true}}catch{}}
+    let fr=DB.get('friends')||[],rq=DB.get('friendReqs')||[];const ign=DB.get('friendIgnored')||[],logs=DB.get('friendLogs')||[],seen=DB.get('fw_seen')||[],ms=DB.get('msg_seen')||[];
+    let c1=false,c2=false,c3=false,c4=false;const gone=[];
+    cs.forEach(c=>{const b=String(c.body),cid=c.id;
+      if(b.startsWith('LLFRIEND ')){
+        if(ms.includes(cid))return;ms.push(cid);c4=true;
+        try{const j=JSON.parse(b.slice(9));if(!j.g||j.g===id||fr.some(f=>f.g===j.g)||ign.includes(j.g)||rq.some(r=>r.g===j.g))return;rq.push({g:j.g,n:String(j.n||'Friend').slice(0,24),e:String(j.e||'💪').slice(0,4)});c1=true}catch{}}
+      else if(b.startsWith('LLUNFRIEND ')){
+        if(ms.includes(cid))return;ms.push(cid);c4=true;
+        try{const j=JSON.parse(b.slice(11)),f=fr.find(x=>x.g===j.g);if(f){gone.push(f.n||'A friend');fr=fr.filter(x=>x.g!==j.g);const ca=DB.get('friendCache')||{};delete ca[j.g];DB.set('friendCache',ca);c3=true}
+          if(rq.some(r=>r.g===j.g)){rq=rq.filter(r=>r.g!==j.g);c1=true}}catch{}}
+      else if(b.startsWith('LLWORKOUT ')&&!seen.includes(cid)&&!logs.some(l=>l.cid===cid)){try{const w=JSON.parse(b.slice(10));if(w&&Array.isArray(w.ex)){logs.push({cid,w});c2=true}}catch{}}
     });
-    if(c1)DB.set('friendReqs',rq);if(c2)DB.set('friendLogs',logs);
-    if((c1||c2)&&App.state.view==='friends')setTimeout(()=>App.render(),0);
+    if(c3)DB.set('friends',fr);if(c1)DB.set('friendReqs',rq);if(c2)DB.set('friendLogs',logs);if(c4)DB.set('msg_seen',ms.slice(-500));
+    if(c3){App.toast(gone.join(', ')+(gone.length>1?' have':' has')+' removed you as a friend');schedSync()}
+    if((c1||c2||c3)&&(App.state.view==='friends'||App.state.view==='home'))setTimeout(()=>App.render(),0);
   }catch(e){console.warn('reqs',e)}
   return reqCount();
 };
@@ -6766,7 +6784,7 @@ App.render=function(){
   const nb=$id('nb-friends');if(nb)nb.classList.toggle('dot',reqCount()>0);
 };
 function helpSheet(){
-  const Q=[['How do I add a friend?','Friends tab → turn on sharing → Add friend → scan their code (or paste the link they text you). One scan connects you both; they just tap Accept.'],
+  const Q=[['How do I add a friend?','Friends tab → turn on sharing → Add friend → scan their code (or paste the link they text you). They’ll get a request and just tap Accept. Removing a friend removes you from each other’s lists.'],
    ['How do I lift with a friend on my phone?','In Build, tap “Lift with a friend” (or ⋯ → during a workout). You log their sets, and when you finish their workout is sent to their own LiftLab.'],
    ['How do I lift together on two phones?','Start a workout, tap ⋯ → Lift together, and show the QR. Your partner uses Friends → Join a workout.'],
    ['How do I organize saved workouts?','Saved tab: tap 📁 on a workout, or hold it and drag onto a folder. Moving never makes a copy.'],
@@ -6800,7 +6818,7 @@ CHANGELOG.unshift(['2.9.0',[
  'Dragging a superset now moves the whole group together',
  'In a superset, checking a set jumps to the next exercise; rest starts after the last one',
  'One clear Skip rest button, ±15s, and a rest pill that stays on screen',
- 'Rest timer keeps correct time when you lock your phone; optional lock-screen alerts (Settings → Rest alerts)',
+ 'Rest timer keeps correct time when you lock your phone',
  'Auto-sync between devices: saved workouts, folders, edits and deletions appear on your other devices within about 30 seconds']]);
 
 // ---------- Sync: parallel devices ----------
@@ -7056,7 +7074,7 @@ const CIRC=301.6,REST={iv:0,end:0,total:0,done:false,seq:null,pushP:null};
 const SKIP_SVG='<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19" fill="none"/></svg>';
 const restActive=()=>REST.end>Date.now();
 const restLeft=()=>Math.max(0,Math.ceil((REST.end-Date.now())/1000));
-const NT=()=>({on:!!(window.LLPush&&LLPush.enabled())});
+
 function restPaint(){
   const act=restActive(),left=restLeft(),disp=$id('restTimerDisp'),ring=$id('restRingCircle'),ctl=$id('restCtl');
   if(disp)disp.textContent=act?fmtTime(left):(REST.done?'Done ✓':'—');
@@ -7069,12 +7087,8 @@ function restPaint(){
   }else if(p)p.remove();
 }
 const restSave=()=>_set('rest_state',{end:REST.end,total:REST.total});
-function pushSchedule(){
-  if(REST.seq||!restActive()||!(window.LLPush&&LLPush.enabled()))return;
-  if(restLeft()<8)return;
-  REST.seq='r'+Date.now();LLPush.schedule(REST.end,REST.seq);
-}
-function cancelPush(){const s=REST.seq;REST.seq=null;if(s&&window.LLPush)LLPush.cancel(s)}
+function pushSchedule(){}
+function cancelPush(){}
 function finishRest(){
   clearInterval(REST.iv);REST.iv=0;
   const had=REST.end>0;REST.end=0;_set('rest_state',null);DB.del('rest_state');
@@ -7091,7 +7105,6 @@ App.startRestTimer=function(secs){
   secs=Math.max(1,Math.round(+secs||90));
   REST.end=Date.now()+secs*1000;REST.total=secs;REST.done=false;restSave();
   restPaint();REST.iv=setInterval(restTick,500);
-  if(window.LLPush)LLPush.warm();
 };
 App.stopRestTimer=function(){
   clearInterval(REST.iv);REST.iv=0;REST.end=0;REST.done=false;DB.del('rest_state');cancelPush();restPaint();
@@ -7122,9 +7135,7 @@ App.renderWorkoutLive=function(m,hT,hB){
 };
 ['finishWorkout','cancelWorkout'].forEach(k=>{const f=App[k];App[k]=function(...a){const r=f.apply(this,a);if(!App.state.activeWorkout)App.stopRestTimer();return r}});
 
-// ---------- Rest alerts settings (UI lives in the account script) ----------
-function alertsSheet(){if(window.LLPush)LLPush.sheet()}
-window.LL9={alerts:alertsSheet,_t:{mergeItems,bxBlocks,moveBlock,ssFlow,syncCore,stampOf}};
+window.LL9={_t:{mergeItems,bxBlocks,moveBlock,ssFlow,syncCore,stampOf}};
 
 // ---------- Styles + render hook ----------
 const st9=document.createElement('style');
@@ -7146,10 +7157,6 @@ document.head.appendChild(st9);
 const _r9=App.render.bind(App);
 App.render=function(){
   _r9();dirty=false;
-  const m=$id('main');if(m&&App.state.view==='profile'&&!m.querySelector('#llAl')){
-    const card=m.querySelector('#llPf .card');
-    if(card)card.insertAdjacentHTML('beforeend',`<div class="ri" id="llAl" onclick="LL9.alerts()"><div class="ri-ico" style="background:var(--amber-dim)">🔔</div><div class="ri-c"><div class="ri-t">Rest alerts when locked</div><div class="ri-s">${NT().on?'On · this device':'Off · tap to set up'}</div></div><div class="ri-r">›</div></div>`);
-  }
   restPaint();
 };
 
@@ -7846,9 +7853,6 @@ window.LL_SYNC_BRIDGE = { GHX, Social, Together };
     messagingSenderId:"477946573065",
     appId:"1:477946573065:web:9acb85298dbae7bf2ca3d8"
   };
-  // Paste the PUBLIC key from `npx web-push generate-vapid-keys` here to enable lock-screen rest alerts.
-  const VAPID_PUBLIC_KEY='';
-  const SW_URL='liftlab-sw.js';
 
   const $=id=>document.getElementById(id);
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -7934,7 +7938,8 @@ window.LL_SYNC_BRIDGE = { GHX, Social, Together };
       const d=await r.json(),f=d.fields||{};
       const obj=f.json&&f.json.stringValue?JSON.parse(f.json.stringValue):{};
       obj._firestoreOwnerUid=f.ownerUid&&f.ownerUid.stringValue||null;
-      obj._inbox=((f.inbox&&f.inbox.arrayValue&&f.inbox.arrayValue.values)||[]).map(v=>{try{return JSON.parse(v.stringValue)}catch{return null}}).filter(Boolean);
+      const hash=t=>{let x=5381;for(let i=0;i<t.length;i++)x=((x<<5)+x+t.charCodeAt(i))|0;return (x>>>0).toString(36)};
+      obj._inbox=((f.inbox&&f.inbox.arrayValue&&f.inbox.arrayValue.values)||[]).map(v=>{try{const m=JSON.parse(v.stringValue);if(!m.id)m.id='h'+hash(String(m.body)+String(m.created_at));return m}catch{return null}}).filter(Boolean);
       return obj;
     },
     async writeDoc(col,id,obj,createOnly){
@@ -7994,8 +7999,9 @@ window.LL_SYNC_BRIDGE = { GHX, Social, Together };
     if(id.startsWith('s_'))return 'liftlab_share';
     if(id.startsWith('l_'))return 'liftlab_live';
     if(CC[id])return CC[id];
-    const d=await FS.readDoc('liftlab_share',id).catch(()=>null);
-    return CC[id]=d?'liftlab_share':'liftlab_live';
+    if(await FS.readDoc('liftlab_share',id))return CC[id]='liftlab_share';
+    if(await FS.readDoc('liftlab_live',id))return CC[id]='liftlab_live';
+    const e=new Error('That document no longer exists.');e.status=404;throw e;
   }
   bridge.GHX.api=async function(path,opt={}){
     const a=FS.auth();
@@ -8007,7 +8013,7 @@ window.LL_SYNC_BRIDGE = { GHX, Social, Together };
       const rest=path.slice(7),id=rest.split('/')[0].split('?')[0],col=await colFor(id);
       if(rest.includes('/comments')){
         if(method==='GET'){const d=await FS.readDoc(col,id);return d?[...(d._inbox||[]),...(d._comments||[])]:[]}
-        if(method==='POST'){const p=JSON.parse(opt.body||'{}');await FS.appendInbox(col,id,{body:p.body,created_at:new Date().toISOString()});return{ok:true}}
+        if(method==='POST'){const p=JSON.parse(opt.body||'{}');await FS.appendInbox(col,id,{id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),body:p.body,created_at:new Date().toISOString()});return{ok:true}}
       }
       if(method==='GET'){
         const doc=await FS.readDoc(col,id);
@@ -8043,8 +8049,8 @@ window.LL_SYNC_BRIDGE = { GHX, Social, Together };
     try{
       if(!FS.auth()||!FS.auth().verified)return null;
       const doc=await FS.readDoc('liftlab_share',f.g),cache=DB.get('friendCache')||{};
-      if(!doc||!doc.profile){cache[f.g]={gone:1};DB.set('friendCache',cache);return null}
-      const d=doc.profile;if(doc.workouts)d.lib=doc.workouts;
+      if(!doc||!doc.profile){cache[f.g]={name:f.n||'Friend',emoji:f.e||'💪',workouts:[],lib:[],gone:1};DB.set('friendCache',cache);return null}
+      const d=doc.profile;d.lib=Array.isArray(doc.workouts)?doc.workouts:((doc.workouts&&doc.workouts.plans)||[]);
       cache[f.g]=d;DB.set('friendCache',cache);return d;
     }catch(e){console.warn('friend fetch',e);return null}
   };
@@ -8120,7 +8126,12 @@ window.LL_SYNC_BRIDGE = { GHX, Social, Together };
         this.showVerify();
       }else this.showLogin('signin');
     },
-    lock(html){let g=$('llAuth');if(!g){g=document.createElement('div');g.id='llAuth';document.body.appendChild(g)}g.innerHTML='<div class="au-wrap">'+html+'</div>';$('app').inert=true;return g},
+    linkNote(){
+      const standalone=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+      if(standalone||location.hash.length<3)return '';
+      return `<div class="au-ok" style="color:var(--t1);background:var(--surface2);margin-top:18px"><b>Opened a LiftLab link?</b><br>Links open in your browser, not your Home Screen app, and the two don’t share a login. Sign in here to use it now, or <a href="#" id="auCp" style="color:var(--accent2);font-weight:600">copy the link</a>, open the LiftLab app, and use Friends → Paste link.</div>`;
+    },
+    lock(html){let g=$('llAuth');if(!g){g=document.createElement('div');g.id='llAuth';document.body.appendChild(g)}g.innerHTML='<div class="au-wrap">'+html+this.linkNote()+'</div>';const cp=g.querySelector('#auCp');if(cp)cp.onclick=e=>{e.preventDefault();navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>{cp.textContent='copied ✓'},()=>{})};$('app').inert=true;return g},
     unlock(){clearInterval(pollT);const g=$('llAuth');if(g)g.remove();$('app').inert=false},
     showLogin(mode,note){
       clearInterval(pollT);
@@ -8240,7 +8251,6 @@ window.LL_SYNC_BRIDGE = { GHX, Social, Together };
           const ok=await Promise.race([GH.sync().catch(()=>false),new Promise(r=>setTimeout(()=>r(false),7000))]);
           if(!ok&&!confirm('Your latest changes couldn’t be backed up (no connection?). Sign out anyway?')){busy();return}
         }
-        try{await LLPush.detach()}catch{}
       }finally{busy()}
       DB.del('fb_auth');location.reload();
     },
@@ -8252,13 +8262,11 @@ window.LL_SYNC_BRIDGE = { GHX, Social, Together };
           <div style="min-width:0"><div style="font-weight:700;overflow:hidden;text-overflow:ellipsis">${esc(a.email)}</div><div class="ll-note" style="color:var(--green)">✓ Email verified</div></div></div>
         <div class="ll-card" style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span class="sync-dot ok"></span><div style="flex:1"><div style="font-weight:600;font-size:14px">Cloud sync is on</div><div class="ll-note">Last synced: ${GH.lastSync()}</div></div><button class="btn btn-s btn-sm" id="acSync">Sync now</button></div>
         <div class="card" style="padding:4px 16px">
-          <div class="ri" id="acAl"><div class="ri-ico" style="background:var(--amber-dim)">🔔</div><div class="ri-c"><div class="ri-t">Rest alerts when locked</div><div class="ri-s">${LLPush.enabled()?'On for this device':'Off'}</div></div><div class="ri-r">›</div></div>
           <div class="ri" id="acSec"><div class="ri-ico" style="background:var(--accent-dim)">🔐</div><div class="ri-c"><div class="ri-t">Security</div><div class="ri-s">Change email or password</div></div><div class="ri-r">›</div></div>
         </div>
         <button class="btn btn-s btn-full" id="acOut" style="margin-top:14px">Sign out</button>
         <button class="btn btn-d btn-full btn-sm" id="acDel" style="margin-top:8px">Delete account & data</button>`);
       o.querySelector('#acSync').onclick=async e=>{const b=e.currentTarget;await withBtn(b,'Syncing…',async()=>{const ok=await GH.sync();toast(ok?'Synced ✓':'Sync didn’t complete — check your connection')});o.remove();LLAuth.account()};
-      o.querySelector('#acAl').onclick=()=>{o.remove();LLPush.sheet()};
       o.querySelector('#acSec').onclick=()=>{o.remove();LLAuth.security()};
       o.querySelector('#acOut').onclick=()=>{o.remove();LLAuth.signOut()};
       o.querySelector('#acDel').onclick=()=>{o.remove();LLAuth.deleteSheet()};
@@ -8304,7 +8312,7 @@ window.LL_SYNC_BRIDGE = { GHX, Social, Together };
     deleteSheet(){
       const o=sheet('Delete account & data',`
         <div class="ll-card" style="border-color:var(--red);margin-bottom:12px"><b style="color:var(--red)">This can’t be undone.</b>
-        <div class="ll-note" style="margin-top:6px;line-height:1.55">Permanently deletes:<br>• All your synced workouts, plans, profiles and settings<br>• Your shared profile (friends lose access to it)<br>• Live “lift together” sessions you started<br>• Rest-alert subscriptions on all your devices<br>• Your login itself<br><br>Your other devices are cleared automatically the next time they open LiftLab. Progress photos only exist on the device they were taken on, so they’re removed from this device too.</div></div>
+        <div class="ll-note" style="margin-top:6px;line-height:1.55">Permanently deletes:<br>• All your synced workouts, plans, profiles and settings<br>• Your shared profile (friends lose access to it)<br>• Live “lift together” sessions you started<br>• Your login itself<br><br>Your other devices are cleared automatically the next time they open LiftLab. Progress photos only exist on the device they were taken on, so they’re removed from this device too.</div></div>
         <button class="btn btn-s btn-full btn-sm" id="dlEx" style="margin-bottom:12px">📤 Download a backup first</button>
         <div class="fgrp"><label class="f-lbl">Your password</label><input id="dlP" type="password" autocomplete="current-password"></div>
         <div class="fgrp"><label class="f-lbl">Type DELETE to confirm</label><input id="dlT" autocapitalize="characters" autocomplete="off"></div>
@@ -8321,8 +8329,6 @@ window.LL_SYNC_BRIDGE = { GHX, Social, Together };
           await FS.writeDoc('liftlab_deleted',uid,{at:new Date().toISOString()});   // lets other devices know to wipe
           await FS.deleteOwned('liftlab_share');
           await FS.deleteOwned('liftlab_live');
-          await FS.deleteDoc('liftlab_rest',uid);
-          await FS.deleteDoc('liftlab_push',uid);
           await FS.deleteDoc('liftlab_sync',uid);
           await FS.authPost('accounts:delete',{idToken:await FS.idToken()});
           await dropPush();wipeLocal(false);
@@ -8334,66 +8340,6 @@ window.LL_SYNC_BRIDGE = { GHX, Social, Together };
   };
   App.openGHSetup=App.openSyncSheet=()=>LLAuth.account();
   App.ghDisconnect=()=>LLAuth.signOut();
-
-  /* ---------------- Lock-screen rest alerts (Web Push + Firebase) ---------------- */
-  const u8=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))};
-  const restUrl=()=>FS.docUrl('liftlab_rest',FS.auth().uid)+'&updateMask.fieldPaths=json&updateMask.fieldPaths=ownerUid&updateMask.fieldPaths=updatedAt';
-  function restPut(active,end,seq){
-    const a=FS.auth();if(!a||!a.idToken||a.expiresAt<Date.now()+4000)return false;
-    try{fetch(restUrl(),{method:'PATCH',keepalive:true,headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.idToken},
-      body:JSON.stringify({fields:{json:{stringValue:JSON.stringify({active,endAt:end,seq})},ownerUid:{stringValue:a.uid},updatedAt:{stringValue:new Date().toISOString()}}})}).catch(()=>{})}catch{return false}
-    return true;
-  }
-  async function subDoc(){return (await FS.readDoc('liftlab_push',FS.auth().uid))||{subs:[]}}
-  const LLPush=window.LLPush={
-    supported:()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window,
-    configured:()=>!!VAPID_PUBLIC_KEY,
-    enabled(){return !!(this.supported()&&DB.get('rest_push')&&Notification.permission==='granted'&&FS.auth()&&FS.auth().verified)},
-    async warm(){
-      if(!this.enabled())return;
-      const a=FS.auth();if(a.expiresAt-Date.now()<600000){a.expiresAt=0;DB.set('fb_auth',a)}
-      try{await FS.idToken()}catch{}
-    },
-    schedule(end,seq){restPut(true,end,seq)},
-    cancel(seq){if(!restPut(false,0,seq))FS.idToken().then(()=>restPut(false,0,seq)).catch(()=>{})},
-    async enable(){
-      if(!this.supported())throw new Error('This browser can’t receive push alerts. On iPhone/iPad, add LiftLab to your Home Screen and open it from there.');
-      if(!VAPID_PUBLIC_KEY)throw new Error('Push isn’t configured yet — the app owner needs to add the VAPID public key (see setup notes).');
-      const reg=await navigator.serviceWorker.register(SW_URL);await navigator.serviceWorker.ready;
-      const perm=await Notification.requestPermission();
-      if(perm!=='granted')throw new Error('Notifications are blocked. Allow them for LiftLab in your device settings, then try again.');
-      const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUBLIC_KEY)});
-      const j=sub.toJSON(),d=await subDoc();
-      d.subs=(d.subs||[]).filter(s=>s.endpoint!==j.endpoint);d.subs.push({endpoint:j.endpoint,keys:j.keys,added:Date.now()});
-      delete d._firestoreOwnerUid;delete d._inbox;
-      await FS.writeDoc('liftlab_push',FS.auth().uid,d);
-      DB.set('rest_push',{on:true,endpoint:j.endpoint});
-    },
-    async detach(){
-      const st=DB.get('rest_push');DB.del('rest_push');
-      try{
-        const reg=await navigator.serviceWorker.getRegistration(SW_URL),sub=reg&&await reg.pushManager.getSubscription();
-        const ep=(st&&st.endpoint)||(sub&&sub.endpoint);
-        if(ep&&FS.auth()){const d=await subDoc();d.subs=(d.subs||[]).filter(s=>s.endpoint!==ep);delete d._firestoreOwnerUid;delete d._inbox;await FS.writeDoc('liftlab_push',FS.auth().uid,d)}
-        if(sub)await sub.unsubscribe();
-      }catch(e){console.warn('detach',e)}
-    },
-    sheet(){
-      const on=this.enabled(),why=!this.supported()?'This browser can’t receive push alerts. On iPhone/iPad (iOS 16.4+), tap Share → Add to Home Screen, then open LiftLab from its icon.':!this.configured()?'Not set up yet: the app owner still needs to finish the Firebase push setup (VAPID key + Cloud Function).':'';
-      const o=sheet('🔔 Rest alerts',`<div class="ll-note" style="margin-bottom:12px;line-height:1.55">When you lock your phone or switch apps, the browser pauses LiftLab so it can’t ring on its own. With alerts on, LiftLab asks your account to send a notification when your rest ends — right to your lock screen. It’s cancelled if you come back first.</div>
-        ${why?`<div class="ll-card" style="margin-bottom:12px"><div class="ll-note" style="color:var(--amber);line-height:1.5">${esc(why)}</div></div>`:''}
-        <div class="seg"><button class="seg-b ${on?'':'on'}" data-p="0">Off</button><button class="seg-b ${on?'on':''}" data-p="1" ${why?'disabled':''}>On</button></div>
-        ${on?'<button class="btn btn-p btn-full" id="rpT" style="margin-top:14px">Send a test (10 s) — then lock your phone</button>':''}
-        <div class="ll-note" style="margin-top:12px">Alerts are per device: turn this on for each phone or computer you want pinged. Only a timer time is sent — no workout details.</div>`);
-      o.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{
-        try{if(b.dataset.p==='1'){busy('Turning on…');await LLPush.enable();toast('Rest alerts on 🔔')}else{await LLPush.detach();toast('Rest alerts off')}}
-        catch(e){toast(e.message)}finally{busy()}
-        o.remove();LLPush.sheet();try{App.render()}catch{}
-      });
-      const t=o.querySelector('#rpT');if(t)t.onclick=async()=>{await LLPush.warm();LLPush.schedule(Date.now()+10000,'test'+Date.now());toast('Sent — lock your phone now')};
-    }
-  };
-  if(LLPush.enabled()&&LLPush.supported())navigator.serviceWorker.register(SW_URL).catch(()=>{});
 
   /* ---------------- Profile account card + friend remove badges ---------------- */
   const _render=App.render.bind(App);
@@ -8450,7 +8396,7 @@ window.LL_SYNC_BRIDGE = { GHX, Social, Together };
   let lastAlive=0;
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LLAuth.ready()&&Date.now()-lastAlive>300000){lastAlive=Date.now();LLAuth.verifyAlive()}});
   setInterval(()=>{if(LLAuth.ready()&&!document.hidden){lastAlive=Date.now();LLAuth.verifyAlive()}},600000);
-  try{CHANGELOG.unshift(['3.5.0',['Dedicated sign-in screen with email verification','Account & Security: change email/password, sign out, delete account and data','Lock-screen rest alerts through your account (no extra app)','Drag to reorder now works with a mouse or trackpad','Remove friends with the ✕ on their avatar']])}catch{}
+  try{CHANGELOG.unshift(['3.5.0',['Dedicated sign-in screen with email verification','Account & Security: change email/password, sign out, delete account and data','Drag to reorder now works with a mouse or trackpad','Remove friends with the ✕ on their avatar (removes you from each other’s lists)','Fixed friend codes, friend requests and “lift with a friend” workouts']])}catch{}
   LLAuth.start();
 })();
 
