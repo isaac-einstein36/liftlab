@@ -1,5 +1,16 @@
 [
 {
+  "version": "3.07.0",
+  "date": "2026-12-10",
+  "notes": [
+   "New: Fixed bugs with lifting with friends in progress bar",
+    "New: Ability to leave a shared session",
+    "New: Removed duplicate shared workouts from friends",
+    "New: Adding weekly muscle tracking, warm-up set builder, and improving settings layout",
+    "New: Added friends activity monitoring and interactions"
+  ]
+},
+{
   "version": "3.06.0",
   "date": "2026-12-09",
   "notes": [
