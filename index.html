@@ -481,7 +481,7 @@ input,textarea,select{border:1px solid var(--border2)}
 // LiftLab — Full Workout Tracker App
 // ============================================================
 const LL_EMO_ALL=['💪','🏋️','🔥','⚡','🥊','🎯','🌟','🏆','💎','👑','🦾','🧠','❤️','💯','🚀','🌙','☀️','🌈','⭐','✨','🏃','🚴','🏊','🤸','🧘','🤼','🥋','⛹️','🏄','🧗','🏔️','🛡️','⚔️','🎽','🥇','🎖️','🦁','🐯','🐺','🐉','🦅','🦍','🐻','🐂','🦈','🐍','🦏','🦬','🍗','🥩','🥑','🍌','🥚','🍎','☕','🍺','💧','🧊','🌋','🌪️','🌊','🪨','⛓️','🔩','🎸','🎧','📈','💥','😤','😎','🫡','🙌','👊','🤝','🧨','🔱','🪽'];
-const CURRENT_VERSION = '3.07.0';
+const CURRENT_VERSION = '3.08.0';
 const RELEASES_URL = '';
 
 // ---- Exercise Database (injected) ----
@@ -7983,13 +7983,16 @@ function kudosNames(w,gv){
   if(!names.length)return 'Be the first to give kudos';
   return names.length<=2?names.join(' and ')+' gave kudos':names.slice(0,2).join(', ')+` and ${names.length-2} other${names.length-2>1?'s':''} gave kudos`;
 }
+const selfKudos=w=>{const l=w.k||[];if(!l.length)return '👍 No kudos yet';const n=l.map(x=>x.n);
+  return `${l.slice(0,4).map(x=>esc(x.e||'👍')).join('')} ${esc(n.length<=2?n.join(' and '):n.slice(0,2).join(', ')+' and '+(n.length-2)+' other'+(n.length-2>1?'s':''))} gave you kudos`};
 const feedCard=({f,w})=>{
-  const gv=!!(DB.get('kudosGiven')||{})[f.g+':'+w.id],can=!!w.id;
-  return `<div class="ll-card fd-card"><div style="display:flex;gap:10px;align-items:center;cursor:pointer" onclick="LL2.friend('${f.g}')">${avatar(f,40)}<div style="flex:1;min-width:0"><b>${esc(f.name||f.n)}</b><div class="ll-note" style="margin:0">${ago(w.d)}</div></div></div>
+  const self=!!f.self,gv=!self&&!!(DB.get('kudosGiven')||{})[f.g+':'+w.id],can=!!w.id&&!self;
+  return `<div class="ll-card fd-card"><div style="display:flex;gap:10px;align-items:center;cursor:pointer" onclick="${self?'LL2.me()':`LL2.friend('${f.g}')`}">${avatar(f,40)}<div style="flex:1;min-width:0"><b>${esc(self?'You':(f.name||f.n))}</b><div class="ll-note" style="margin:0">${ago(w.d)}</div></div></div>
     <div style="font-size:17px;font-weight:700;margin-top:10px">${esc(w.n)}</div>
     <div class="fd-stats">${w.m?`<div><b>${w.m}m</b><span class="ll-note">Time</span></div>`:''}<div><b>${w.s}</b><span class="ll-note">Sets</span></div><div><b>${w.v>=1000?(Math.round(w.v/100)/10)+'k':w.v}</b><span class="ll-note">Lbs</span></div></div>
     ${w.x&&w.x.length?`<div class="ll-note" style="margin-top:6px">${w.x.map(esc).join(' · ')}</div>`:''}
     ${w.pr&&w.pr.length?`<div class="fd-pr">🏆 New PR${w.pr.length>1?'s':''}: ${w.pr.map(esc).join(', ')}</div>`:''}
+    ${self&&w.id?`<div class="fd-k" ${(w.k||[]).length?`style="cursor:pointer" onclick="LL2.kudosList('${w.id}')"`:''}><div class="ll-note" style="margin:0;flex:1;font-size:13.5px">${selfKudos(w)}</div>${(w.k||[]).length?'<div class="ios-c">›</div>':''}</div>`:''}
     ${can?`<div class="fd-k"><button class="fd-kb ${gv?'on':''}" onclick="LL2.kudos('${f.g}','${w.id}')">${gv?'👍 Kudos given':'👍 Kudos'}</button><div class="ll-note" style="flex:1;margin:0">${esc(kudosNames(w,gv))}</div></div>`:''}</div>`;
 };
 function weekTotals(ws){const a=+wkStart(0);let s=0,v=0,n=0;(ws||[]).forEach(w=>{const d=hDate({date:w.d});if(d&&+d>=a){n++;s+=w.s||0;v+=w.v||0}});return{s,v,n}}
@@ -8003,7 +8006,9 @@ function kudosNotice(){
   return `<div class="ll-card" style="margin:12px 0;border-color:var(--accent)"><div style="display:flex;align-items:center"><b style="flex:1">🎉 New kudos</b><button class="btn-g" onclick="LL2.kudosSeen()">Got it</button></div>${nw.slice(-5).reverse().map(k=>`<div style="padding:6px 0;font-size:14px">${esc(k.e||'💪')} <b>${esc(k.n)}</b> gave you kudos on <b>${esc(k.wn)}</b> <span class="ll-note">· ${ago(new Date(k.t).toISOString())}</span></div>`).join('')}${nw.length>5?`<div class="ll-note">+${nw.length-5} more</div>`:''}</div>`;
 }
 function myKudos(){const ki=DB.get('kudosIn')||{};return Object.values(ki).reduce((s,a)=>s+a.length,0)}
-function activityHTML(feed,me,fr,cache){
+function activityHTML(feed0,me,fr,cache){
+  const mine=(me.workouts||[]).slice(0,8).map(w=>({f:{...me,g:'self',self:true},w}));
+  const feed=[...feed0,...mine].sort((a,b)=>String(b.w.d).localeCompare(String(a.w.d))).slice(0,40);
   return `<div id="llAct">${kudosNotice()}${leaderboard(me,fr,cache)}<div class="ll-h">Activity${myKudos()?` · 👍 ${myKudos()} received`:''}</div>${feed.length?feed.map(feedCard).join(''):'<div class="ll-note">No workouts yet — they’ll show up after your friends train.</div>'}</div>`;
 }
 LL2.kudos=async(fg,wid)=>{
@@ -8015,6 +8020,12 @@ LL2.kudos=async(fg,wid)=>{
   try{await GHX.api('/gists/'+fg+'/comments',{method:'POST',body:JSON.stringify({body:'LLKUDOS '+JSON.stringify({w:wid,g:mine,n:me.name,e:me.emoji,wn:w.n||'a workout',on:on?1:0})})})}
   catch(e){console.warn('kudos',e);if(on)delete gv[key];else gv[key]=1;DB.set('kudosGiven',gv);App.toast('Couldn’t send kudos — try again');App.render()}
 };
+LL2.kudosList=wid=>{const me=Social.summary(),w=(me.workouts||[]).find(x=>x.id===wid);if(!w)return;
+  sheet(`👍 Kudos on ${esc(w.n)}`,(w.k||[]).length?(w.k||[]).slice().reverse().map(x=>`<div class="ri" style="padding:8px 0"><div class="ri-ico">${esc(x.e||'👍')}</div><div class="ri-c"><div class="ri-t">${esc(x.n)}</div></div></div>`).join(''):'<div class="ll-note">No kudos yet.</div>')};
+LL2.me=()=>{const me=Social.summary(),s=me.stats||{n:0,v:0,wk:0,sw:0},on=Social.on();
+  sheet('My profile',`<div style="display:flex;gap:12px;align-items:center">${avatar(me,64)}<div style="flex:1;min-width:0"><div style="font-size:18px;font-weight:700">${esc(me.name)}</div><div class="ll-note">${esc(me.bio||'Add a bio so friends know who you are')}</div></div></div>${statGrid(s)}
+    <div class="ll-note" style="margin:2px 0 6px">👍 ${myKudos()} kudos received · ${(DB.get('friends')||[]).length} friend${(DB.get('friends')||[]).length===1?'':'s'}</div>${topList(me.top)}
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn btn-p btn-sm" style="flex:1" onclick="document.querySelector('.overlay').remove();LL2.editProfile()">Edit profile</button>${on?'<button class="btn btn-s btn-sm" style="flex:1" onclick="document.querySelector(\'.overlay\').remove();LL2.addFriend()">➕ Add friend</button>':'<button class="btn btn-s btn-sm" style="flex:1" onclick="document.querySelector(\'.overlay\').remove();LL2.enableShare()">Turn on sharing</button>'}</div>`)};
 LL2.kudosSeen=()=>{DB.set('kudosNew',[]);const nb=$id('nb-friends');if(nb)nb.classList.toggle('dot',reqCount()>0);App.render()};
 
 /* ---------------- iPhone-style Settings ---------------- */
@@ -8102,13 +8113,37 @@ App.render=function(){
   const v=this.state.view,m=$id('main'),hT=$id('hT'),hB=$id('hB');if(!m)return;
   if(v==='friends'){const act=m.querySelector('#llAct'),root=act&&act.parentElement;
     if(root&&root.firstElementChild!==act&&!root.dataset.ord){const strip=[...root.querySelectorAll('.ll-h')].find(x=>/^friends\s*·/i.test(x.textContent.trim())),sd=strip&&strip.nextElementSibling;
-      const first=root.firstElementChild;if(strip&&sd){first.before(strip,sd,act)}else first.before(act)}}
+      const first=root.firstElementChild,me=Social.summary(),on=Social.on(),top=document.createElement('div');
+      top.id='llTop';top.className='ll-card';top.style.cssText='display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:12px';
+      top.innerHTML=`<div onclick="LL2.me()" style="display:flex;gap:10px;align-items:center;flex:1;min-width:0;cursor:pointer">${avatar(me,40)}<div style="min-width:0"><b>${esc(me.name)}</b><div class="ll-note" style="margin:0">My profile${myKudos()?' · 👍 '+myKudos():''} ›</div></div></div>${on?'<button class="btn btn-p btn-sm" onclick="LL2.addFriend()">➕ Add friend</button>':'<button class="btn btn-p btn-sm" onclick="LL2.enableShare()">Turn on sharing</button>'}`;
+      if(strip&&sd){first.before(top,strip,sd,act)}else first.before(top,act)}}
   if(v==='weekly')weeklyView(m,hT,hB);
   else if(v==='profile')settingsView(m,hT,hB);
   else if(v==='workout_live')setTimeout(wuInject,60);
   else if(v==='home'&&!m.querySelector('#llWkB')&&m.firstElementChild)m.insertAdjacentHTML('afterbegin','<div id="llWkB" class="ll-banner" onclick="App.nav(\'weekly\')">📊 <b>Weekly sets</b><span>Muscle balance this week ›</span></div>');
   const nb=$id('nb-profile');if(nb&&!nb.dataset.l){nb.dataset.l=1;nb.lastChild.textContent='Settings'}
 };
+/* ---------------- live refresh: friends, requests, kudos, badges ---------------- */
+const sig=()=>JSON.stringify([DB.get('friends'),DB.get('friendReqs'),DB.get('friendLogs'),DB.get('kudosNew'),DB.get('kudosIn'),Object.values(DB.get('friendCache')||{}).map(c=>[c.updated,(c.workouts||[]).length,(c.workouts||[]).map(w=>(w.k||[]).length).join('')])]);
+const uiBusy=()=>!!document.querySelector('.overlay')||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
+let _pb=false;
+async function pollFriends(force){
+  if(_pb||document.hidden||!GH.creds()||!DB.get('share_gist_id'))return;
+  _pb=true;
+  try{
+    const before=sig(),v=App.state.view;
+    await Social.checkReqs(true);
+    const fr=DB.get('friends')||[];
+    if(fr.length&&v==='friends'&&(force||Date.now()-(App._frT||0)>40000)){App._frT=Date.now();await Promise.all(fr.map(f=>Social.fetch(f)))}
+    const nb=$id('nb-friends');if(nb)nb.classList.toggle('dot',reqCount()>0);
+    if(App.state.view==='friends'&&sig()!==before&&!uiBusy()){const mn=$id('main'),y=mn?mn.scrollTop:0;App.render();if(mn)mn.scrollTop=y}
+  }catch(e){console.warn('friend refresh',e)}finally{_pb=false}
+}
+setInterval(()=>pollFriends(false),20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollFriends(true)});
+window.addEventListener('focus',()=>pollFriends(true));
+setTimeout(()=>pollFriends(false),4000);
+window.LL11.poll=pollFriends;
 // kudos feed hooks (called from patched Social code)
 window.LL11x={prFor,kdFor,activityHTML,myKudos};
 })();
