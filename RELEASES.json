@@ -1,4 +1,12 @@
 [
+{
+  "version": "3.09.0",
+  "date": "2026-12-10",
+  "notes": [
+    "New: Improved navigation and beginner friendly mode",
+    "New: Improved friend tab layout"
+  ]
+},
   {
   "version": "3.08.0",
   "date": "2026-12-10",
