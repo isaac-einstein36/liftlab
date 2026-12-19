@@ -1,5 +1,13 @@
 [
 {
+  "version": "3.10.0",
+  "date": "2026-12-19",
+  "notes": [
+    "New: Improved body map",
+    "New: Improved exercise searching in beginner mode"
+  ]
+},
+{
   "version": "3.09.0",
   "date": "2026-12-10",
   "notes": [
