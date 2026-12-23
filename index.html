@@ -481,7 +481,7 @@ input,textarea,select{border:1px solid var(--border2)}
 // LiftLab — Full Workout Tracker App
 // ============================================================
 const LL_EMO_ALL=['💪','🏋️','🔥','⚡','🥊','🎯','🌟','🏆','💎','👑','🦾','🧠','❤️','💯','🚀','🌙','☀️','🌈','⭐','✨','🏃','🚴','🏊','🤸','🧘','🤼','🥋','⛹️','🏄','🧗','🏔️','🛡️','⚔️','🎽','🥇','🎖️','🦁','🐯','🐺','🐉','🦅','🦍','🐻','🐂','🦈','🐍','🦏','🦬','🍗','🥩','🥑','🍌','🥚','🍎','☕','🍺','💧','🧊','🌋','🌪️','🌊','🪨','⛓️','🔩','🎸','🎧','📈','💥','😤','😎','🫡','🙌','👊','🤝','🧨','🔱','🪽'];
-const CURRENT_VERSION = '3.11.0';
+const CURRENT_VERSION = '3.12.0';
 const RELEASES_URL = '';
 
 // ---- Exercise Database (injected) ----
@@ -2217,7 +2217,7 @@ Leg Day,Back Squat,4,Legs</div>
         if(!smartRec)return'';
         return`<div style="background:var(--accent-dim);border-radius:10px;padding:8px 12px;margin-bottom:10px">
           <div style="font-size:11px;color:var(--accent2);font-weight:700;margin-bottom:4px">💡 Smart Rec</div>
-          <div style="font-size:16px;font-weight:700;color:var(--t1)">${smartRec.weight} lbs × ${smartRec.reps} reps <span style="font-size:11px;color:var(--t3);font-weight:400">(${smartRec.repRange} range)</span></div>
+          <div style="font-size:16px;font-weight:700;color:var(--t1)">${smartRec.est?'~':''}${smartRec.weight} lbs × ${smartRec.reps} reps <span style="font-size:11px;color:var(--t3);font-weight:400">(${smartRec.repRange} range)</span></div>
           <div style="font-size:10px;color:var(--t3);margin-top:2px">${smartRec.reason}</div>
           <div style="display:flex;gap:6px;margin-top:8px">
             <button onclick="App._recFeedback(${ex.id},'easy')" style="flex:1;background:var(--green-dim);border:.5px solid rgba(52,211,153,.3);color:var(--green);border-radius:7px;padding:5px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit">Too Easy</button>
@@ -2277,7 +2277,7 @@ Leg Day,Back Squat,4,Legs</div>
   _getSmartRec(exId){
     const activePid=this.state.liveActivePid||this.state.profileId;
     const last=getLastPerformance(exId,activePid);
-    if(!last)return null;
+    if(!last)return LL15.smartEst(exId,activePid);
     const doneSets=last.sets.filter(s=>s.completed&&s.weight);
     if(!doneSets.length)return null;
     const avgW=doneSets.reduce((s,x)=>s+x.weight,0)/doneSets.length;
@@ -2587,7 +2587,7 @@ Leg Day,Back Squat,4,Legs</div>
     const overlay=document.createElement('div');
     overlay.className='overlay';
     overlay.onclick=e=>{if(e.target===overlay)overlay.remove();};
-    const exData=(wk.exercises||[]).map(e=>({...e,info:getExercise(e.exId)})).filter(e=>e.info);
+    const exData=(wk.exercises||[]).map((e,idx)=>({...e,idx,info:getExercise(e.exId)||{name:'Unknown exercise',muscle:'—'}}));
     overlay.innerHTML=`
     <div class="sheet" style="max-height:90vh">
       <div class="sh-bar"></div>
@@ -2599,15 +2599,15 @@ Leg Day,Back Squat,4,Legs</div>
         <div style="font-size:12px;color:var(--t3);margin-bottom:10px">Drag to reorder · Tap ✕ to remove</div>
         <div id="liveEditList">
           ${exData.map((e,i)=>`
-          <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface2);border-radius:10px;margin-bottom:6px;border:.5px solid var(--border)" data-live-idx="${i}">
-            <div class="drag-h" style="touch-action:none" ontouchstart="App._liveEditDragStart(event,${i})">
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface2);border-radius:10px;margin-bottom:6px;border:.5px solid var(--border)" data-live-idx="${e.idx}">
+            <div class="drag-h" style="touch-action:none" ontouchstart="App._liveEditDragStart(event,${e.idx})">
               <svg viewBox="0 0 24 24"><path d="M9 5h2M9 12h2M9 19h2M13 5h2M13 12h2M13 19h2"/></svg>
             </div>
             <div style="flex:1;min-width:0">
-              <div style="font-size:13px;font-weight:600;white-space:normal;line-height:1.3">${e.info.name}</div>
-              <div style="font-size:11px;color:var(--t3)">${e.info.muscle} · ${(e.sets||[]).length} sets</div>
+              <div style="font-size:13px;font-weight:600;white-space:normal;line-height:1.3">${LL15.editName(e)}</div>
+              <div style="font-size:11px;color:var(--t3)">${LL15.editSub(e)}</div>
             </div>
-            <button onclick="App._liveRemoveExercise(${i})" style="background:var(--red-dim);border:none;color:var(--red);border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer;font-family:inherit">✕</button>
+            <button onclick="App._liveRemoveExercise(${e.idx})" style="background:var(--red-dim);border:none;color:var(--red);border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer;font-family:inherit">✕</button>
           </div>`).join('')}
         </div>
         <div style="margin-top:12px">
@@ -5398,7 +5398,8 @@ Calf Raise|Calves|Gastrocnemius|Machine,Smith Machine,Dumbbell,Bodyweight|Beginn
   });
 });
 const EQW=/\b(ez[- ]bar|barbell|dumbbells?|cable|rope|machine|smith|kettlebell|band|lever|plate|v-bar|bodyweight|trap bar)\b/g;
-const famKey=e=>e.muscle+'|'+e.name.toLowerCase().replace(/\(.*?\)/g,'').replace(EQW,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ').sort().join(' ');
+const famKey0=e=>e.muscle+'|'+e.name.toLowerCase().replace(/\(.*?\)/g,'').replace(EQW,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ').sort().join(' ');
+const famKey=e=>{const f=(window.LL12x&&LL12x.famOf)?LL12x.famOf(e):null;return f?'F|'+f.n:famKey0(e)};
 function variants(e){const k=famKey(e);return allExercises().filter(x=>x.id!==e.id&&famKey(x)===k)}
 
 // ---------- Switch equipment mid-workout ----------
@@ -6313,7 +6314,7 @@ function autoBuild(Q,locked=[]){
       if(Q.variety==='fav')s+=Math.min(u,6)/6*.8+(favs.includes(e.id)?.4:0);
       else if(Q.variety==='new')s+=u===0?.9:Math.max(0,.5-u*.1);
       else s+=Math.min(u,4)/4*.35+(u===0?.25:0)+(favs.includes(e.id)?.3:0);
-      const l=M.lastEx[e.id];if(l&&now-l<48*36e5)s-=.4;return s};
+      const l=M.lastEx[e.id];if(l&&now-l<48*36e5)s-=.4;if(Q._avoid&&Q._avoid.has(famKey(e)))s-=1.4;return s};
     const picks=[],tg=new Set();
     for(let c=0;c<cnt[mi];c++){
       const r=pool.filter(e=>!picks.includes(e)&&!fam.has(famKey(e))).map(e=>({e,s:score(e)+(c===0&&isCompound(e.name)?.7:0)+(c>0&&!isCompound(e.name)?.2:0)-(tg.has(e.target)?.35:0)})).sort((a,b)=>b.s-a.s);
@@ -6356,20 +6357,26 @@ function autoPreview(Q,R){
   const draw=()=>{body.innerHTML=`<div class="ll-note" style="margin-bottom:8px">${esc(R.why)}</div>
     <div class="fgrp"><input id="apN" value="${esc(R.name||R.label)}" maxlength="40" style="font-weight:700"></div>
     <div class="ll-note" style="margin-bottom:6px">${R.slots.length} exercises · ${R.sets} × ${R.reps} · about ${est()} min · ${esc(R.goal)}</div>
+    <div class="bw-seg" style="margin:0 0 10px"><button data-dt="general" class="${R.detail!=='specific'?'on':''}">General names</button><button data-dt="specific" class="${R.detail==='specific'?'on':''}">Specific variations</button></div>
     ${R.slots.map((s,i)=>`<div class="ex-card ${s.locked?'locked':''}" style="touch-action:auto"><div class="ex-ico" data-ai="${s.e.id}" style="background:${(MUSCLE_META[s.m]?.color||'#7c6dff')}22;cursor:pointer"><span class="emo">${muscleEmoji(s.m)}</span></div><div class="ex-info" data-ai="${s.e.id}" style="cursor:pointer"><div class="ex-name">${LL14.slotName(s)} <span style="color:var(--accent2);font-size:12px">ⓘ</span></div><div class="ex-meta">${LL14.slotMeta(s)}</div></div>
       ${s.locked?'':s.alts.length?`<button class="pl-b" data-ar="${i}" title="Swap">🔄</button>`:''}<button class="pl-b ${s.locked?'lk':''}" data-al="${i}" title="${s.locked?'Unlock':'Lock in'}" style="margin-left:6px">${s.locked?'🔒':'🔓'}</button><button class="pl-b" data-ax="${i}" title="Remove" style="margin-left:6px">✕</button></div>`).join('')}
+    <button class="btn btn-s btn-full btn-sm" id="apAdd" style="margin-top:12px">＋ Add an exercise</button>${Q&&Q._regen?'<div style="display:flex;gap:8px;margin-top:10px"><input id="apTw" placeholder="Tweak: add abs, no lunges, more hamstrings…" style="flex:1"><button class="btn btn-p btn-sm" id="apTwG">Apply</button></div>':''}
     <div style="display:flex;gap:8px;margin-top:14px"><button class="btn btn-s" style="flex:1" id="apR">🎲 Reshuffle${R.slots.some(s=>s.locked)?` (${R.slots.filter(s=>!s.locked).length})`:''}</button><button class="btn btn-s" style="flex:1" id="apQ">${Q&&Q._regen?'Edit description':'Change answers'}</button></div>
-    <button class="btn btn-p btn-full" id="apL" style="margin-top:10px">Load into Build</button><button class="btn btn-s btn-full" id="apS" style="margin-top:8px">Start workout now</button>`;
+    ${App.state.activeWorkout?'<button class="btn btn-p btn-full" id="apA" style="margin-top:10px">Add to current workout</button><div class="ll-note" style="margin-top:6px;text-align:center">A workout is in progress, so this adds to it.</div>':'<button class="btn btn-p btn-full" id="apL" style="margin-top:10px">Load into Build</button><button class="btn btn-s btn-full" id="apS" style="margin-top:8px">Start workout now</button>'}`;
     const nm=body.querySelector('#apN');nm.oninput=()=>{R.name=nm.value};
-    body.querySelector('#apR').onclick=()=>{const L=R.slots.filter(s=>s.locked);if(L.length&&L.length===R.slots.length){App.toast('Everything is locked — unlock something to reshuffle');return}const nm=R.name,nR=LL14.regen(Q,L);nR.name=nm;R=nR;draw()};
+    body.querySelector('#apR').onclick=()=>{const L=R.slots.filter(s=>s.locked);if(L.length&&L.length===R.slots.length){App.toast('Everything is locked — unlock something to reshuffle');return}const nm=R.name,nR=LL14.regen(Q,L,R);nR.name=nm;R=nR;draw()};
     body.querySelector('#apQ').onclick=()=>{o.remove();LL14.back(Q)};
-    const mk=()=>LL14.tag({name:(body.querySelector('#apN').value.trim()||R.label),exercises:R.slots.map(s=>({exId:s.e.id,sets:Array.from({length:R.sets},()=>({weight:s.last?s.last.w:'',reps:R.reps,completed:false,note:''}))})),date:new Date().toISOString().split('T')[0],participants:[App.state.profileId],auto:true});
+    body.querySelector('#apAdd').onclick=()=>LL14.addSlot(R,draw);
+    const tw=body.querySelector('#apTwG');if(tw){const go=()=>{const t=body.querySelector('#apTw').value.trim();if(!t)return;const L=R.slots.filter(s=>s.locked),nm=R.name,nR=LL14.tweak(Q,t,L,R);nR.name=nm;R=nR;draw()};tw.onclick=go;body.querySelector('#apTw').onkeydown=e=>{if(e.key==='Enter')go()}}
+    const mk=()=>LL14.tag({name:(body.querySelector('#apN').value.trim()||R.label),exercises:R.slots.map(s=>({exId:s.e.id,sets:Array.from({length:R.sets},()=>({weight:s.last?s.last.w:'',reps:R.reps,completed:false,note:''}))})),date:new Date().toISOString().split('T')[0],participants:[App.state.profileId],auto:true},R);
     const put=()=>{const cur=DB.get('buildWorkout');if(cur&&(cur.exercises||[]).length&&!confirm('Replace the workout currently in Build?'))return false;DB.set('buildWorkout',mk());return true};
-    body.querySelector('#apL').onclick=()=>{if(put()){o.remove();App.nav('build');App.toast('Loaded — tweak it or hit Start ✓')}};
-    body.querySelector('#apS').onclick=()=>{if(put()){o.remove();App.startWorkoutNow()}};
+    const bl=body.querySelector('#apL');if(bl)bl.onclick=()=>{if(put()){o.remove();App.nav('build');App.toast('Loaded — tweak it or hit Start ✓')}};
+    const bs=body.querySelector('#apS');if(bs)bs.onclick=()=>{if(put()){o.remove();App.startWorkoutNow()}};
+    const ba=body.querySelector('#apA');if(ba)ba.onclick=()=>{const wk=App.state.activeWorkout;if(!wk)return;const have=new Set(wk.exercises.map(e=>e.exId)),add=mk().exercises.filter(e=>!have.has(e.exId));wk.exercises=[...wk.exercises,...add];DB.set('activeWorkout',wk);App.state.activeWorkout=wk;o.remove();App.nav('workout_live');App.toast(`Added ${add.length} exercise${add.length===1?'':'s'} to your workout ✓`)};
   };
   body.addEventListener('click',e=>{
-    const r=e.target.closest('[data-ar]');if(r){const s=R.slots[+r.dataset.ar],nx=s.alts.shift();if(nx){s.alts.push(s.e);s.e=nx;const t=metrics().topSet[nx.id];s.last=t&&t.w?t:null}draw();return}
+    const r=e.target.closest('[data-ar]');if(r){const s=R.slots[+r.dataset.ar],nx=s.alts.shift();if(nx){s.alts.push(s.e);s.e=nx;const t=metrics().topSet[nx.id];s.last=t&&t.w?t:null;LL14.setDetail(R,R.detail||'general')}draw();return}
+    const dt=e.target.closest('[data-dt]');if(dt){LL14.setDetail(R,dt.dataset.dt);draw();return}
     const ai=e.target.closest('[data-ai]');if(ai){App.showExerciseDetail(+ai.dataset.ai);return}
     const al=e.target.closest('[data-al]');if(al){const s=R.slots[+al.dataset.al];s.locked=!s.locked;draw();return}
     const x=e.target.closest('[data-ax]');if(x){R.slots.splice(+x.dataset.ax,1);if(!R.slots.length)o.remove();else draw()}
@@ -6434,11 +6441,7 @@ function recFor(exId,pid){
     const{w,r}=own.last,up=r>=10,nw=up?rnd(w+(w>=100?5:2.5)):w;
     return{w:nw,src:'own',why:up?`Last time: ${w} × ${r}. You hit 10+ reps, so go up a little.`:`Last time: ${w} × ${r}. Stay here until you reach 10 reps, then go up.`};
   }
-  const q=RATIO[ex.equipment];if(!q)return null;
-  let pick=null;
-  variants(ex).forEach(v=>{const s=exStats(v.id,pid);const rv=RATIO[v.equipment];if(s.best&&rv){const be=s.best.e/rv;if(!pick||be>pick.be)pick={be,v,s}}});
-  if(!pick)return null;
-  return{w:rnd(pick.be*q*.75),src:'est',from:pick.v,why:`Estimated from your ${pick.v.name} (best ${pick.s.best.w} × ${pick.s.best.r}), adjusted for ${ex.equipment.toLowerCase()}. Start light and adjust.`};
+  const es=LL15.estimate(exId,pid);return es?{w:es.w,src:'est',from:es.from,why:es.why}:null;
 }
 function fillFor(ei,si,field){
   const wk=App.state.activeWorkout;if(!wk)return '';
@@ -8054,7 +8057,7 @@ function settingsView(m,hT,hB){
     <div class="ios-g">${row('📊','blue','Weekly sets by muscle','','weekly')}${row('📈','green','Charts','','charts')}${row('📅','red','Calendar','','calendar')}${row('🏅','orange','Badges','','badges')}${row('📸','pink','Progress photos','','photos')}</div>
 
     <div class="ios-h">Workout</div>
-    <div class="ios-g">${row('🎯','red','Training goal',GL,'goal')}${swRow('⏱','indigo','Auto rest timer','autoRest',s.autoRest!==false)}${row('⏲','gray','Default rest',(s.defaultRest||90)+'s','rest')}${swRow('🔥','orange','Warm-up sets','warmup',warmOn())}${row('⏳','purple','Auto-end workouts',LL6.autoLabel(),'autoend')}</div>
+    <div class="ios-g">${row('🎯','red','Training goal',GL,'goal')}${swRow('⏱','indigo','Auto rest timer','autoRest',s.autoRest!==false)}${row('⏲','gray','Default rest',(s.defaultRest||90)+'s','rest')}${swRow('🔥','orange','Warm-up sets','warmup',warmOn())}${row('⭐','yellow','Default variations',LL13.nDefaults()?LL13.nDefaults()+' set':'','defvars')}${row('⏳','purple','Auto-end workouts',LL6.autoLabel(),'autoend')}</div>
     <div class="ios-f">Warm-up sets adds a 🔥 button to each exercise during a workout that builds ramp-up sets from your working weight. They never count toward your sets, volume or PRs.</div>
 
     <div class="ios-h">Library & tools</div>
@@ -8080,7 +8083,7 @@ function settingsView(m,hT,hB){
 }
 const FS_AUTH=()=>DB.get('fb_auth')||{};
 const GO={
-  acct:()=>LLAuth.account(),explore:()=>LL12.go('explore'),mode:()=>LL12.mode(),editprof:()=>LL2.editProfile(),addfr:()=>LL2.addFriend(),liblink:()=>LL5.lib(),privacy:()=>LL11.privacy(),weekly:()=>App.nav('weekly'),charts:()=>App.nav('charts'),calendar:()=>App.nav('calendar'),badges:()=>App.nav('badges'),photos:()=>App.nav('photos'),
+  acct:()=>LLAuth.account(),defvars:()=>LL13.defaults(),explore:()=>LL12.go('explore'),mode:()=>LL12.mode(),editprof:()=>LL2.editProfile(),addfr:()=>LL2.addFriend(),liblink:()=>LL5.lib(),privacy:()=>LL11.privacy(),weekly:()=>App.nav('weekly'),charts:()=>App.nav('charts'),calendar:()=>App.nav('calendar'),badges:()=>App.nav('badges'),photos:()=>App.nav('photos'),
   goal:()=>App.openGoalSettings(),rest:()=>App.openRestSettings(),swipe:()=>LL6.swipeSheet(),autoend:()=>LL6.autoEndSheet(),
   lib:()=>LL5.lib(),tools:()=>App.nav('tools'),muscles:()=>App.nav('muscles'),equipment:()=>App.nav('equipment'),impwk:()=>{App.nav('plans');setTimeout(()=>App.openImportWorkouts(),100)},
   friends:()=>App.nav('friends'),text:()=>LL2.pickPlan(),export:()=>App.exportData(),impbk:()=>$id('importBackupFile').click(),
@@ -8260,18 +8263,21 @@ const famsFor=(pred)=>[...famIndex().values()].filter(f=>f.ms.some(pred)).sort((
 
 /* ================= build helpers ================= */
 const mkSets=(n,r)=>Array.from({length:n},()=>({weight:'',reps:String(r||''),completed:false}));
-const getBuild=()=>DB.get('buildWorkout')||{name:'Today\'s Workout',exercises:[],date:today()};
+const getBuild=()=>App.state.activeWorkout||DB.get('buildWorkout')||{name:'Today\'s Workout',exercises:[],date:today()};
 function toBuild(items,name,done){
   const cur=getBuild(),has=(cur.exercises||[]).length;
   const apply=replace=>{
     const base=replace?[]:(cur.exercises||[]);
     const add=items.map(i=>LL13.entry(i)).filter(n=>replace||!base.some(e=>e.exId===n.exId||(n.fam&&e.fam===n.fam)));
-    DB.set('buildWorkout',{...cur,name:(replace||!has)?name:cur.name,exercises:[...base,...add],participants:cur.participants&&cur.participants.length?cur.participants:[App.state.profileId],date:cur.date||today()});
+    const live=App.state.activeWorkout;
+    if(live){live.exercises=[...base,...add];DB.set('activeWorkout',live);App.state.activeWorkout=live}
+    else DB.set('buildWorkout',{...cur,name:(replace||!has)?name:cur.name,exercises:[...base,...add],participants:cur.participants&&cur.participants.length?cur.participants:[App.state.profileId],date:cur.date||today()});
     document.querySelectorAll('.overlay').forEach(o=>o.remove());
-    App.toast(`${add.length} exercise${add.length===1?'':'s'} added`);
-    if(App.state.view==='build')App.render();else App.nav('build');
+    App.toast(`${add.length} exercise${add.length===1?'':'s'} added${live?' to your workout':''}`);
+    if(live)App.nav('workout_live');else if(App.state.view==='build')App.render();else App.nav('build');
     done&&done();
   };
+  if(App.state.activeWorkout)return apply(false);
   if(!has)return apply(true);
   const o=sheet('Add to your workout',`<div class="ll-note" style="margin-bottom:12px">You already have ${has} exercise${has===1?'':'s'} in Build.</div><button class="btn btn-p btn-full" id="tbA">Add to current workout</button><button class="btn btn-s btn-full" id="tbR" style="margin-top:8px">Replace current workout</button>`);
   o.querySelector('#tbA').onclick=()=>apply(false);o.querySelector('#tbR').onclick=()=>apply(true);
@@ -8279,7 +8285,7 @@ function toBuild(items,name,done){
 function togglePick(id){
   const b=getBuild(),i=(b.exercises||[]).findIndex(e=>e.exId===id);
   if(i>=0){b.exercises.splice(i,1);App.toast('Removed')}else{b.exercises=[...(b.exercises||[]),{exId:id,sets:mkSets(3)}];App.toast('Added ✓')}
-  DB.set('buildWorkout',b);try{App._refreshBuild()}catch{}
+  if(App.state.activeWorkout){DB.set('activeWorkout',b);App.state.activeWorkout=b;if(App.state.view==='workout_live')App.render()}else{DB.set('buildWorkout',b);try{App._refreshBuild()}catch{}}
 }
 
 /* ================= Area picker ================= */
@@ -8307,67 +8313,151 @@ function drawArea(){
 }
 
 /* ================= Describe a workout ================= */
+/* ---------------- Describe engine v2 ---------------- */
+const NUMW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
 const KW=[
- [/upper chest|incline/,['chestU']],[/lower chest|decline/,['chestL']],[/lower back|low back|erectors?|spinal/,['lowback']],[/rear delts?|back of (the )?shoulders?/,['delR']],
- [/side delts?|lateral delts?|medial delts?/,['delS']],[/front delts?/,['delF']],[/mid(dle)? back|rhomboids?|upper back/,['midback','traps']],
- [/\bglutes?\b|\bbutt\b|\bbooty\b/,['glutes']],[/hamstrings?|hammies/,['hams']],[/\bquads?\b|quadriceps/,['quads']],[/\bcalf\b|\bcalves\b/,['calves']],
- [/\bpush\b/,['chestM','chestU','delF','delS','tri']],[/\bpull\b/,['lats','midback','delR','bi']],
- [/full.?body|total body|whole body/,['quads','glutes','chestM','lats','delF','core']],[/upper body/,['chestM','chestU','lats','midback','delF','delS','bi','tri']],
- [/\blats?\b|latissimus/,['lats']],[/\btraps?\b|trapezius/,['traps']],[/\bchest\b|\bpecs?\b|pectorals?/,['chestU','chestM','chestL','chestF']],
- [/shoulders?|\bdelts?\b/,['delF','delS','delR']],[/biceps?/,['bi']],[/triceps?/,['tri']],[/forearms?|\bgrip\b/,['fore']],[/\barms?\b/,['bi','tri','fore']],
- [/obliques?/,['obl']],[/\babs?\b|\bcore\b|six.?pack|abdominals?/,['absU','absL','core']],[/leg day|\blegs?\b|lower body/,['quads','hams','glutes','calves']],
- [/\bback\b/,['lats','midback','lowback','traps']],[/cardio|conditioning|hiit/,['cardio']]
+ [/upper chest|incline (?:press|chest)/,['chestU']],[/lower chest|decline (?:press|chest)/,['chestL']],[/rear delts?|rear deltoids?|back of (?:the |my )?shoulders?/,['delR']],
+ [/side delts?|lateral delts?|medial delts?|capped shoulders?|boulder shoulders?/,['delS']],[/front delts?/,['delF']],[/mid(?:dle)? back|rhomboids?|upper back/,['midback','traps']],
+ [/lower back|low back|erectors?|spinal erectors?/,['lowback']],[/\bglutes?\b|\bbutt\b|\bbooty\b|\bglute\b|\bbum\b/,['glutes']],[/hamstrings?|hammies/,['hams']],[/\bquads?\b|quadriceps/,['quads']],
+ [/\bcalf\b|\bcalves\b/,['calves']],[/\binner thighs?\b|\bouter thighs?\b|hip abductors?|abductors?|adductors?/,['abd']],
+ [/\bpush\b(?!-?\s?ups?)(?: day)?/,['chestM','chestU','delF','delS','tri']],[/\bpull\b(?!-?\s?(?:ups?|downs?|throughs?|aparts?|overs?))(?: day)?/,['lats','midback','delR','bi']],
+ [/full.?body|total body|whole body/,['quads','glutes','chestM','lats','delF','core']],[/upper body|upper day/,['chestM','chestU','lats','midback','delF','delS','bi','tri']],
+ [/lower body|lower day/,['quads','hams','glutes','calves']],[/\blats?\b|latissimus|v.?taper/,['lats']],[/\btraps?\b|trapezius/,['traps']],
+ [/\bchest\b|\bpecs?\b|pectorals?/,['chestM','chestU','chestL','chestF']],[/shoulders?|\bdelts?\b|deltoids?/,['delF','delS','delR']],
+ [/biceps?|\bbis\b/,['bi']],[/triceps?|\btris\b/,['tri']],[/forearms?|\bgrip\b/,['fore']],[/\barms?\b/,['bi','tri','fore']],[/obliques?|love handles/,['obl']],
+ [/\babs?\b|\bcore\b|six.?pack|abdominals?|stomach|midsection/,['absU','absL','core']],[/leg day|\blegs?\b|\bthighs?\b/,['quads','hams','glutes','calves']],
+ [/\bback\b/,['lats','midback','lowback','traps']],[/cardio|conditioning|hiit|\brun(?:ning)?\b/,['cardio']]
 ];
-const EQMAP={dumbbell:'dumbbell',barbell:'barbell',cable:'cable',machine:'machine|smith',bodyweight:'bodyweight','body weight':'bodyweight',band:'band',kettlebell:'kettlebell'};
+const SIZE_RANK={quads:0,hams:0,glutes:0,lats:0,chestM:0,chestU:0,chestL:0,midback:1,lowback:1,delF:1,delS:2,delR:2,traps:2,chestF:2,abd:3,bi:3,tri:3,fore:4,absU:4,absL:4,obl:4,core:4,calves:4,cardio:5};
+const EQS=[['dumbbell',/dumbbells?|\bdbs?\b/],['barbell',/barbells?|\bbbs?\b|olympic bar/],['cable',/cables?|pulleys?/],['machine',/machines?|smith/],['bodyweight',/body ?weight|calisthenics|no equipment|no weights/],['kettlebell',/kettlebells?|\bkbs?\b/],['ez-bar',/ez.?bar|curl bar/]];
+const EQMAP={dumbbell:'dumbbell',barbell:'barbell',cable:'cable|rope',machine:'machine|smith|lever',bodyweight:'bodyweight',kettlebell:'kettlebell','ez-bar':'ez-bar'};
+const INJ=[
+ [/(?:bad|sore|injured|hurt(?:ing)?|achy|dodgy|sensitive|problems? with|issues? with|pain in)\s+(?:my\s+)?knees?|knees? (?:pain|issues?|problems?|injur\w+|hurt)|knee[- ]friendly|bad knees?/,'knee-friendly',/lunge|squat|jump|step-up|split|bulgarian|leg extension|box|pistol|sissy|wall sit|burpee|mountain climber|nordic|thruster|hack/i],
+ [/(?:low(?:er)? )?back (?:pain|issues?|problems?|injur\w+|hurts?)|bad (?:lower )?back|herniat\w+|\bdisc\b|sciatica|back[- ]friendly/,'back-friendly',/deadlift|good morning|bent-over|back raise|superman|rack pull|swing|barbell row|t-bar|hyperextension|clean|snatch/i],
+ [/(?:bad|sore|injured|hurt(?:ing)?|achy|sensitive)\s+(?:my\s+)?shoulders?|shoulders? (?:pain|issues?|problems?|injur\w+|hurt)|shoulder[- ]friendly|rotator cuff (?:issue|injury|problem)s?/,'shoulder-friendly',/overhead|shoulder press|upright|arnold|dips|behind|push press|snatch|handstand|lateral raise|front raise|pullover/i],
+ [/wrists? (?:pain|issues?|injur\w+|hurt)|(?:bad|sore) wrists?|wrist[- ]friendly/,'wrist-friendly',/push-up|plank|handstand|barbell curl|front squat|wrist curl|crawl/i],
+ [/elbows? (?:pain|issues?|injur\w+|hurt)|(?:bad|sore) elbows?|tennis elbow|golfer'?s elbow/,'elbow-friendly',/skull|tricep extension|dips|preacher|close-grip|pull-up|chin-up|diamond/i],
+ [/hips? (?:pain|issues?|injur\w+|hurt)|(?:bad|tight|sore) hips?/,'hip-friendly',/hip thrust|sumo|abduction|adduction|split|bulgarian|lunge/i]
+];
 function parseDescribe(text){
-  let s=' '+text.toLowerCase().replace(/[^a-z0-9\s\-',.]/g,' ')+' ';const p={regions:[],eq:null,n:0,goal:'',excl:[],level:'',mins:0};
-  s=s.replace(/\b(?:no|avoid|without|skip|except|not|hate|can'?t do|cant do)\s+([a-z\-]+(?:\s[a-z\-]+)?)/g,(m,w)=>{
-    const words=w.split(' ').filter(x=>!['and','or','the','any','a','my','to','too','much','really','lots'].includes(x));
-    if(words[0]){let t=words[0].replace(/(es|s)$/,'');if(/^(dumbbell|barbell|cable|machine)$/.test(t)){p.excl.push(t)}else p.excl.push(t)}return ' '});
+  let s=' '+String(text).toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9\s\-',.;:+&\/]/g,' ')+' ';
+  s=s.replace(/\bhalf an? hour\b/g,'30 minutes').replace(/\ban? hour and a half\b/g,'90 minutes').replace(/\ban? hour\b/g,'60 minutes').replace(/\b(\d+(?:\.\d+)?)\s*(?:hrs?|hours?)\b/g,(m,n)=>Math.round(n*60)+' minutes');
+  s=s.replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten)\b(?=\s+(?:[a-z\-]+\s+){0,2}(?:exercises?|moves?|movements?|lifts?|sets?|minutes?))/g,(m,w)=>NUMW[w]);
+  const noEquip=/no equipment|no weights|body ?weight only|only body ?weight|calisthenics only|travel|hotel/.test(s);
+  const p={regions:[],weights:{},counts:{},finish:[],eq:null,eqPref:[],n:0,mins:0,goal:'',excl:[],exRegions:[],avoid:[],must:[],level:'',novelty:0,familiar:0,sets:0,reps:'',compound:0,iso:0,circuit:0,tags:[],groups:0};
+  const blank=(re,fn)=>{s=s.replace(re,(...a)=>{fn&&fn(...a);return ' '.repeat(a[0].length)})};
+  // 1. injuries and limitations (blanked first so "lower back pain" isn't read as "train lower back")
+  INJ.forEach(([re,label,x])=>{if(re.test(s)){p.avoid.push({label,re:x});p.tags.push(label);s=s.replace(new RegExp(re.source,'g'),m=>' '.repeat(m.length))}});
+  // 2. explicit sets x reps
+  blank(/(\d+)\s*sets?\s*(?:of|x|×)\s*(\d+(?:\s*-\s*\d+)?)(?:\s*reps?)?|(\d+)\s*[x×]\s*(\d+(?:\s*-\s*\d+)?)\b/g,(m,a,b,c,d)=>{p.sets=Math.min(8,+(a||c));p.reps=String(b||d).replace(/\s/g,'')});
+  // 3. time and counts
   let m;
-  if(m=s.match(/(?:only|just)\s+(?:use\s+|using\s+)?(dumbbells?|barbells?|cables?|machines?|bodyweight|body weight|bands?|kettlebells?)/)||s.match(/(dumbbells?|barbells?|cables?|machines?|bodyweight|body weight)\s+only/)){
-    const k=m[1].replace(/s$/,'');p.eq=[EQMAP[k]||k,'bodyweight']}
-  else if(/no equipment|at home|home workout|body weight only|bodyweight only/.test(s))p.eq=['bodyweight','dumbbell'];
-  if(m=s.match(/(\d+)\s*(?:-|to)?\s*\d*\s*(?:hours?|hrs?)\b/))p.mins=+m[1]*60;
-  else if(m=s.match(/(\d+)\s*(?:-|to)?\s*\d*\s*(?:min|mins|minutes)\b/))p.mins=+m[1];
-  if(m=s.match(/(\d+)\s*(?:exercises|moves|movements|lifts)/))p.n=Math.min(12,+m[1]);else if(p.mins)p.n=Math.max(3,Math.min(10,Math.round(p.mins/9)));
-  if(/strength|heavy|power|stronger/.test(s))p.goal='strength';else if(/endurance|tone|toning|burn|light|high rep/.test(s))p.goal='endurance';else if(/muscle growth|hypertroph|grow|bulk|get bigger|size/.test(s))p.goal='size';
-  if(/beginner|new to|just starting/.test(s))p.level='Beginner';else if(/advanced|experienced/.test(s))p.level='Advanced';
-  if(/\bpush\b|\bpull\b/.test(s))s=s.replace(/upper body/g,' ');
-  let w=s;KW.forEach(([re,ids])=>{if(re.test(w)){ids.forEach(i=>{if(!p.regions.includes(i))p.regions.push(i)});w=w.replace(re,' ')}});
+  if(m=s.match(/(\d+)\s*(?:-|to)?\s*\d*\s*(?:min|mins|minutes)\b/))p.mins=Math.min(150,+m[1]);
+  if(/\bquick\b|\bshort\b|express|in a rush|not much time/.test(s)&&!p.mins)p.mins=30;
+  if(m=s.match(/(\d+)\s*(?:total\s+)?(?:exercises|moves|movements|lifts)\b(?!\s*(?:for|on|of|targeting))/))p.n=Math.min(14,+m[1]);else if(p.mins)p.n=Math.max(4,Math.min(10,Math.round(p.mins/9)));
+  // 4. exclusions ("no squats", "without barbells", "skip lunges")
+  const stop=['and','or','the','any','a','my','to','too','much','really','lots','of','that','those','these','all','with','for','on','in'];
+  blank(/\b(?:no|avoid|avoiding|without|skip|skipping|except|hate|exclude|not into|can'?t do|cant do|don'?t (?:want|like|do)|dont (?:want|like|do))\s+([a-z\-]+(?:\s[a-z\-]+)?(?:\s(?:and|or|,)\s[a-z\-]+)?)/g,(mm,w)=>{
+    w.split(/\s+(?:and|or)\s+/).forEach(part=>{const words=part.split(' ').filter(x=>!stop.includes(x));if(!words.length)return;
+      const t=words[0].replace(/(sses|ches|shes|xes)$/,x=>x.slice(0,-2)).replace(/([^s])s$/,'$1');if(t.length>2)p.excl.push(t)})});
+  // 5. equipment
+  const only=(s.match(/\b(?:only|just|exclusively)\s+(?:use\s+|using\s+|with\s+)?([a-z\- ]{3,30})/)||[])[1]||'',onlyAfter=(s.match(/([a-z\- ]{3,30})\s+only\b/)||[])[1]||'';
+  const hard=[];EQS.forEach(([k,re])=>{if(re.test(only)||re.test(onlyAfter))hard.push(k)});
+  if(noEquip)p.eq=['bodyweight'];
+  else if(hard.length)p.eq=[...new Set([...hard.map(k=>EQMAP[k]),...(hard.some(k=>['dumbbell','kettlebell','bodyweight','ez-bar'].includes(k))?['bodyweight']:[])])];
+  else if(/at home|home workout|home gym|apartment/.test(s))p.eq=['bodyweight','dumbbell'];
+  if(!p.eq){EQS.forEach(([k,re])=>{if(re.test(s)&&!p.excl.includes(k)&&!p.excl.includes(k.replace('bodyweight','body')))p.eqPref.push(EQMAP[k])})}
+  // 6. goal, level, style
+  if(/strength|stronger|\bstrong\b|heavy|powerlift|power\b|\b1rm\b|\bmax\b/.test(s))p.goal='strength';
+  else if(/fat loss|lose (?:fat|weight)|\bcut(?:ting)?\b|circuit|conditioning|hiit|metabolic|burn calories/.test(s)){p.goal='endurance';p.circuit=1}
+  else if(/endurance|toning|\btone\b|light weights?|high rep|muscular endurance/.test(s))p.goal='endurance';
+  else if(/muscle growth|hypertroph|muscle|bigger|\bmass\b|bulk|\bpump\b|\bsize\b|\bgrow\b/.test(s))p.goal='size';
+  if(/beginner|new to|just starting|never lifted/.test(s))p.level='Beginner';else if(/advanced|experienced|veteran/.test(s))p.level='Advanced';
+  if(/compound|big lifts|heavy lifts|basics/.test(s))p.compound=1;if(/isolation|\bpump\b|machines? (?:only|focus)|simple|easy/.test(s))p.iso=1;
+  if(/something new|try new|different|switch it up|new exercises|haven'?t done|variety/.test(s))p.novelty=1;else if(/favou?rites?|usual|same as (?:usual|last)|my go.?tos?/.test(s))p.familiar=1;
+  // 7. regions with emphasis, finishers and per-area counts
+  const found=[];let w=s;
+  KW.forEach(([re,ids])=>{const g=new RegExp(re.source,'g');let mt;while((mt=g.exec(w))){found.push({idx:mt.index,len:mt[0].length,ids,text:mt[0]});w=w.slice(0,mt.index)+' '.repeat(mt[0].length)+w.slice(mt.index+mt[0].length)}});
+  found.sort((a,b)=>a.idx-b.idx);
+  const HEAVY=/(mostly|mainly|primarily|focus(?:ed|ing)? (?:on|mostly on)|emphasi[sz]e|emphasis on|heavy on|extra|especially|priority|more)\s*(?:on\s+)?(?:[a-z\- ]{0,12})$/,LIGHT=/(a (?:little|bit|touch|few)(?: of)?|some|light|less|just a (?:little|bit) of)\s*(?:[a-z\- ]{0,10})$/,FIN=/(finish(?:ing)?(?: off)?(?: with)?|end(?:ing)?(?: with)?|round(?:ed)? off with|top(?:ped)? off with|last)\s*(?:[a-z\- ]{0,12})$/;
+  found.forEach(f=>{
+    const before=s.slice(Math.max(0,f.idx-40),f.idx);let wt=1;
+    if(HEAVY.test(before))wt=2;else if(LIGHT.test(before))wt=.5;
+    const fin=FIN.test(before),cm=before.match(/(\d+)\s*(?:[a-z\-]+\s+)?(?:exercises?\s*|moves?\s*|movements?\s*)?(?:for\s+|on\s+|of\s+|targeting\s+)?$/),cnt=cm?Math.min(8,+cm[1]):0;
+    const after=s.slice(f.idx+f.len,f.idx+f.len+14),ca=after.match(/^\s*(?:x|\(|-|:)\s*(\d)\b/);const count=cnt||(ca?+ca[1]:0);
+    p.groups++;const per=wt/f.ids.length;
+    f.ids.forEach((id,i)=>{if(!p.regions.includes(id))p.regions.push(id);p.weights[id]=(p.weights[id]||0)+per;if(fin&&!p.finish.includes(id))p.finish.push(id);
+      if(count){p.counts[id]=(p.counts[id]||0)+Math.floor(count/f.ids.length)+(i<count%f.ids.length?1:0)}});
+    if(wt===2)p.tags.push('mostly '+f.text.trim());if(wt===.5)p.tags.push('a little '+f.text.trim());if(fin)p.tags.push('finish with '+f.text.trim());
+  });
+  if(p.circuit&&!p.regions.length)['quads','glutes','chestM','lats','delF','core'].forEach(id=>{p.regions.push(id);p.weights[id]=1;p.groups++});
+  if(p.circuit&&!/no cardio|without cardio/.test(s)&&!p.regions.includes('cardio')){p.regions.push('cardio');p.weights.cardio=1;p.counts.cardio=1;p.finish.push('cardio');p.tags.push('cardio finisher')}
+  // regions the person excluded ("no shoulders")
+  p.excl=p.excl.filter(x=>{const hit=KW.find(([re])=>re.test(x));if(hit){hit[1].forEach(id=>{p.exRegions.push(id);p.regions=p.regions.filter(r=>r!==id);delete p.weights[id]});p.tags.push('no '+x);return false}return true});
+  p.excl.forEach(x=>{if(EQS.some(([k,re])=>re.test(x)))p.tags.push('no '+x);else p.tags.push('no '+x)});
+  // 8. exercises the person asked for by name ("include hip thrusts and RDLs")
+  const triggers=/\b(?:include|including|includes|with|plus|add|adding|do|doing|want|wants|need|needs|must have|make sure(?: to)?(?: include| have)?|using|and also)\b/g;
+  let tm;const seen=new Set();
+  while((tm=triggers.exec(s))){
+    const rest=s.slice(tm.index+tm[0].length,tm.index+tm[0].length+60).split(/[.;]|\bbut\b|\bfor\b|\bthen\b|\bno\b|\bwithout\b/)[0];
+    rest.split(/,|\band\b|\bplus\b|&/).map(x=>x.trim()).filter(x=>x.length>2).forEach(ph=>{
+      if(seen.has(ph))return;seen.add(ph);if(KW.some(([re])=>re.test(ph))||EQS.some(([k,re])=>re.test(ph))||/^\d|minutes?|sets?|reps?|exercises?|workout|session|day/.test(ph))return;
+      const ms=matchEx(ph);if(ms.length&&ms[0].sc>=.85&&!p.must.includes(ms[0].e.id)){p.must.push(ms[0].e.id);p.tags.push('include '+ms[0].e.name)}});
+  }
+  // tags for display
+  const REGN=Object.fromEntries(REGIONS.map(r=>[r.id,r.n]));
+  const reg=[...new Set(p.regions)].map(i=>REGN[i]);
+  p.tags=[...reg,...(p.eq?[noEquip?'bodyweight only':'only '+(hard.join(' & ')||'home equipment')]:[]),...(p.mins?[p.mins+' min']:[]),...(p.n&&!p.mins?[p.n+' exercises']:[]),...(p.goal?[{strength:'Strength',size:'Muscle growth',endurance:p.circuit?'Conditioning':'Endurance'}[p.goal]]:[]),...(p.sets?[p.sets+'×'+p.reps]:[]),...p.tags.filter(t=>!reg.includes(t)),...(p.novelty?['new exercises']:[])];
+  p.tags=[...new Set(p.tags)].filter(t=>!/^no (equipment|weight)/.test(t));
   return p;
 }
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function poolFor(p){
-  const beg=isBeg(),want=p.regions.length?p.regions:['quads','glutes','chestM','lats','delF','core'];
-  const okEq=e=>!p.eq||/bodyweight/i.test(e.equipment||'bodyweight')||!e.equipment||p.eq.some(q=>new RegExp(q,'i').test(e.equipment||''));
-  const okEx=e=>!p.excl.some(x=>x&&(nmv(e).includes(x)||String(e.equipment||'').toLowerCase().includes(x)));
+  const want=p.regions.length?p.regions:['quads','glutes','chestM','lats','delF','core'];
+  const okEq=e=>!p.eq||p.eq.some(q=>new RegExp(q,'i').test(e.equipment||'bodyweight'));
+  const okEx=e=>!p.excl.some(x=>x&&(nmv(e).includes(x)||String(e.equipment||'').toLowerCase().includes(x)))&&!p.avoid.some(a=>a.re.test(e.name))&&!p.exRegions.some(id=>rScore(e,id)===2);
   const okLv=e=>p.level?(p.level==='Beginner'?e.level!=='Advanced':true):(experienced()?true:e.level!=='Advanced');
   return{want,pool:allExercises().filter(e=>(e.muscle!=='Cardio'||want.includes('cardio'))&&okEq(e)&&okEx(e)&&okLv(e))};
 }
 const begDef=f=>{try{return window.LL13.smart(f)}catch{return f.def}};
-function generate(p,seed,locked){
-  const rnd=mulberry(seed||1),beg=isBeg(),{want,pool}=poolFor(p),lk=locked||[];
-  const N=Math.max(lk.length,p.n||Math.min(8,Math.max(5,want.length>4?Math.ceil(want.length*.9):5))),quota=want.map(()=>0);for(let i=0;i<N;i++)quota[i%want.length]++;
+function bestIn(f,pool,p){const ms=f.ms.filter(e=>pool.includes(e));if(!ms.length)return null;const d=begDef(f);if(ms.includes(d))return d;
+  return ms.slice().sort((a,b)=>lv(a)-lv(b)||(p.eqPref.some(q=>new RegExp(q,'i').test(b.equipment||''))-p.eqPref.some(q=>new RegExp(q,'i').test(a.equipment||'')))||a.name.length-b.name.length)[0]}
+function generate(p,seed,locked,opts){
+  const rnd=mulberry(seed||1),{want,pool}=poolFor(p),lk=locked||[],avoid=(opts&&opts.avoid)||new Set(),M=(()=>{try{return metrics()}catch{return{used:{}}}})();
+  const wts=Object.fromEntries(want.map(id=>[id,p.weights[id]||1])),counts={...p.counts};
+  const fixed=want.reduce((s,id)=>s+(counts[id]||0),0),groups=Math.max(1,p.groups||1);
+  const N=Math.max(lk.length+p.must.length,p.n||(fixed&&want.every(id=>counts[id])?fixed:Math.min(8,Math.max(5,3+groups))),fixed);
+  // quotas: explicit counts first, the rest by weight (largest remainder)
+  const quota=Object.fromEntries(want.map(id=>[id,counts[id]||0])),free=want.filter(id=>!counts[id]),rem=Math.max(0,N-fixed);
+  if(free.length&&rem){const tw=free.reduce((s,id)=>s+wts[id],0),raw=free.map(id=>({id,v:wts[id]/tw*rem}));raw.forEach(r=>quota[r.id]+=Math.floor(r.v));
+    let left=rem-raw.reduce((s,r)=>s+Math.floor(r.v),0);raw.sort((a,b)=>(b.v%1)-(a.v%1));for(let i=0;left>0;i++,left--)quota[raw[i%raw.length].id]++}
   const used=new Set(),famUsed=new Set(),picks=[];
-  lk.forEach(l=>{used.add(l.e.id);const f=famOf(l.e);famUsed.add(f?f.n:l.e.id);const i=want.indexOf(l.r);if(i>=0)quota[i]=Math.max(0,quota[i]-1);picks.push({e:l.e,r:l.r,locked:true})});
+  const famOfKey=e=>{const f=famOf(e);return f?f.n:e.id};
+  lk.forEach(l=>{used.add(l.e.id);famUsed.add(famOfKey(l.e));if(quota[l.r]>0)quota[l.r]--;picks.push({e:l.e,r:l.r,locked:true})});
+  p.must.forEach(id=>{const e=getExercise(id);if(!e||used.has(id))return;let r=want.slice().sort((a,b)=>rScore(e,b)-rScore(e,a))[0];if(!r||!rScore(e,r)){r=REGIONS.map(x=>x.id).sort((a,b)=>rScore(e,b)-rScore(e,a))[0]}
+    used.add(e.id);famUsed.add(famOfKey(e));if(quota[r]>0)quota[r]--;picks.push({e,r,locked:true,must:true});if(!want.includes(r)){want.push(r);quota[r]=0}});
+  const eqBoost=e=>p.eqPref.some(q=>new RegExp(q,'i').test(e.equipment||''))?.45:0;
   const take=(r,need,secondary)=>{
-    const cand=pool.filter(e=>!used.has(e.id)&&(secondary?rScore(e,r)>0:rScore(e,r)===2)).map(e=>({e,sc:rScore(e,r)*2+(e.joint==='M'?.7:0)+(/barbell|dumbbell|cable/i.test(e.equipment||'')?.3:0)+rnd()*.9})).sort((a,b)=>b.sc-a.sc);
-    for(const c of cand){if(need<=0)break;const f=famOf(c.e),fk=f?f.n:c.e.id;if(famUsed.has(fk))continue;
-      let e=c.e;if(beg&&f&&f.ms.length>1)e=begDef(f);if(used.has(e.id))continue;
-      used.add(e.id);famUsed.add(fk);picks.push({e,r});need--}
+    const cand=pool.filter(e=>!used.has(e.id)&&(secondary?rScore(e,r)>0:rScore(e,r)===2)).map(e=>{const u=(M.used||{})[e.id]||0,f=famOf(e);
+      let sc=rScore(e,r)*2+(e.joint==='M'?(p.compound?1.2:.7):(p.iso?.5:0))+eqBoost(e)+rnd()*.9;
+      sc+=p.novelty?(u===0?.7:-.4):p.familiar?Math.min(u,5)/5*.8:Math.min(u,4)/4*.3;
+      if(avoid.has(f?f.n:e.id))sc-=1.4;return{e,sc}}).sort((a,b)=>b.sc-a.sc);
+    for(const c of cand){if(need<=0)break;const f=famOf(c.e),fk=famOfKey(c.e);if(famUsed.has(fk))continue;
+      let e=c.e;if(f&&f.ms.length>1&&p.level!=='Advanced'){const d=bestIn(f,pool,p);if(d)e=d}
+      if(used.has(e.id))continue;used.add(e.id);famUsed.add(fk);picks.push({e,r});need--}
     return need;
   };
-  want.forEach((r,i)=>{take(r,quota[i],false)});
+  want.forEach(r=>{if(quota[r]>0)take(r,quota[r],false)});
   for(let k=0;k<3&&picks.length<N;k++)want.forEach(r=>{if(picks.length<N)take(r,1,k>0)});
-  picks.sort((a,b)=>(a.e.joint==='M'?0:1)-(b.e.joint==='M'?0:1)||want.indexOf(a.r)-want.indexOf(b.r));
+  const fin=new Set(p.finish);
+  picks.sort((a,b)=>(fin.has(a.r)-fin.has(b.r))||((a.e.joint==='M'?0:1)-(b.e.joint==='M'?0:1))||((SIZE_RANK[a.r]??3)-(SIZE_RANK[b.r]??3))||want.indexOf(a.r)-want.indexOf(b.r));
   const g=p.goal||({strength:'strength',weight_loss:'endurance',toning:'endurance'}[(S().goal)]||'size'),sc={strength:[4,5],size:[3,10],endurance:[3,15]}[g];
-  return picks.slice(0,N).map(x=>({e:x.e,r:x.r,locked:!!x.locked,sets:sc[0],reps:x.e.joint==='M'?sc[1]:Math.max(sc[1],g==='strength'?8:sc[1])}));
+  return picks.slice(0,N).map(x=>({e:x.e,r:(x.locked&&!x.must)?x.r:(want.find(id=>rScore(x.e,id)===2)||x.r),locked:!!x.locked,sets:p.sets||sc[0],reps:p.reps||(x.e.joint==='M'?sc[1]:Math.max(sc[1],g==='strength'?8:sc[1]))}));
 }
 function altsFor(p,rid,usedIds,usedFams){
-  const {pool}=poolFor(p),beg=isBeg(),out=[],seenF=new Set(usedFams);
+  const {pool}=poolFor(p),out=[],seenF=new Set(usedFams);
   pool.filter(e=>rScore(e,rid)>0&&!usedIds.has(e.id)).map(e=>({e,sc:rScore(e,rid)*2+(e.joint==='M'?.7:0)+Math.random()})).sort((a,b)=>b.sc-a.sc).forEach(({e})=>{
-    const f=famOf(e),k=f?f.n:e.id;if(seenF.has(k)||out.length>=6)return;seenF.add(k);out.push(beg&&f&&f.ms.length>1?begDef(f):e)});
+    const f=famOf(e),k=f?f.n:e.id;if(seenF.has(k)||out.length>=6)return;seenF.add(k);out.push(f&&f.ms.length>1?(bestIn(f,pool,p)||e):e)});
   return out;
 }
 let DS={text:'',p:null,items:[],seed:1};
@@ -8405,7 +8495,7 @@ function drawDescribe(){
 /* ================= Import (text / links) ================= */
 const NOISE=new Set(['with','the','of','and','on','a','an','sets','set','reps','rep','each','side','per','x','seconds','sec','secs','min','mins','slow','tempo','heavy','light','superset','rest','for','to','or','your','my','at','in','then','followed','by','round','rounds','add','some','finish','finisher','end','also','do','try','perform','finally','last','one','two','three','more','another']);
 const SYN=[[/\bdbs?\b/g,'dumbbell'],[/\bbbs?\b/g,'barbell'],[/\b(?:rdls?|sldls?|stiff.?leg(?:ged)? deadlifts?)\b/g,'romanian deadlift'],[/\bohp\b/g,'shoulder press'],[/skull ?crushers?/g,'lying ez-bar tricep extension'],
- [/chin ?ups?/g,'reverse grip pull-up'],[/pull ?ups?/g,'pull-up'],[/push ?ups?/g,'push-up'],[/step ?ups?/g,'step-up'],[/lat pull ?downs?/g,'lat pulldown'],[/\b(?:flies|flyes|flys)\b/g,'fly'],[/kick ?backs?/g,'kickback'],
+ [/chin[\s\-]?ups?/g,'reverse grip pull-up'],[/pull[\s\-]?ups?/g,'pull-up'],[/push[\s\-]?ups?/g,'push-up'],[/step[\s\-]?ups?/g,'step-up'],[/lat pull ?downs?/g,'lat pulldown'],[/\b(?:flies|flyes|flys)\b/g,'fly'],[/kick ?backs?/g,'kickback'],
  [/hip thrusts?/g,'hip thrust'],[/glute bridges?/g,'glute bridge'],[/good mornings?/g,'good morning'],[/leg raises?/g,'leg raise'],[/crunches/g,'crunch'],[/sit ?ups?/g,'sit-up'],[/shrugs?/g,'shrug'],
  [/rear delt (?:raises?|flys?|flies)/g,'rear delt raise'],[/(?:lateral|side) raises?/g,'lateral raise'],[/\bsquats\b/g,'squat'],[/\blunges\b/g,'lunge'],[/\bcurls\b/g,'curl'],[/\bpresses\b/g,'press'],[/\brows\b/g,'row'],[/\bdeadlifts\b/g,'deadlift'],[/\bplanks\b/g,'plank'],[/\bdips\b/g,'dips']];
 const EQW=new Set(['dumbbell','barbell','cable','smith','machine','ez','kettlebell','band','rope']);
@@ -8628,7 +8718,7 @@ App.render=function(){
     if(row&&!m.querySelector('#llQA'))row.insertAdjacentHTML('afterend',`<div id="llQA" style="margin:-4px 0 12px"><div class="ll-note" style="margin:0 0 6px">Or target a specific area</div><div style="display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px">${QUICK.map(id=>`<span class="ar-chip" onclick="LL12.area(['${id}'])">${RBY[id].n}</span>`).join('')}<span class="ar-chip" onclick="LL12.area([])">More…</span></div></div>`);
   }
 };
-window.LL12x={describe:parseDescribe,generate,alts:altsFor,parseWorkoutText,matchEx,famIndex,famOf,REGIONS};
+window.LL12x={describe:parseDescribe,generate,alts:altsFor,okFor:p=>{const ids=new Set(poolFor(p).pool.map(e=>e.id));return e=>ids.has(e.id)},parseWorkoutText,matchEx,famIndex,famOf,REGIONS};
 })();
 
 // ================= v3.8: body map · grouped types · general exercises =================
@@ -8693,14 +8783,17 @@ function vStats(pid){
 }
 const doneIn=(f,vs)=>f.ms.filter(e=>vs[e.id]).sort((a,b)=>vs[b.id].last.localeCompare(vs[a.id].last));
 const begDef=f=>{if(f.def.level!=='Advanced')return f.def;return f.ms.slice().sort((a,b)=>lv(a)-lv(b)||(a.equipment==='Barbell')-(b.equipment==='Barbell')||a.name.length-b.name.length)[0]};
-const smartDefault=(f,pid)=>{const d=doneIn(f,vStats(pid));return (d[0]||(isBeg()?begDef(f):f.def)).id};
+const famDefs=()=>S().famDef||{};
+const setFamDef=(f,id)=>{const s=S(),fd={...(s.famDef||{})};if(id)fd[f.n]=id;else delete fd[f.n];s.famDef=fd;DB.set('settings',s)};
+const commonDone=(f,vs)=>f.ms.filter(e=>vs[e.id]).sort((a,b)=>vs[b.id].n-vs[a.id].n||vs[b.id].last.localeCompare(vs[a.id].last))[0];
+const smartDefault=(f,pid)=>{const pref=famDefs()[f.n];if(pref&&f.ms.some(e=>e.id===pref))return pref;const c=commonDone(f,vStats(pid));return (c||f.def).id};
 const shortVar=(e,f)=>{let n=String(e.name).replace(/^standard /i,'');if(f){const w=f.n.replace(/\s*\/.*$/,'').split(' ');let r=n;w.forEach(x=>{r=r.replace(new RegExp('\\b'+x.replace(/[^a-z]/gi,'')+'s?\\b','i'),'')});r=r.replace(/\s+/g,' ').trim();if(r.length>2)n=r}return n.length>24?n.slice(0,23)+'…':n};
 const dshort=s=>{try{return fmtDate(String(s).slice(0,10))}catch{return ''}};
 
 /* ---------- build entries ---------- */
 const mkSets=(n,r)=>Array.from({length:n},()=>({weight:'',reps:String(r||''),completed:false}));
-const getBuild=()=>DB.get('buildWorkout')||{name:'Today\'s Workout',exercises:[],date:today()};
-const saveBuild=b=>{DB.set('buildWorkout',b);try{App._refreshBuild()}catch{}};
+const getBuild=()=>App.state.activeWorkout||DB.get('buildWorkout')||{name:'Today\'s Workout',exercises:[],date:today()};
+const saveBuild=b=>{if(App.state.activeWorkout){DB.set('activeWorkout',b);App.state.activeWorkout=b;if(App.state.view==='workout_live')App.render()}else{DB.set('buildWorkout',b);try{App._refreshBuild()}catch{}}};
 function entry(it){ // {exId,sets,reps,gen} -> build entry
   const ex=getExercise(it.exId),f=ex&&X().famOf(ex),gen=!!(it.gen&&f&&f.ms.length>1);
   const exId=gen?smartDefault(f,App.state.profileId):it.exId;
@@ -8726,7 +8819,7 @@ function varRows(f,vs,build,mode,pred){
   const done=doneIn({ms},vs),rest=ms.filter(e=>!vs[e.id]).sort((a,b)=>(a===f.def?-1:b===f.def?1:0)||lv(a)-lv(b)||a.name.localeCompare(b.name));
   return [...done,...rest].map(e=>{const st=vs[e.id],sel=build.has(e.id);
     return `<div class="vrow ${sel?'sel':''}" data-v="${e.id}"><div style="flex:1;min-width:0"><div class="ex-name" style="font-size:14px">${esc(e.name)}</div><div class="ex-meta">${esc(e.equipment||'Bodyweight')} · ${esc(e.level||'')}${e===f.def&&!st?' · most common':''}</div></div>
-      <div class="vmark ${st?'done':''}">${st?`✓ ${st.n}× · ${esc(dshort(st.last))}${st.bw?`<br>best ${st.bw}×${st.br}`:''}`:'Not done yet'}</div>${mode==='browse'?`<button class="vplus" data-addv="${e.id}">${sel?'✓':'＋'}</button>`:''}</div>`}).join('')+(hidden?`<div class="ll-note" style="padding:8px 12px">${hidden} other variation${hidden===1?'':'s'} hidden by your filters.</div>`:'');
+      ${mode==='more'||mode==='browse'?`<button class="vplus" data-star="${e.id}" title="Set as my default" style="${famDefs()[f.n]===e.id?'color:#ffd60a;background:var(--surface3)':''}">${famDefs()[f.n]===e.id?'★':'☆'}</button>`:''}<div class="vmark ${st?'done':''}">${st?`✓ ${st.n}× · ${esc(dshort(st.last))}${st.bw?`<br>best ${st.bw}×${st.br}`:''}`:'Not done yet'}</div>${mode==='browse'?`<button class="vplus" data-addv="${e.id}">${sel?'✓':'＋'}</button>`:''}</div>`}).join('')+(hidden?`<div class="ll-note" style="padding:8px 12px">${hidden} other variation${hidden===1?'':'s'} hidden by your filters.</div>`:'');
 }
 function famRows(fams,mode){
   const vs=vStats(App.state.profileId),b=getBuild(),build=new Set((b.exercises||[]).map(e=>e.exId));
@@ -8742,6 +8835,8 @@ function refreshMarks(root){
 function bind(root,mode,onChange,pred){
   root.onclick=ev=>{
     const addv=ev.target.closest('[data-addv]'),v=ev.target.closest('[data-v]'),add=ev.target.closest('[data-add]'),tg=ev.target.closest('[data-tg]');
+    const star=ev.target.closest('[data-star]');
+    if(star){const row=star.closest('.fam'),f=famByName(row.dataset.f),id=+star.dataset.star,was=famDefs()[f.n]===id;setFamDef(f,was?0:id);App.toast(was?'Default cleared':`${f.n} will start as ${getExercise(id).name} ⭐`);const box=row.querySelector('.fam-v');box.innerHTML=varRows(f,vStats(App.state.profileId),new Set((getBuild().exercises||[]).map(e=>e.exId)),mode,pred);return}
     if(addv||(v&&mode!=='browse')){addSpecific(+(addv||v).dataset[addv?'addv':'v']);refreshMarks(root);onChange&&onChange();return}
     if(v&&mode==='browse'){App.showExerciseDetail&&App.showExerciseDetail(+v.dataset.v);return}
     if(add){const f=famByName(add.dataset.add);if(f){addGeneral(f);refreshMarks(root);onChange&&onChange()}return}
@@ -8813,12 +8908,14 @@ function moreSheet(where,i){
   const list=where==='live'?App.state.activeWorkout.exercises:getBuild().exercises,e=list[i];if(!e)return;
   const ex=getExercise(e.exId),f=X().famOf(ex),vs=vStats(App.state.profileId);
   const o=sheet(`${esc(f.n)}`,`<div class="ll-note" style="line-height:1.45;margin-bottom:10px">Your sets stay the same. Pick the variation you’re doing, or keep it general and LiftLab logs it as <b>${esc(getExercise(smartDefault(f,App.state.profileId)).name)}</b> (your most recent).</div>
-    <button class="btn ${e.gen?'btn-p':'btn-s'} btn-full btn-sm" id="gnAny" style="margin-bottom:10px">${e.gen?'✓ ':''}Keep it general (any variation)</button><div id="gnL">${varRows(f,vs,new Set(e.gen?[]:[e.exId]),'pick')}</div>`);
+    <button class="btn ${e.gen?'btn-p':'btn-s'} btn-full btn-sm" id="gnAny" style="margin-bottom:6px">${e.gen?'✓ ':''}Keep it general (any variation)</button><div class="ll-note" style="margin:0 0 8px">Tap ☆ to make a variation your default for ${esc(f.n)}.</div><div id="gnL">${varRows(f,vs,new Set(e.gen?[]:[e.exId]),'more')}</div>`);
   o.querySelector('.sheet').style.maxHeight='90vh';
   o.querySelector('#gnAny').onclick=()=>{o.remove();setVar(where,i,0,true)};
-  o.querySelector('#gnL').onclick=ev=>{const v=ev.target.closest('[data-v]');if(!v)return;o.remove();setVar(where,i,+v.dataset.v,false)};
+  o.querySelector('#gnL').onclick=ev=>{const st=ev.target.closest('[data-star]');if(st){const id=+st.dataset.star,was=famDefs()[f.n]===id;setFamDef(f,was?0:id);App.toast(was?'Default cleared':`${f.n} will start as ${getExercise(id).name} ⭐`);o.querySelector('#gnL').innerHTML=varRows(f,vs,new Set(e.gen?[]:[e.exId]),'more');return}const v=ev.target.closest('[data-v]');if(!v)return;o.remove();setVar(where,i,+v.dataset.v,false)};
 }
 document.addEventListener('click',ev=>{
+  const sub=ev.target.closest('u[data-gmore]');
+  if(sub){const c=sub.closest('[id^="liveex-"],[id^="bex-wrap-"]');if(c){ev.stopPropagation();ev.preventDefault();const live=c.id.startsWith('liveex-');moreSheet(live?'live':'build',+c.id.slice(live?7:9));return}}
   const p=ev.target.closest('.gen-pill');if(!p)return;const gs=p.closest('.gen-strip');if(!gs)return;ev.stopPropagation();
   const where=gs.dataset.gs,i=+gs.dataset.i;
   if(p.dataset.gany)setVar(where,i,0,true);else if(p.dataset.gv)setVar(where,i,+p.dataset.gv,false);else if(p.dataset.gmore)moreSheet(where,i);
@@ -8835,7 +8932,7 @@ const genInject=()=>{
       c.querySelectorAll('.gen-strip').forEach(x=>x.remove());
       const html=stripFor(e,'live',ei);if(!html)return;
       const h=c.firstElementChild;if(h)h.insertAdjacentHTML('afterend',html);c.dataset.gk=e.exId+':'+!!gen;
-      if(gen){const info=h.children[1];if(info&&info.children[0]){const ex=getExercise(e.exId),f=X().famOf(ex);info.children[0].textContent=f.n;if(info.children[1])info.children[1].innerHTML=`<span class="gen-sub">Any variation</span> · logging as ${esc(ex.name)}`}}
+      if(gen){const info=h.children[1];if(info&&info.children[0]){const ex=getExercise(e.exId),f=X().famOf(ex);info.children[0].textContent=f.n;if(info.children[1])info.children[1].innerHTML=`<span class="gen-sub">Any variation</span> · logging as <u data-gmore="1" style="color:var(--accent2);font-weight:600;cursor:pointer">${esc(ex.name)} ▾</u>`}}
     });
   }
   if(view==='build'){
@@ -8847,7 +8944,7 @@ const genInject=()=>{
       w.querySelectorAll('.gen-strip').forEach(x=>x.remove());
       const html=stripFor(e,'build',i);if(!html)return;
       const hdr=w.querySelector('.swipe-inner > div > div:first-child');if(hdr)hdr.insertAdjacentHTML('afterend',html);w.dataset.gk=e.exId+':'+!!gen;
-      if(gen){const info=w.querySelector('.swipe-inner > div > div:first-child > div:nth-child(3)');if(info&&info.children[0]){const ex=getExercise(e.exId),f=X().famOf(ex);const sp=info.children[0].querySelector('span');if(sp)sp.textContent=f.n;if(info.children[1])info.children[1].innerHTML=`<span class="gen-sub">Any variation</span> · logging as ${esc(ex.name)}`}}
+      if(gen){const info=w.querySelector('.swipe-inner > div > div:first-child > div:nth-child(3)');if(info&&info.children[0]){const ex=getExercise(e.exId),f=X().famOf(ex);const sp=info.children[0].querySelector('span');if(sp)sp.textContent=f.n;if(info.children[1])info.children[1].innerHTML=`<span class="gen-sub">Any variation</span> · logging as <u data-gmore="1" style="color:var(--accent2);font-weight:600;cursor:pointer">${esc(ex.name)} ▾</u>`}}
     });
   }
 };
@@ -8962,7 +9059,23 @@ function bmList(){
 App.openBodyMapPicker=()=>bmOpen([]);
 
 /* ---------- hooks: exercises tab, area sheet, picker list ---------- */
-window.LL13={listHTML,bind,browse,entry,bmOpen,famRows,smart:f=>getExercise(smartDefault(f,App.state.profileId))};
+function defaultsSheet(){
+  const fd=famDefs(),rows=Object.entries(fd).map(([n,id])=>({n,e:getExercise(id)})).filter(r=>r.e);
+  const o=sheet('⭐ Default variations',`<div class="ll-note" style="line-height:1.5;margin-bottom:10px">When you add a general exercise like <b>Deadlift</b>, LiftLab logs it as the variation set here. Otherwise it uses the variation you’ve done most often, or the most common one if you haven’t done it yet. Set one by tapping ☆ beside a variation in the Exercises tab or when choosing a variation.</div>${rows.length?rows.map(r=>`<div class="ri" style="padding:9px 0"><div class="ri-c"><div class="ri-t">${esc(r.n)}</div><div class="ri-s">${esc(r.e.name)}</div></div><button class="ios-mini" data-clr="${esc(r.n)}">Reset</button></div>`).join('')+'<button class="btn btn-s btn-full btn-sm" id="dfAll" style="margin-top:10px">Reset all</button>':'<div class="ll-note">No defaults set — LiftLab uses your most-done variation.</div>'}`);
+  o.addEventListener('click',ev=>{const c=ev.target.closest('[data-clr]');if(c){const f=famByName(c.dataset.clr);if(f)setFamDef(f,0);o.remove();defaultsSheet();return}if(ev.target.id==='dfAll'){const s=S();s.famDef={};DB.set('settings',s);o.remove();App.toast('Defaults reset')}});
+}
+const eqUsage=pid=>{const u={};const vs=vStats(pid);Object.entries(vs).forEach(([id,st])=>{const e=getExercise(+id);if(e)u[e.equipment||'Bodyweight']=(u[e.equipment||'Bodyweight']||0)+st.n});return u};
+/* best variation for a type, given what equipment is available: your default > most done > most common, then equipment you actually use */
+function bestVariant(f,ok){
+  const pid=App.state.profileId,okf=ok||(()=>true),pref=famDefs()[f.n];
+  if(pref){const e=getExercise(pref);if(e&&okf(e))return e}
+  const vs=vStats(pid),done=f.ms.filter(e=>vs[e.id]&&okf(e)).sort((a,b)=>vs[b.id].n-vs[a.id].n||vs[b.id].last.localeCompare(vs[a.id].last));
+  if(done[0])return done[0];
+  if(okf(f.def))return f.def;
+  const use=eqUsage(pid);
+  return f.ms.filter(okf).sort((a,b)=>((use[b.equipment||'Bodyweight']||0)-(use[a.equipment||'Bodyweight']||0))||lv(a)-lv(b)||a.name.length-b.name.length)[0]||f.def;
+}
+window.LL13={listHTML,bind,browse,entry,bmOpen,famRows,defaults:defaultsSheet,nDefaults:()=>Object.keys(famDefs()).length,best:bestVariant,varHTML:f=>varRows(f,vStats(App.state.profileId),new Set(),'pick'),smart:f=>getExercise(smartDefault(f,App.state.profileId))};
 const _r13=App.render.bind(App);
 App.render=function(){
   _r13();
@@ -9014,47 +9127,91 @@ css.textContent=`
 `;
 document.head.appendChild(css);
 
-/* ---------- beginner normalisation + labels for the shared preview ---------- */
+/* ---------- shared preview helpers: general vs specific names, equipment-aware variations ---------- */
 const famOf=e=>X().famOf(e);
+const detailPref=()=>S().buildDetail||'general';
+function setDetail(R,d){
+  R.detail=d;const s=S();s.buildDetail=d;DB.set('settings',s);
+  (R.slots||[]).forEach(sl=>{const f=famOf(sl.e);sl.gen=d==='general'&&!!f&&f.ms.length>1});
+}
+/* pick the variation to show: your default > most done > most common, limited to equipment you can use */
 function norm(R){
-  if(!isBeg())return R;
-  const seen=new Set(),out=[],M=metrics();
+  const seen=new Set(),out=[],M=metrics(),ok=R._ok||(()=>true);
   R.slots.forEach(s=>{
-    const f=famOf(s.e);if(f&&f.ms.length>1){if(seen.has(f.n))return;seen.add(f.n);const d=L13().smart(f);if(d.id!==s.e.id){s.e=d;const t=M.topSet[d.id];s.last=t&&t.w?t:null}}
-    else if(f)seen.add(f.n);
+    const f=famOf(s.e);
+    if(f&&f.ms.length>1&&!s.locked){const d=L13().best(f,ok);if(d&&d.id!==s.e.id){s.e=d;const t=M.topSet[d.id];s.last=t&&t.w?t:null}}
+    if(f){if(seen.has(f.n))return;seen.add(f.n)}
     out.push(s)});
   R.slots=out;
-  out.forEach(s=>{const own=famOf(s.e),others=new Set(out.map(o=>{const g=famOf(o.e);return g?g.n:o.e.id}));
-    const alts=[],af=new Set();(s.alts||[]).forEach(a=>{const g=famOf(a);let x=a;if(g&&g.ms.length>1)x=L13().smart(g);const k=g?g.n:x.id;if(others.has(k)||af.has(k))return;af.add(k);alts.push(x)});s.alts=alts});
+  const others=new Set(out.map(o=>{const g=famOf(o.e);return g?g.n:o.e.id}));
+  out.forEach(s=>{const alts=[],af=new Set();(s.alts||[]).forEach(a=>{const g=famOf(a);let x=a;if(g&&g.ms.length>1)x=L13().best(g,ok)||a;const k=g?g.n:x.id;if(others.has(k)||af.has(k))return;af.add(k);alts.push(x)});s.alts=alts});
+  setDetail(R,R.detail||detailPref());
   return R;
 }
-const isGen=e=>isBeg()&&famOf(e)&&famOf(e).ms.length>1;
-const slotName=s=>{const f=famOf(s.e);return esc(isGen(s.e)?f.n:s.e.name)};
+const slotName=s=>{const f=famOf(s.e);return esc(s.gen&&f?f.n:s.e.name)};
 const slotMeta=s=>{const lab=esc(s.rg||s.m),last=s.last?` · last ${s.last.w}×${s.last.r}`:' · new for you';
-  return isGen(s.e)?`${lab} · Any variation · starts as ${esc(s.e.name)}${last}`:`${lab} · ${esc(s.e.equipment||'Bodyweight')}${last}`};
-function tag(obj){
-  (obj.exercises||[]).forEach(e=>{const ex=getExercise(e.exId),f=ex&&famOf(ex);if(f&&f.ms.length>1){e.fam=f.n;if(isBeg())e.gen=true}});
+  return s.gen?`${lab} · Any variation · starts as ${esc(s.e.name)}${last}`:`${lab} · ${esc(s.e.equipment||'Bodyweight')}${last}`};
+function tag(obj,R){
+  (obj.exercises||[]).forEach((e,i)=>{const ex=getExercise(e.exId),f=ex&&famOf(ex);if(f&&f.ms.length>1){e.fam=f.n;if(R&&R.slots[i]&&R.slots[i].gen)e.gen=true}});
   return obj;
 }
-function regen(Q,L){const R=Q&&Q._regen?Q._regen(L):autoBuild(Q,L);return norm(R)}
-function back(Q){if(Q&&Q._regen)buildSheet('describe',Q._text);else buildSheet('guided')}
+const keyOf=e=>{try{return famKey(e)}catch{return e.id}};
+function regen(Q,L,R){
+  const prev=R?R.slots.filter(s=>!s.locked):[];
+  Q._seen=[...(Q._seen||[]),...prev.map(s=>keyOf(s.e))].slice(-18);
+  Q._seenF=[...(Q._seenF||[]),...prev.map(s=>{const f=famOf(s.e);return f?f.n:s.e.id})].slice(-18);
+  const run=()=>Q._regen?Q._regen(L,R):autoBuild(Q,L),want=R?R.slots.length:0;
+  Q._avoid=new Set(Q._regen?Q._seenF:Q._seen);let out=run();
+  if(want&&out.slots.length<want){Q._avoid=new Set(prev.map(s=>Q._regen?(famOf(s.e)||{n:s.e.id}).n:keyOf(s.e)));out=run();if(out.slots.length<want){Q._avoid=null;out=run()}}
+  if(R){out.detail=R.detail}
+  return finish(out,Q);
+}
+function finish(R,Q){
+  if(Q&&Q._regen)R._ok=X().okFor(Q._p);
+  else if(Q&&Q.equip){const eq=new Set(Q.equip);R._ok=e=>eq.has(e.equipment||'Bodyweight')}
+  return norm(R);
+}
+function back(Q){if(Q&&Q._regen)buildSheet('describe',Q._text,true);else buildSheet('guided',undefined,true)}
+function tweak(Q,text,L,R){
+  Q._text=(Q._text||'')+'. '+text;Q._p=X().describe(Q._text);BW.text=Q._text;
+  return regen(Q,L,R);
+}
+/* ---------- add your own exercise to a generated workout ---------- */
+function addSlot(R,draw){
+  const o=sheet('＋ Add an exercise',`<input id="asQ" type="search" placeholder="Search (e.g. squat, curl, hip thrust)" style="margin-bottom:10px"><div id="asL"></div>`);o.querySelector('.sheet').style.maxHeight='90vh';
+  const list=o.querySelector('#asL'),q=o.querySelector('#asQ');
+  const draw2=()=>{const t=q.value.trim().toLowerCase(),fams=[...X().famIndex().values()].filter(f=>!t||f.n.toLowerCase().includes(t)||f.ms.some(e=>e.name.toLowerCase().includes(t))).sort((a,b)=>a.n.localeCompare(b.n)).slice(0,40);
+    list.innerHTML=fams.map(f=>`<div class="fam" data-f="${esc(f.n)}"><div class="fam-h" data-tg="1"><div class="ex-info"><div class="ex-name">${esc(f.n)}</div><div class="ex-meta">${f.ms.length>1?f.ms.length+' variations':esc(f.ms[0].equipment||'Bodyweight')}</div></div>${f.ms.length>1?'<span class="fam-ch">▾</span>':''}<button class="fam-add" data-add="${esc(f.n)}">＋</button></div><div class="fam-v" hidden></div></div>`).join('')||'<div class="ll-note">Nothing matches.</div>'};
+  const put=(e,gen)=>{
+    const REG=X().REGIONS,r=REG.map(x=>x.id).sort((a,b)=>({t:0})&&((REG.find(x=>x.id===b).t(e)?2:0)-(REG.find(x=>x.id===a).t(e)?2:0)))[0],M=metrics().topSet[e.id];
+    R.slots.push({e,m:e.muscle,r,rg:(REG.find(x=>x.id===r)||{}).n||e.muscle,alts:[],last:M&&M.w?M:null,locked:true,gen:!!gen});
+    o.remove();draw();App.toast('Added — it’s locked in so Reshuffle keeps it');
+  };
+  draw2();q.oninput=draw2;
+  list.onclick=ev=>{
+    const add=ev.target.closest('[data-add]'),v=ev.target.closest('[data-v]'),tg=ev.target.closest('[data-tg]');
+    if(add){const f=X().famIndex().get(add.dataset.add.toLowerCase());const e=f.ms.length>1?L13().best(f,R._ok):f.ms[0];put(e,R.detail==='general'&&f.ms.length>1);return}
+    if(v){put(getExercise(+v.dataset.v),false);return}
+    if(tg){const row=tg.closest('.fam'),f=X().famIndex().get(row.dataset.f.toLowerCase()),box=row.querySelector('.fam-v');if(!f||f.ms.length<2)return;
+      if(box.hidden){box.innerHTML=L13().varHTML(f);box.hidden=false;row.classList.add('open')}else{box.hidden=true;row.classList.remove('open')}}
+  };
+}
 
 /* ---------- Describe → shared preview (lock / shuffle / swap / remove) ---------- */
-function describeR(p,seed,locked){
-  const items=X().generate(p,seed,locked),M=metrics(),REG=Object.fromEntries(X().REGIONS.map(r=>[r.id,r.n]));
+function describeR(p,seed,locked,opts){
+  const items=X().generate(p,seed,locked,opts),M=metrics(),REG=Object.fromEntries(X().REGIONS.map(r=>[r.id,r.n]));
   const goalK=p.goal||({strength:'strength',weight_loss:'endurance',toning:'endurance'}[S().goal])||'size';
-  const G={strength:{l:'Strength',sets:4,reps:'5'},size:{l:'Build muscle',sets:3,reps:'10'},endurance:{l:'Endurance',sets:3,reps:'15'}}[goalK];
+  const G={strength:{l:'Strength',sets:4,reps:'5'},size:{l:'Build muscle',sets:3,reps:'10'},endurance:{l:p.circuit?'Conditioning':'Endurance',sets:3,reps:'15'}}[goalK];
   const usedIds=new Set(items.map(i=>i.e.id)),usedF=new Set(items.map(i=>{const f=famOf(i.e);return f?f.n:i.e.id}));
   const slots=items.map(it=>{const t=M.topSet[it.e.id];return{e:it.e,m:it.e.muscle,r:it.r,rg:REG[it.r]||it.e.muscle,alts:X().alts(p,it.r,usedIds,usedF),last:t&&t.w?t:null,locked:!!it.locked}});
-  const names=[...new Set(p.regions.map(i=>REG[i]))].slice(0,3).join(' · ')||'Full body';
-  const bits=[...p.regions.map(i=>REG[i]),...(p.eq?['only '+p.eq[0]]:[]),...(p.mins?[p.mins+' min']:[]),...p.excl.map(x=>'no '+x)];
-  return{label:names,name:names,slots,sets:G.sets,reps:G.reps,why:'Built from: '+(bits.join(', ')||'a balanced full-body mix')+'.',time:p.mins||0,goal:G.l};
+  const names=[...new Set(slots.map(s=>s.rg))].slice(0,3).join(' · ')||'Full body';
+  return{label:names,name:names,slots,sets:p.sets||G.sets,reps:p.reps||G.reps,why:'Understood: '+(p.tags.join(', ')||'a balanced full-body mix')+'.',time:p.mins||0,goal:G.l};
 }
 function runDescribe(text){
-  const p=X().describe(text);
-  const Q={_text:text,_regen:L=>describeR(p,(Math.random()*1e5)|0,(L||[]).map(l=>({e:l.e,r:l.r})))};
+  const Q={_text:text,_p:X().describe(text)};
+  Q._regen=L=>describeR(Q._p,(Math.random()*1e5)|0,(L||[]).map(l=>({e:l.e,r:l.r})),{avoid:Q._avoid});
   try{DB.set('used_describe',1)}catch{}
-  autoPreview(Q,norm(describeR(p,Date.now()%1e5,[])));
+  const R=describeR(Q._p,Date.now()%1e5,[]);autoPreview(Q,finish(R,Q));
 }
 
 /* ---------- Guided wizard (clean, one question at a time) ---------- */
@@ -9062,9 +9219,10 @@ const GOALS_UI=[['strength','🏋️','Strength','Heavy weights, fewer reps'],['
 const FOCUS=['Push','Pull','Legs','Upper','Lower','Full body','Core'];
 const STEPS=['goal','focus','time','equip','finish'];
 let BW={tab:'guided',step:0,Q:null,text:''};
-function buildSheet(tab,text){
+function buildSheet(tab,text,keep){
   BW.tab=tab||'guided';if(text!==undefined)BW.text=text;
-  if(BW.tab==='guided'&&!BW.Q){BW.Q=defQ();if(!DB.get('auto_prefs')&&(DB.get('workoutHistory')||[]).length<12)BW.Q.level='easy';BW.step=0}
+  if(!keep){BW.Q=null;BW.step=0}
+  if(BW.tab==='guided'&&!BW.Q){BW.Q=defQ();if(!DB.get('auto_prefs')&&(DB.get('workoutHistory')||[]).length<12)BW.Q.level='easy';if(!keep)BW.step=0}
   const o=sheet('Build a workout','<div id="bwB"></div>');o.id='bwOv';o.querySelector('.sheet').style.maxHeight='94vh';
   bwDraw();
 }
@@ -9102,22 +9260,26 @@ function wzHTML(){
   }else{
     body=`<div class="wz-q">Last details</div><div class="wz-sub">Almost there.</div>
       <div class="wz-lbl" style="margin-top:0">Difficulty</div><div class="wz-grid">${[['easy','Easier'],['standard','Standard'],['hard','Challenging']].map(([k,l])=>`<div class="wz-pill ${Q.level===k?'on':''}" data-q="level" data-v="${k}">${l}</div>`).join('')}</div>
-      <div class="wz-lbl">Variety</div><div class="wz-grid">${[['mix','Mix it up'],['fav','Favorites'],['new','Try new']].map(([k,l])=>`<div class="wz-pill ${Q.variety===k?'on':''}" data-q="variety" data-v="${k}">${l}</div>`).join('')}</div>`;
+      <div class="wz-lbl">Variety</div><div class="wz-grid">${[['mix','Mix it up'],['fav','Favorites'],['new','Try new']].map(([k,l])=>`<div class="wz-pill ${Q.variety===k?'on':''}" data-q="variety" data-v="${k}">${l}</div>`).join('')}</div>
+      <div class="wz-lbl">Exercise names</div><div class="wz-grid" style="grid-template-columns:1fr 1fr">${[['general','General','Deadlift, Squat…'],['specific','Specific','Sumo Deadlift, Goblet Squat…']].map(([k,l,d])=>`<div class="wz-pill ${(S().buildDetail||'general')===k?'on':''}" data-dt="${k}">${l}<div style="font-size:11px;font-weight:500;color:var(--t3);margin-top:2px">${d}</div></div>`).join('')}</div>
+      <div class="ll-note" style="margin-top:2px;line-height:1.4">Specific picks the variation that fits your equipment and what you usually do. General lets you choose later.</div>`;
   }
   const last=st===STEPS.length-1;
-  return prog+body+`<div class="wz-nav">${st>0?'<button class="btn btn-s" data-go="prev" style="flex:1">Back</button>':''}<button class="btn btn-p" data-go="${last?'build':'next'}" style="flex:2">${last?'Build my workout':'Next'}</button></div>`;
+  return prog+body+`<div class="wz-nav">${st>0?'<button class="btn btn-s" data-go="prev" style="flex:1">Back</button>':''}<button class="btn btn-p" data-go="${last?'build':'next'}" style="flex:2">${last?'Build my workout':'Next'}</button></div>${st>0?'<div style="text-align:center;margin-top:10px"><a data-restart="1" style="color:var(--accent2);font-size:13px;font-weight:600;cursor:pointer">Start over</a></div>':''}`;
 }
 function bwClick(e){
   const o=document.getElementById('bwOv'),Q=BW.Q;
   const tab=e.target.closest('[data-tab]');if(tab){BW.tab=tab.dataset.tab;if(BW.tab==='guided'&&!BW.Q){BW.Q=defQ();BW.step=0}bwDraw();return}
   const ex=e.target.closest('[data-ex]');if(ex){BW.text=ex.dataset.ex;runDescribe(BW.text);o.remove();return}
+  const dt=e.target.closest('[data-dt]');if(dt){const s=S();s.buildDetail=dt.dataset.dt;DB.set('settings',s);bwDraw();return}
+  const rs=e.target.closest('[data-restart]');if(rs){BW.Q=defQ();BW.step=0;bwDraw();return}
   const q=e.target.closest('[data-q]');if(q){const k=q.dataset.q;Q[k]=k==='time'?+q.dataset.v:q.dataset.v;bwDraw();return}
   const qm=e.target.closest('[data-qm]');if(qm){const v=qm.dataset.qm;Q.muscles=Q.muscles.includes(v)?Q.muscles.filter(x=>x!==v):[...Q.muscles,v];bwDraw();return}
   const qe=e.target.closest('[data-qe]');if(qe){const eqAll=getEquipmentListLive(),v=qe.dataset.qe;Q.equip=v==='*'?(Q.equip.length===eqAll.length?[]:eqAll.slice()):(Q.equip.includes(v)?Q.equip.filter(x=>x!==v):[...Q.equip,v]);bwDraw();return}
   const go=e.target.closest('[data-go]');if(!go)return;
   if(go.dataset.go==='next'){if(STEPS[BW.step]==='focus'&&Q.focus==='Custom'&&!Q.muscles.length){App.toast('Pick at least one muscle');return}BW.step++;bwDraw()}
   else if(go.dataset.go==='prev'){BW.step=Math.max(0,BW.step-1);bwDraw()}
-  else if(go.dataset.go==='build'){if(!Q.equip.length){App.toast('Pick at least one type of equipment');return}DB.set('auto_prefs',Q);o.remove();const QQ={...Q};autoPreview(QQ,norm(autoBuild(QQ)))}
+  else if(go.dataset.go==='build'){if(!Q.equip.length){App.toast('Pick at least one type of equipment');return}DB.set('auto_prefs',Q);o.remove();const QQ={...Q};autoPreview(QQ,finish(autoBuild(QQ),QQ))}
   else if(go.dataset.go==='desc'){const t=(BW.text||'').trim();if(!t){App.toast('Type what you want first');return}o.remove();runDescribe(t)}
 }
 
@@ -9148,7 +9310,8 @@ const hub=()=>`<div id="llHub" class="hub"><div class="hub-hero"><div class="hub
   <div class="hub-row"><button onclick="LL12.area([])"><span>🎯</span>By area</button><button onclick="App.openBodyMapPicker()"><span>🧍</span>Body map</button><button onclick="LL12.import()"><span>📥</span>Import</button><button onclick="LL9.past()"><span>🕘</span>Past</button></div>
   <div class="hub-friend" onclick="LL14.friend()"><div style="font-size:22px">👥</div><div style="flex:1"><b>Lift with a friend</b><div class="ll-note" style="margin:0">One phone, or two phones live</div></div><div class="ios-c">›</div></div></div>`;
 
-window.LL14={build:buildSheet,friend:friendSheet,norm,slotName,slotMeta,tag,regen,back};
+window.LL14={build:buildSheet,friend:friendSheet,norm,slotName,slotMeta,tag,regen,back,addSlot,tweak,setDetail};
+window.LL4.together=friendSheet;
 window.LL6.auto=()=>buildSheet('guided');
 window.LL11.together=friendSheet;
 const _r14=App.render.bind(App);
@@ -9247,10 +9410,32 @@ LL15.start=()=>{
   o.querySelector('#gsHide').onclick=()=>{const s=DB.get('settings')||{};s.hideStart=true;DB.set('settings',s);o.remove();App.render()};
 };
 LL15.redo=id=>redo(id);
+
+/* ---------- weight estimates for variations you haven't done yet ---------- */
+const NF=[[/single-?(?:arm|leg)|one-?(?:arm|leg)|unilateral|bulgarian|split squat|lunge|step-up|pistol/i,.5],[/romanian|stiff-?leg|good morning/i,.75],[/front squat/i,.78],[/incline/i,.82],[/decline/i,1.05],[/close-?grip|narrow/i,.85],[/pause|tempo|deficit/i,.85],[/seated/i,.95],[/hammer|preacher|concentration/i,.9]];
+const nf=e=>NF.reduce((p,[re,f])=>re.test(e.name)?p*f:p,1);
+LL15.estimate=(exId,pid)=>{
+  const ex=getExercise(exId);if(!ex)return null;const rd=RATIO[ex.equipment];if(!rd)return null;
+  const f=window.LL12x&&LL12x.famOf(ex),sibs=(f?f.ms:variants(ex)).filter(v=>v.id!==exId&&RATIO[v.equipment]),c=[];
+  sibs.forEach(v=>{const s=exStats(v.id,pid);if(s.best)c.push({v,s,be:s.best.e/(RATIO[v.equipment]*nf(v)),same:v.equipment===ex.equipment?1:0,t:Date.parse(s.last?s.last.date:0)||0})});
+  if(!c.length)return null;c.sort((a,b)=>b.same-a.same||b.t-a.t);const p=c[0];
+  const goal=App._getProfileGoal(pid),ranges={strength:[3,6],hypertrophy:[8,12],toning:[12,20],power:[2,5],weight_loss:[15,20]},[mn,mx]=ranges[goal]||[8,12],R=Math.round((mn+mx)/2);
+  const w=Math.max(5,rnd(p.be*rd*nf(ex)/(1+R/30)*.92)),diff=nf(ex)!==nf(p.v);
+  return{w,r:R,range:`${mn}–${mx}`,from:p.v,why:`Estimated from your ${p.v.name} (best ${p.s.best.w} × ${p.s.best.r}), ${p.same?'same equipment':'adjusted for '+String(ex.equipment||'bodyweight').toLowerCase()}${diff?' and the movement difference':''}. First time on this variation, so start a bit light and adjust.`};
+};
+LL15.smartEst=(exId,pid)=>{const e=LL15.estimate(exId,pid);return e?{weight:e.w,reps:e.r,repRange:e.range,reason:e.why,est:true}:null};
+LL15.editName=e=>{const ex=getExercise(e.exId);return e.gen&&e.fam?`${esc(e.fam)} <span class="gen-sub">any variation</span>`:esc(ex?ex.name:'Unknown exercise')};
+LL15.editSub=e=>{const ex=getExercise(e.exId)||{};return `${esc(ex.muscle||'')} · ${(e.sets||[]).length} sets${e.gen?` · logging as ${esc(ex.name||'')}`:''}`};
+/* ---------- one workout at a time: Build becomes the live workout ---------- */
+const _nav=App.nav;
+App.nav=function(v,...a){if(v==='build'&&this.state.activeWorkout)v='workout_live';return _nav.call(this,v,...a)};
+const _bw=App.beginWorkout;
+App.beginWorkout=function(...a){if(this.state.activeWorkout&&!confirm('You already have a workout in progress. Starting a new one will discard it. Continue?'))return;return _bw.apply(this,a)};
 const _r15=App.render.bind(App);
 App.render=function(){
   _r15();
   const m=$id('main');if(!m)return;
+  const nb=$id('nb-build');if(nb){const live=!!this.state.activeWorkout,t=[...nb.childNodes].reverse().find(n=>n.nodeType===3&&n.textContent.trim());if(t)t.textContent=live?'Workout':'Build';nb.classList.toggle('on',this.state.view==='build'||(live&&this.state.view==='workout_live'))}
   if(this.state.view==='home'){['#llAutoH','#llXp','#llWkB','#llStart','#llTip','#llFr'].forEach(s=>{const x=m.querySelector(s);if(x)x.remove()});const g=$id('llGear');if(g)g.remove()}
 };
 // keep add-buttons truthful when a workout starts/ends or the build changes
@@ -9818,7 +10003,7 @@ window.LL_SYNC_BRIDGE = { GHX, Social, Together };
   let lastAlive=0;
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LLAuth.ready()&&Date.now()-lastAlive>300000){lastAlive=Date.now();LLAuth.verifyAlive()}});
   setInterval(()=>{if(LLAuth.ready()&&!document.hidden){lastAlive=Date.now();LLAuth.verifyAlive()}},600000);
-  try{CHANGELOG.unshift(['3.9.0',['Build a workout hub: Guided questions or Describe it, with lock and shuffle on both','Lift with a friend: one phone or two phones live, starting right from Build','Cleaner Home screen','Exercises tab filters: muscle, area and equipment','Add buttons now say "to Build" or "to Current Workout" and show a check once added','Single exercise mode (beginner and advanced merged); swipe-to-add removed','Body map labels stay readable when zoomed']]);CHANGELOG.unshift(['3.8.0',['Body map redesigned: zoom, pan, front/back and fine-grained muscles with matching exercises','Exercises grouped by type, with the variations you have done marked','Add a general exercise (like Deadlift) and choose a specific variation only if you want to']]);CHANGELOG.unshift(['3.7.0',['Describe a workout in words and get one built','Pick exercises by exact muscle area (glutes, upper chest, rear delts…)','Import workouts from text, websites or captions','Beginner and advanced modes','Explore hub, getting-started checklist and feature search','Friends page redesigned with a swipeable activity feed']]);CHANGELOG.unshift(['3.6.0',['Weekly sets per muscle group','Warm-up set builder (turn on or off in Settings)','Settings redesigned like iPhone Settings','Friend activity feed with PRs, kudos and a weekly leaderboard']]);CHANGELOG.unshift(['3.5.0',['Dedicated sign-in screen with email verification','Account & Security: change email/password, sign out, delete account and data','Drag to reorder now works with a mouse or trackpad','Remove friends with the ✕ on their avatar (removes you from each other’s lists)','Fixed friend codes, friend requests and “lift with a friend” workouts']])}catch{}
+  try{CHANGELOG.unshift(['3.10.0',['Smarter Describe: emphasis, exact counts, injuries, named exercises, finishers and a Tweak box','Reshuffle now keeps locked exercises and always changes the rest','Add an exercise to any generated workout','General vs Specific exercise names, chosen to fit your equipment','Default variation: your pick, then your most-done, then the most common (set yours with ☆)','Weight recommendations for variations you have not done yet','Build becomes your live workout while one is in progress','Edit workout always matches your live workout','Lift together from a live workout: one phone or two']]);CHANGELOG.unshift(['3.9.0',['Build a workout hub: Guided questions or Describe it, with lock and shuffle on both','Lift with a friend: one phone or two phones live, starting right from Build','Cleaner Home screen','Exercises tab filters: muscle, area and equipment','Add buttons now say "to Build" or "to Current Workout" and show a check once added','Single exercise mode (beginner and advanced merged); swipe-to-add removed','Body map labels stay readable when zoomed']]);CHANGELOG.unshift(['3.8.0',['Body map redesigned: zoom, pan, front/back and fine-grained muscles with matching exercises','Exercises grouped by type, with the variations you have done marked','Add a general exercise (like Deadlift) and choose a specific variation only if you want to']]);CHANGELOG.unshift(['3.7.0',['Describe a workout in words and get one built','Pick exercises by exact muscle area (glutes, upper chest, rear delts…)','Import workouts from text, websites or captions','Beginner and advanced modes','Explore hub, getting-started checklist and feature search','Friends page redesigned with a swipeable activity feed']]);CHANGELOG.unshift(['3.6.0',['Weekly sets per muscle group','Warm-up set builder (turn on or off in Settings)','Settings redesigned like iPhone Settings','Friend activity feed with PRs, kudos and a weekly leaderboard']]);CHANGELOG.unshift(['3.5.0',['Dedicated sign-in screen with email verification','Account & Security: change email/password, sign out, delete account and data','Drag to reorder now works with a mouse or trackpad','Remove friends with the ✕ on their avatar (removes you from each other’s lists)','Fixed friend codes, friend requests and “lift with a friend” workouts']])}catch{}
   LLAuth.start();
 })();
 
