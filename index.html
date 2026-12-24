@@ -481,7 +481,7 @@ input,textarea,select{border:1px solid var(--border2)}
 // LiftLab — Full Workout Tracker App
 // ============================================================
 const LL_EMO_ALL=['💪','🏋️','🔥','⚡','🥊','🎯','🌟','🏆','💎','👑','🦾','🧠','❤️','💯','🚀','🌙','☀️','🌈','⭐','✨','🏃','🚴','🏊','🤸','🧘','🤼','🥋','⛹️','🏄','🧗','🏔️','🛡️','⚔️','🎽','🥇','🎖️','🦁','🐯','🐺','🐉','🦅','🦍','🐻','🐂','🦈','🐍','🦏','🦬','🍗','🥩','🥑','🍌','🥚','🍎','☕','🍺','💧','🧊','🌋','🌪️','🌊','🪨','⛓️','🔩','🎸','🎧','📈','💥','😤','😎','🫡','🙌','👊','🤝','🧨','🔱','🪽'];
-const CURRENT_VERSION = '3.12.0';
+const CURRENT_VERSION = '3.13.0";
 const RELEASES_URL = '';
 
 // ---- Exercise Database (injected) ----
@@ -5398,9 +5398,12 @@ Calf Raise|Calves|Gastrocnemius|Machine,Smith Machine,Dumbbell,Bodyweight|Beginn
   });
 });
 const EQW=/\b(ez[- ]bar|barbell|dumbbells?|cable|rope|machine|smith|kettlebell|band|lever|plate|v-bar|bodyweight|trap bar)\b/g;
+(function(){const s=DB.set;DB.set=function(k,v){if(k==='customExercises'||k==='exerciseOverrides'){try{window.LL12x&&LL12x.bust&&LL12x.bust()}catch{}}return s.apply(this,arguments)}})();
 const famKey0=e=>e.muscle+'|'+e.name.toLowerCase().replace(/\(.*?\)/g,'').replace(EQW,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ').sort().join(' ');
-const famKey=e=>{const f=(window.LL12x&&LL12x.famOf)?LL12x.famOf(e):null;return f?'F|'+f.n:famKey0(e)};
-function variants(e){const k=famKey(e);return allExercises().filter(x=>x.id!==e.id&&famKey(x)===k)}
+const _fkc=new Map();let _fkIdx=null;
+const famKey=e=>{const idx=(window.LL12x&&LL12x.famIndex)?LL12x.famIndex():null;if(idx!==_fkIdx){_fkc.clear();_vc.clear();_fkIdx=idx}let v=_fkc.get(e.id);if(v===undefined){const f=idx?LL12x.famOf(e):null;v=f?'F|'+f.n:famKey0(e);_fkc.set(e.id,v)}return v};
+const _vc=new Map();
+function variants(e){const k=famKey(e);if(!_vc.size)allExercises().forEach(x=>{const kk=famKey(x);if(!_vc.has(kk))_vc.set(kk,[]);_vc.get(kk).push(x)});return (_vc.get(k)||[]).filter(x=>x.id!==e.id)}
 
 // ---------- Switch equipment mid-workout ----------
 function swapSheet(kind,idx){
@@ -8172,7 +8175,8 @@ window.LL11x={prFor,kdFor,activityHTML,myKudos,friendsPage};
 const S=()=>DB.get('settings')||{};
 const setS=(k,v)=>{const s=S();s[k]=v;DB.set('settings',s)};
 const isBeg=()=>true;
-const experienced=()=>(DB.get('workoutHistory')||[]).filter(w=>w.profileId===App.state.profileId).length>=12;
+let _exp={t:0,v:false,p:''};
+const experienced=()=>{if(Date.now()-_exp.t<3000&&_exp.p===App.state.profileId)return _exp.v;_exp={t:Date.now(),p:App.state.profileId,v:(DB.get('workoutHistory')||[]).filter(w=>w.profileId===App.state.profileId).length>=12};return _exp.v};
 const nmv=e=>String(e.name||'').toLowerCase();
 const today=()=>new Date().toISOString().split('T')[0];
 const lv=e=>({Beginner:0,Intermediate:1,Advanced:2}[e.level]??1);
@@ -8250,13 +8254,15 @@ const FAMS=[
  F('Mountain climber',/mountain climber/),F('V-up',/v-up/),F('Scissors',/scissors/),F('Heel touch',/heel touch/),F('Cable chop',/chop/),F('Core rotation',/rotation|rotator|twist/,null,'Abdominals')
 ];
 let _fi=null,_fk='';
+let _ft=0;
 function famIndex(){
-  const all=allExercises(),k=all.length+':'+(DB.get('exerciseOverrides')?1:0);if(_fi&&_fk===k)return _fi;
+  if(_fi&&Date.now()-_ft<1500)return _fi;
+  const all=allExercises(),k=all.length+':'+(DB.get('exerciseOverrides')?1:0);_ft=Date.now();if(_fi&&_fk===k)return _fi;
   const map=new Map(),by={};
   all.forEach(e=>{const f=FAMS.find(x=>x.t(e,nmv(e)));const key=f?f.n:String(e.name).replace(/^standard /i,''),lk=key.toLowerCase();
     if(!map.has(lk))map.set(lk,{n:key,d:f&&f.d,ms:[]});map.get(lk).ms.push(e)});
   map.forEach(f=>{const d=f.d&&f.ms.find(e=>f.d.test(nmv(e)));f.def=d||f.ms.slice().sort((a,b)=>lv(a)-lv(b)||a.name.length-b.name.length)[0];f.muscle=f.def.muscle;f.ms.forEach(e=>by[e.id]=f)});
-  _fi=map;_fk=k;_fi.by=by;return _fi;
+  _fi=map;_fk=k;_ft=Date.now();_fi.by=by;return _fi;
 }
 const famOf=e=>{famIndex();return e?_fi.by[e.id]:null};
 const famsFor=(pred)=>[...famIndex().values()].filter(f=>f.ms.some(pred)).sort((a,b)=>a.n.localeCompare(b.n));
@@ -8416,7 +8422,7 @@ function poolFor(p){
   const want=p.regions.length?p.regions:['quads','glutes','chestM','lats','delF','core'];
   const okEq=e=>!p.eq||p.eq.some(q=>new RegExp(q,'i').test(e.equipment||'bodyweight'));
   const okEx=e=>!p.excl.some(x=>x&&(nmv(e).includes(x)||String(e.equipment||'').toLowerCase().includes(x)))&&!p.avoid.some(a=>a.re.test(e.name))&&!p.exRegions.some(id=>rScore(e,id)===2);
-  const okLv=e=>p.level?(p.level==='Beginner'?e.level!=='Advanced':true):(experienced()?true:e.level!=='Advanced');
+  const exp=experienced(),okLv=e=>p.level?(p.level==='Beginner'?e.level!=='Advanced':true):(exp?true:e.level!=='Advanced');
   return{want,pool:allExercises().filter(e=>(e.muscle!=='Cardio'||want.includes('cardio'))&&okEq(e)&&okEx(e)&&okLv(e))};
 }
 const begDef=f=>{try{return window.LL13.smart(f)}catch{return f.def}};
@@ -8718,7 +8724,7 @@ App.render=function(){
     if(row&&!m.querySelector('#llQA'))row.insertAdjacentHTML('afterend',`<div id="llQA" style="margin:-4px 0 12px"><div class="ll-note" style="margin:0 0 6px">Or target a specific area</div><div style="display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px">${QUICK.map(id=>`<span class="ar-chip" onclick="LL12.area(['${id}'])">${RBY[id].n}</span>`).join('')}<span class="ar-chip" onclick="LL12.area([])">More…</span></div></div>`);
   }
 };
-window.LL12x={describe:parseDescribe,generate,alts:altsFor,okFor:p=>{const ids=new Set(poolFor(p).pool.map(e=>e.id));return e=>ids.has(e.id)},parseWorkoutText,matchEx,famIndex,famOf,REGIONS};
+window.LL12x={bust:()=>{_fi=null;_ft=0},describe:parseDescribe,generate,alts:altsFor,okFor:p=>{const ids=new Set(poolFor(p).pool.map(e=>e.id));return e=>ids.has(e.id)},parseWorkoutText,matchEx,famIndex,famOf,REGIONS};
 })();
 
 // ================= v3.8: body map · grouped types · general exercises =================
@@ -8822,8 +8828,8 @@ function varRows(f,vs,build,mode,pred){
       ${mode==='more'||mode==='browse'?`<button class="vplus" data-star="${e.id}" title="Set as my default" style="${famDefs()[f.n]===e.id?'color:#ffd60a;background:var(--surface3)':''}">${famDefs()[f.n]===e.id?'★':'☆'}</button>`:''}<div class="vmark ${st?'done':''}">${st?`✓ ${st.n}× · ${esc(dshort(st.last))}${st.bw?`<br>best ${st.bw}×${st.br}`:''}`:'Not done yet'}</div>${mode==='browse'?`<button class="vplus" data-addv="${e.id}">${sel?'✓':'＋'}</button>`:''}</div>`}).join('')+(hidden?`<div class="ll-note" style="padding:8px 12px">${hidden} other variation${hidden===1?'':'s'} hidden by your filters.</div>`:'');
 }
 function famRows(fams,mode){
-  const vs=vStats(App.state.profileId),b=getBuild(),build=new Set((b.exercises||[]).map(e=>e.exId));
-  return fams.map(f=>{const done=doneIn(f,vs),inB=inBuild(f).length>0,multi=f.ms.length>1;
+  const vs=vStats(App.state.profileId),b=getBuild(),bl=b.exercises||[],build=new Set(bl.map(e=>e.exId));
+  return fams.map(f=>{const done=doneIn(f,vs),inB=bl.some(e=>e.fam===f.n||f.ms.some(m=>m.id===e.exId)),multi=f.ms.length>1;
     const sub=[multi?f.ms.length+' variations':esc(f.ms[0].equipment||'Bodyweight'),done.length?`<span style="color:#30d158;font-weight:600">✓ ${esc(shortVar(done[0],f))} · ${esc(dshort(vs[done[0].id].last))}</span>`:''].filter(Boolean).join(' · ');
     return `<div class="fam" data-f="${esc(f.n)}"><div class="fam-h" data-tg="1"><div class="ex-info"><div class="ex-name">${esc(f.n)}</div><div class="ex-meta">${sub}</div></div>${multi?'<span class="fam-ch">▾</span>':''}<button class="fam-add ${inB?'on':''}" data-add="${esc(f.n)}" title="Add ${esc(f.n)} to workout">${inB?'✓':'＋'}</button></div><div class="fam-v" hidden></div></div>`}).join('')||'<div class="ll-note" style="padding:8px 0">Nothing matches.</div>';
 }
@@ -9076,11 +9082,15 @@ function bestVariant(f,ok){
   return f.ms.filter(okf).sort((a,b)=>((use[b.equipment||'Bodyweight']||0)-(use[a.equipment||'Bodyweight']||0))||lv(a)-lv(b)||a.name.length-b.name.length)[0]||f.def;
 }
 window.LL13={listHTML,bind,browse,entry,bmOpen,famRows,defaults:defaultsSheet,nDefaults:()=>Object.keys(famDefs()).length,best:bestVariant,varHTML:f=>varRows(f,vStats(App.state.profileId),new Set(),'pick'),smart:f=>getExercise(smartDefault(f,App.state.profileId))};
+App.renderExercises=function(m,hT,hB){
+  hT.textContent='Exercises';
+  hB.innerHTML=`<button class="icon-btn" title="Add custom" onclick="App.openAddCustomExercise()" style="margin-right:4px"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="icon-btn" title="Import" onclick="App.openImportExercises()"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>`;
+  browse(m);
+};
 const _r13=App.render.bind(App);
 App.render=function(){
   _r13();
   const v=this.state.view,m=$id('main');if(!m)return;
-  if(v==='exercises'&&(isBeg()||S().exView!=='all')){/* grouped browse replaces both modes' default */browse(m)}
   if(v==='workout_live'||v==='build')setTimeout(genInject,90);
 };
 })();
@@ -10003,7 +10013,7 @@ window.LL_SYNC_BRIDGE = { GHX, Social, Together };
   let lastAlive=0;
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LLAuth.ready()&&Date.now()-lastAlive>300000){lastAlive=Date.now();LLAuth.verifyAlive()}});
   setInterval(()=>{if(LLAuth.ready()&&!document.hidden){lastAlive=Date.now();LLAuth.verifyAlive()}},600000);
-  try{CHANGELOG.unshift(['3.10.0',['Smarter Describe: emphasis, exact counts, injuries, named exercises, finishers and a Tweak box','Reshuffle now keeps locked exercises and always changes the rest','Add an exercise to any generated workout','General vs Specific exercise names, chosen to fit your equipment','Default variation: your pick, then your most-done, then the most common (set yours with ☆)','Weight recommendations for variations you have not done yet','Build becomes your live workout while one is in progress','Edit workout always matches your live workout','Lift together from a live workout: one phone or two']]);CHANGELOG.unshift(['3.9.0',['Build a workout hub: Guided questions or Describe it, with lock and shuffle on both','Lift with a friend: one phone or two phones live, starting right from Build','Cleaner Home screen','Exercises tab filters: muscle, area and equipment','Add buttons now say "to Build" or "to Current Workout" and show a check once added','Single exercise mode (beginner and advanced merged); swipe-to-add removed','Body map labels stay readable when zoomed']]);CHANGELOG.unshift(['3.8.0',['Body map redesigned: zoom, pan, front/back and fine-grained muscles with matching exercises','Exercises grouped by type, with the variations you have done marked','Add a general exercise (like Deadlift) and choose a specific variation only if you want to']]);CHANGELOG.unshift(['3.7.0',['Describe a workout in words and get one built','Pick exercises by exact muscle area (glutes, upper chest, rear delts…)','Import workouts from text, websites or captions','Beginner and advanced modes','Explore hub, getting-started checklist and feature search','Friends page redesigned with a swipeable activity feed']]);CHANGELOG.unshift(['3.6.0',['Weekly sets per muscle group','Warm-up set builder (turn on or off in Settings)','Settings redesigned like iPhone Settings','Friend activity feed with PRs, kudos and a weekly leaderboard']]);CHANGELOG.unshift(['3.5.0',['Dedicated sign-in screen with email verification','Account & Security: change email/password, sign out, delete account and data','Drag to reorder now works with a mouse or trackpad','Remove friends with the ✕ on their avatar (removes you from each other’s lists)','Fixed friend codes, friend requests and “lift with a friend” workouts']])}catch{}
+  try{CHANGELOG.unshift(['3.10.1',['Fixed the Exercises tab freezing the app','Describe and Reshuffle are several times faster']]);CHANGELOG.unshift(['3.10.0',['Smarter Describe: emphasis, exact counts, injuries, named exercises, finishers and a Tweak box','Reshuffle now keeps locked exercises and always changes the rest','Add an exercise to any generated workout','General vs Specific exercise names, chosen to fit your equipment','Default variation: your pick, then your most-done, then the most common (set yours with ☆)','Weight recommendations for variations you have not done yet','Build becomes your live workout while one is in progress','Edit workout always matches your live workout','Lift together from a live workout: one phone or two']]);CHANGELOG.unshift(['3.9.0',['Build a workout hub: Guided questions or Describe it, with lock and shuffle on both','Lift with a friend: one phone or two phones live, starting right from Build','Cleaner Home screen','Exercises tab filters: muscle, area and equipment','Add buttons now say "to Build" or "to Current Workout" and show a check once added','Single exercise mode (beginner and advanced merged); swipe-to-add removed','Body map labels stay readable when zoomed']]);CHANGELOG.unshift(['3.8.0',['Body map redesigned: zoom, pan, front/back and fine-grained muscles with matching exercises','Exercises grouped by type, with the variations you have done marked','Add a general exercise (like Deadlift) and choose a specific variation only if you want to']]);CHANGELOG.unshift(['3.7.0',['Describe a workout in words and get one built','Pick exercises by exact muscle area (glutes, upper chest, rear delts…)','Import workouts from text, websites or captions','Beginner and advanced modes','Explore hub, getting-started checklist and feature search','Friends page redesigned with a swipeable activity feed']]);CHANGELOG.unshift(['3.6.0',['Weekly sets per muscle group','Warm-up set builder (turn on or off in Settings)','Settings redesigned like iPhone Settings','Friend activity feed with PRs, kudos and a weekly leaderboard']]);CHANGELOG.unshift(['3.5.0',['Dedicated sign-in screen with email verification','Account & Security: change email/password, sign out, delete account and data','Drag to reorder now works with a mouse or trackpad','Remove friends with the ✕ on their avatar (removes you from each other’s lists)','Fixed friend codes, friend requests and “lift with a friend” workouts']])}catch{}
   LLAuth.start();
 })();
 
