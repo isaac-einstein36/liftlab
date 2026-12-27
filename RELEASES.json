@@ -1,5 +1,12 @@
 [
 { 
+  "version": "3.14.0",
+  "date": "2026-12-26",
+  "notes": [
+    "New: Various improvements to lifting with friend and workout searching"
+    ]
+},
+{ 
   "version": "3.13.0",
   "date": "2026-12-24",
   "notes": [
