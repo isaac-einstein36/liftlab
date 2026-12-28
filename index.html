@@ -468,7 +468,7 @@ input,textarea,select{border:1px solid var(--border2)}
       <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.6.3 4.5 2.5 4.5 5.3"/></svg>Friends
     </button>
     <button class="nb" onclick="App.nav('history')" id="nb-history">
-      <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1010 10M12 6v6l4 2"/><path d="M22 2v4h-4"/></svg>History
+      <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1010 10M12 6v6l4 2"/><path d="M22 2v4h-4"/></svg>Plan
     </button>
     <button class="nb" onclick="App.nav('profile')" id="nb-profile">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile
@@ -481,7 +481,7 @@ input,textarea,select{border:1px solid var(--border2)}
 // LiftLab — Full Workout Tracker App
 // ============================================================
 const LL_EMO_ALL=['💪','🏋️','🔥','⚡','🥊','🎯','🌟','🏆','💎','👑','🦾','🧠','❤️','💯','🚀','🌙','☀️','🌈','⭐','✨','🏃','🚴','🏊','🤸','🧘','🤼','🥋','⛹️','🏄','🧗','🏔️','🛡️','⚔️','🎽','🥇','🎖️','🦁','🐯','🐺','🐉','🦅','🦍','🐻','🐂','🦈','🐍','🦏','🦬','🍗','🥩','🥑','🍌','🥚','🍎','☕','🍺','💧','🧊','🌋','🌪️','🌊','🪨','⛓️','🔩','🎸','🎧','📈','💥','😤','😎','🫡','🙌','👊','🤝','🧨','🔱','🪽'];
-const CURRENT_VERSION = '4.04.0';
+const CURRENT_VERSION = '4.05.0';
 const RELEASES_URL = '';
 
 // ---- Typo-tolerant search ----
@@ -5091,7 +5091,7 @@ const Social={
 App.renderFriends=function(m,hT){
   hT.textContent='Friends';
   const c=GH.creds(),fr=DB.get('friends')||[],cache=DB.get('friendCache')||{};
-  if(!c){m.innerHTML=`<div class="empty"><span class="empty-ico">👥</span><div class="empty-t">Friends need sync</div><div class="empty-s">Friends share through your private Firebase sync. Set it up once (2 minutes) to start.</div><button class="btn btn-p" style="margin-top:16px" onclick="App.openGHSetup()">Set up sync</button></div>`;return}
+  if(!c){m.innerHTML=`<div class="empty"><span class="empty-ico">👥</span><div class="empty-t">Friends need sync</div><div class="empty-s">Create a free account to add friends and sync across devices.</div><button class="btn btn-p" style="margin-top:16px" onclick="App.openGHSetup()">Set up sync</button></div>`;return}
   const feed=fr.flatMap(f=>((cache[f.g]||{}).workouts||[]).map(w=>({f,w}))).sort((a,b)=>String(b.w.d).localeCompare(String(a.w.d))).slice(0,30);
   m.innerHTML=`<div style="padding:12px 16px">
     ${Social.on()?`<div class="ll-card"><div class="ll-h" style="margin-top:0">Your friend code</div>${qr(Social.code())}
@@ -5604,7 +5604,7 @@ LL2.addFriend=()=>{sheet('Add a friend',`<div class="ll-note" style="margin-bott
 App.renderFriends=function(m,hT){
   hT.textContent='Friends';
   const c=GH.creds(),fr=DB.get('friends')||[],cache=DB.get('friendCache')||{};
-  if(!c){m.innerHTML=`<div class="empty"><span class="empty-ico">👥</span><div class="empty-t">Friends need sync</div><div class="empty-s">Friends share through your private Firebase sync. Set it up once (2 minutes).</div><button class="btn btn-p" style="margin-top:16px" onclick="App.openGHSetup()">Set up sync</button></div>`;return}
+  if(!c){m.innerHTML=`<div class="empty"><span class="empty-ico">👥</span><div class="empty-t">Friends need sync</div><div class="empty-s">Create a free account to add friends and sync across devices.</div><button class="btn btn-p" style="margin-top:16px" onclick="App.openGHSetup()">Set up sync</button></div>`;return}
   const me=Social.summary(),feed=fr.flatMap(f=>((cache[f.g]||{}).workouts||[]).map(w=>({f:{...f,...cache[f.g]},w}))).sort((a,b)=>String(b.w.d).localeCompare(String(a.w.d))).slice(0,30);
   m.innerHTML=LL11x.friendsPage(me,fr,cache,feed);
   if(fr.length&&Date.now()-(App._frT||0)>60000){App._frT=Date.now();Promise.all(fr.map(f=>Social.fetch(f))).then(()=>{if(App.state.view==='friends')App.render()})}
@@ -10415,7 +10415,7 @@ const defStyle=d=>d>=5?'ppl':d==4?'ul':'full';
 function generate(p,focus,avoid,muscles=[]){
   const all=getEquipmentListLive(),equip=p.equip==='gym'?all:all.filter(e=>e==='Bodyweight'||(p.equip==='db'&&e==='Dumbbell'));
   const R=autoBuild({...defQ(),goal:p.goal,focus,muscles,time:45,level:p.level,equip,_avoid:avoid});
-  return R.slots.map(x=>{avoid.add(famKey(x.e));return LL13.entry({exId:x.e.id,sets:R.sets,reps:R.reps})});
+  return R.slots.map(x=>{avoid.add(famKey(x.e));return LL13.entry({exId:x.e.id,sets:R.sets,reps:R.reps,gen:!!p.general})});
 }
 function fill(p,focuses,old={}){
   const avoid=new Set(),seen={},total={};focuses.forEach(f=>total[f]=(total[f]||0)+1);
@@ -10476,6 +10476,7 @@ function tired(p){
   if(p.light&&Date.now()-p.light<42*864e5)return false;
   return [1,2,3,4,5].every(k=>{const end=monday()-(k-1)*7*864e5,a=end-7*864e5;return hist().filter(w=>when(w)>=a&&when(w)<end).length>=Math.max(2,p.days-1)});
 }
+const label=e=>e.gen&&e.fam?e.fam+' (any type)':getExercise(e.exId)?.name;
 const nextIdx=p=>p.list.length?p.next%p.list.length:0;
 const weekCount=()=>thisWeek().length;
 function startPlan(i){
@@ -10497,34 +10498,55 @@ function endEdit(save){
   const edit=DB.get('planEdit'),p=getPlan(),w=p.list.find(x=>x.id===edit.id),b=DB.get('buildWorkout');
   if(save&&w&&b){w.name=b.name||w.name;w.ex=b.exercises||[];put('plan',p)}
   edit.backup?DB.set('buildWorkout',edit.backup):DB.del('buildWorkout');DB.del('planEdit');
-  App.nav('home');planSheet();
+  planSheet();
+}
+function logView(){
+  const v=App.state.view;if(v!=='history'&&v!=='calendar')return;
+  const m=q('#main'),tab=v==='calendar'?'cal':App.state.logTab||'plan';
+  qa('.nb').forEach(b=>b.classList.toggle('on',b.id==='nb-history'));
+  if(tab==='plan'){q('#hB').innerHTML='';m.innerHTML='<div id="v4PlanPage" style="padding:0 16px 24px"></div>';planPage(q('#v4PlanPage'))}
+  if(tab==='cal'){App.renderCalendar(m,q('#hT'),q('#hB'));q('#hB').innerHTML='';const p=getPlan(),w=p?.list[nextIdx(p)];
+    if(w){m.insertAdjacentHTML('afterbegin',`<div id="v4Next" class="ll-card" style="margin:0 16px 12px"><b>Next up: ${esc(w.name)}</b><div class="ll-note">${weekCount()} of ${p.days} done this week</div><button class="btn btn-p btn-full v4o">Start workout</button></div>`);q('#v4Next button').onclick=()=>startPlan()}}
+  q('#hT').textContent='Plan';
+  q('#v4Tabs')?.remove();
+  m.insertAdjacentHTML('afterbegin',`<div id="v4Tabs" class="bw-seg">${[['plan','My plan'],['cal','Calendar'],['list','History']].map(([k,t])=>`<button data-t="${k}" class="${k===tab?'on':''}">${t}</button>`).join('')}</div>`);
+  qa('#v4Tabs button').forEach(b=>b.onclick=()=>{App.state.logTab=b.dataset.t;App.nav('history')});
 }
 function editBar(){
-  if(App.state.view!=='build'||!DB.get('planEdit')||q('#v4Edit'))return;
-  q('#main').insertAdjacentHTML('afterbegin','<div id="v4Edit" class="ll-card"><b>Editing your plan</b><div><button class="btn btn-p">Save to plan</button><button class="btn btn-s">Cancel</button></div></div>');
+  const edit=DB.get('planEdit'),on=App.state.view==='build'&&!!edit;
+  document.body.classList.toggle('v4editing',on);
+  if(!on)return;
+  const w=getPlan().list.find(x=>x.id===edit.id);q('#hT').textContent='Edit workout';
+  if(q('#v4Edit'))return;
+  qa('#main .section-lbl').filter(e=>e.textContent.trim()==='Participants').forEach(e=>{[e,e.nextElementSibling,e.nextElementSibling?.nextElementSibling].forEach(x=>x&&(x.hidden=true))});
+  q('#buildList').insertAdjacentHTML('beforebegin',`<div class="section-lbl">Already in ${esc(w?.name||'this workout')}</div>`);
+  q('#buildList').insertAdjacentHTML('afterend','<button class="btn btn-s btn-full v4o" id="v4Add">＋ Add another exercise</button>');
+  q('#v4Add').onclick=()=>q('[data-muscle-btn]').parentElement.scrollIntoView({block:'center',behavior:'smooth'});
+  q('#main').insertAdjacentHTML('afterbegin','<div id="v4Edit" class="ll-card"><b>You’re editing a plan workout</b><div class="ll-note">The exercises below are already in it. Change them, then save.</div><div><button class="btn btn-p">Save to plan</button><button class="btn btn-s">Cancel</button></div></div>');
   const [save,cancel]=qa('#v4Edit button');save.onclick=()=>endEdit(true);cancel.onclick=()=>endEdit(false);
 }
 function planSheet(){
-  qa('.v4plan').forEach(x=>x.remove());const p=getPlan();if(!p)return LL_SETUP();
+  if(!getPlan())return LL_SETUP();
+  qa('.overlay').forEach(x=>x.remove());App.state.logTab='plan';App.nav('history');
+}
+function planPage(o){
+  const p=getPlan();if(!p){o.innerHTML='<p>No plan yet.</p><button class="btn btn-p btn-full">Set up my plan</button>';o.onclick=e=>{if(e.target.closest('button'))LL_SETUP()};return}
   const pick=(id,list,val)=>`<select id="${id}">${list.map(([v,t])=>`<option value="${v}" ${v==val?'selected':''}>${t}</option>`).join('')}</select>`;
-  const o=sheet(`<div class="sh-title">My plan</div><div class="ll-note">Workouts go in order, on whatever days suit you. This week: ${weekCount()} of ${p.days} done.</div>
-  ${p.list.map((w,i)=>`<div class="v4wk" data-i="${i}"><b>${esc(w.name)}</b>${i===nextIdx(p)?' <span class="pill p-g">Next</span>':''}<div class="ll-note">${esc(w.ex.map(e=>getExercise(e.exId)?.name).filter(Boolean).join(', '))||'No exercises yet'}</div>
+  o.innerHTML=`<div class="ll-note">Workouts go in order, on whatever days suit you. This week: ${weekCount()} of ${p.days} done.</div>
+  ${p.list.map((w,i)=>`<div class="v4wk" data-i="${i}"><b>${esc(w.name)}</b>${i===nextIdx(p)?' <span class="pill p-g">Next</span>':''}<div class="ll-note">${esc(w.ex.map(label).filter(Boolean).join(', '))||'No exercises yet'}</div>
     <button data-a="start">Start</button><button data-a="edit">Edit</button>${i?'<button data-a="up">Move up</button>':''}<button data-a="del">Remove</button></div>`).join('')}
-  ${thisWeek().length?`<p class="ll-note">Logged this week: ${esc(thisWeek().map(w=>w.name).join(', '))}</p><button class="btn btn-s btn-full v4o" data-a="re">Rebuild rest of week from what I’ve logged</button>`:''}<button class="btn btn-s btn-full v4o" data-a="add">Add a workout</button><button class="btn btn-s btn-full v4o" data-a="cal">Training calendar</button>
+  ${thisWeek().length?`<p class="ll-note">Logged this week: ${esc(thisWeek().map(w=>w.name).join(', '))}</p><button class="btn btn-s btn-full v4o" data-a="re">Rebuild rest of week from what I’ve logged</button>`:''}<button class="btn btn-s btn-full v4o" data-a="add">Add a workout</button>
   <details><summary>Change split or days</summary><div class="v4pick">${pick('v4St',[['full','Full body'],['ul','Upper / Lower'],['ppl','Push / Pull / Legs']],p.style)}${pick('v4Dy',[2,3,4,5,6].map(n=>[n,n+' days a week']),p.days)}</div><button class="btn btn-s btn-full v4o" data-a="new">Create new workouts</button></details>
-  <button class="btn btn-p btn-full v4o" data-a="done">Done</button>`);
-  o.classList.add('v4plan');
-  const close=()=>{o.remove();App.render()};o.onclick=e=>{
-    if(e.target===o)return close();
+  <div class="v4pick">${pick('v4Gn',[[0,'Specific exercises'],[1,'General (any variation)']],p.general?1:0)}</div><div class="ll-note">General lists the movement, such as a lunge, and you pick the type at the gym.</div>`;
+  q('#v4Gn',o).onchange=e=>{p.general=e.target.value==1;p.list.forEach(w=>w.ex=w.ex.map(x=>{const n=LL13.entry({exId:x.exId,gen:p.general});return{...x,fam:n.fam,gen:n.gen}}));put('plan',p);planSheet()};
+  o.onclick=e=>{
     const a=e.target.dataset.a;if(!a)return;const i=+e.target.closest('[data-i]')?.dataset.i,nextId=p.list[nextIdx(p)]?.id,keep=()=>{p.next=Math.max(0,p.list.findIndex(w=>w.id===nextId));put('plan',p);planSheet()};
-    if(a==='done')close();
     if(a==='re')rebuild();
-    if(a==='start'){o.remove();startPlan(i)}
+    if(a==='start')startPlan(i);
     if(a==='edit')editPlan(p.list[i].id);
     if(a==='up'){[p.list[i-1],p.list[i]]=[p.list[i],p.list[i-1]];keep()}
     if(a==='del'&&confirm('Remove '+p.list[i].name+' from your plan?')){p.list.splice(i,1);keep()}
     if(a==='add'){const id='w'+Date.now();p.list.push({id,name:'Workout '+(p.list.length+1),ex:[]});put('plan',p);editPlan(id)}
-    if(a==='cal'){o.remove();App.nav('calendar')}
     if(a==='new'&&confirm('Replace your plan workouts with new ones?')){p.style=q('#v4St',o).value;p.days=+q('#v4Dy',o).value;delete p.base;fill(p,focusList(p.style,p.days));planSheet()}
   };
 }
@@ -10551,13 +10573,15 @@ window.LL_SETUP=()=>{
   const Q=[['goal','What’s your goal?',[['muscle','Build muscle'],['strength','Get stronger'],['endurance','Endurance'],['general','General fitness']]],
     ['level','How much have you lifted?',[['easy','I’m new to it'],['standard','I have experience']]],
     ['equip','What can you use?',[['gym','A full gym'],['db','Dumbbells'],['bw','Just my body']]],
-    ['days','Days per week?',[[2,'2'],[3,'3'],[4,'4'],[5,'5 or more']]]];
+    ['days','Days per week?',[[2,'2'],[3,'3'],[4,'4'],[5,'5 or more']]],
+    ['general','How exact should the plan be?',[[false,'Specific exercises (recommended if new)'],[true,'General movements, I’ll pick the type']]]];
   const a={};let i=0;const o=sheet('');o.onclick=null;
   const done=()=>{DB.set('onboarded',true);DB.set('tour_done',1);put('hideStart',true);o.remove()};
   const draw=()=>{const [k,t,opts]=Q[i];
-    q('.sh-body',o).innerHTML=`<div class="sh-title">${t}</div><div class="ll-note">Step ${i+1} of 4</div>${opts.map((x,n)=>`<button class="btn btn-s btn-full v4o" data-n="${n}">${x[1]}</button>`).join('')}<button class="v4link">Skip setup</button>`;
-    q('.v4link',o).onclick=done;
-    qa('.v4o',o).forEach(b=>b.onclick=()=>{a[k]=opts[b.dataset.n][0];if(++i<4)return draw();put('plan',a);done();App.nav('home');setTimeout(startTour,500)})};
+    q('.sh-body',o).innerHTML=`<div class="sh-title">${t}</div><div class="ll-note">Step ${i+1} of ${Q.length}</div>${opts.map((x,n)=>`<button class="btn btn-s btn-full v4o" data-n="${n}">${x[1]}</button>`).join('')}${i?'<button class="v4link" data-back>‹ Back</button>':''}<button class="v4link" data-skip>Skip setup</button>`;
+    const back=q('[data-back]',o);if(back)back.onclick=()=>{i--;draw()};
+    q('[data-skip]',o).onclick=done;
+    qa('.v4o',o).forEach(b=>b.onclick=()=>{a[k]=opts[b.dataset.n][0];if(++i<Q.length)return draw();put('plan',a);done();App.nav('home');setTimeout(startTour,500)})};
   draw();
 };
 /* Home: today's workout and guest reminder */
@@ -10566,7 +10590,7 @@ function home(){
   const p=getPlan(),w=p?.list[nextIdx(p)],guest=DB.get('guest'),live=App.state.activeWorkout;
   q('#main').insertAdjacentHTML('afterbegin',`<div id="v4Today" class="ll-card" style="margin:12px 16px">
     <b style="font-size:20px">${w?'Next up: '+esc(w.name):p?'Your plan is empty':'New here? Get your first workout'}</b>${p?`<div class="ll-note">${weekCount()} of ${p.days} workouts done this week</div>`:''}
-    <button class="btn btn-p btn-full v4o" id="v4Go">${live?'Resume workout':w?'Start workout':p?'Add a workout':'Set up my plan (4 taps)'}</button>
+    <button class="btn btn-p btn-full v4o" id="v4Go">${live?'Resume workout':w?'Start workout':p?'Add a workout':'Set up my plan (5 taps)'}</button>
     ${p&&thisWeek().length?'<button class="v4link" id="v4Re">Rebuild week from logged workouts</button>':''}${p&&tired(p)?'<button class="v4link" id="v4Light">You’ve trained hard for 5 weeks. Take a lighter week</button>':''}
     ${p?'<button class="v4link" id="v4Ed">View plan or pick another workout</button><button class="v4link" id="v4Tour">Show me how to log a workout</button>':''}${guest?'<button class="v4link" id="v4Up">Create an account to back up your workouts</button>':''}</div>`);
   q('#v4Go').onclick=()=>live||w?startPlan():p?planSheet():LL_SETUP();
@@ -10585,7 +10609,7 @@ function progress(){
       const w=+s.weight,r=+s.reps,up=w&&r>=10;
       row.insertAdjacentHTML('afterbegin',`<div class="v4prog">Last time ${w?w+' × ':''}${r}${w?'':' reps'}, try ${up?w+step_()+' × 8':(w?w+' × ':'')+(r+1)} today</div>`)})});
 }
-for(const [name,fn] of [['render',()=>{home();editBar();units();progress()}],['renderWorkoutLive',progress]]){
+for(const [name,fn] of [['render',()=>{logView();home();editBar();units();nameHint();progress()}],['renderWorkoutLive',progress]]){
   const f=App[name];App[name]=function(...a){const r=f.apply(this,a);fn();return r};
 }
 /* Finish summary */
@@ -10647,6 +10671,25 @@ const relabel=root=>{
   qa('input[placeholder="lbs"]').forEach(e=>e.placeholder='kg');
 };
 new MutationObserver(()=>relabel(document.body)).observe(document.body,{childList:true,subtree:true,characterData:true});
+const acct=LLAuth.account.bind(LLAuth);
+LLAuth.account=()=>DB.get('guest')?LLAuth.showLogin('signup','Create a free account to sync your workouts across devices.'):acct();
+const me=()=>(DB.get('profiles')||[]).find(x=>x.id===App.state.profileId);
+const unnamed=()=>/^me$/i.test((me()?.name||'').trim());
+function askName(then){
+  const o=sheet('<div class="sh-title">What should friends call you?</div><div class="ll-note">Right now you’d show up as “Me”.</div><input id="v4Name" maxlength="30" placeholder="Your name" style="width:100%;font-size:16px;margin-top:10px"><button class="btn btn-p btn-full v4o">Save name</button>');
+  q('button.v4o',o).onclick=()=>{const name=q('#v4Name',o).value.trim();if(!name||/^me$/i.test(name))return App.toast('Enter your name');
+    DB.set('profiles',DB.get('profiles').map(x=>x.id===App.state.profileId?{...x,name,u:Date.now()}:x));schedSync();o.remove();App.render();then&&then()};
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,.ri,.fc-chip,.hub-friend');if(!b||!unnamed())return;
+  if(!/invite|share|my (qr|code|link)|add (a )?friend|lift with/i.test(b.textContent)||b.textContent.length>90)return;
+  e.preventDefault();e.stopImmediatePropagation();askName(()=>b.isConnected&&b.click());
+},true);
+function nameHint(){
+  if(App.state.view!=='friends'||!unnamed()||q('#v4Hint'))return;
+  q('#main').insertAdjacentHTML('afterbegin','<div id="v4Hint" class="ll-card" style="margin:12px 16px"><b>Set up your profile first</b><div class="ll-note">Friends will see “Me” until you add your name.</div><button class="btn btn-p btn-full v4o">Add my name</button></div>');
+  q('#v4Hint button').onclick=()=>askName();
+}
 /* Plain-language help */
 const HELP={ss:'A superset is two exercises done back to back, resting only after both.',wu:'Warm-up sets are lighter sets that get you ready. They don’t need to feel hard.'};
 const info=(el,k)=>{if(el.dataset.v4)return;el.dataset.v4=1;const i=document.createElement('button');i.className='v4i';i.textContent='ⓘ';i.setAttribute('aria-label','What is this?');i.onclick=e=>{e.stopPropagation();alert(HELP[k])};el.after(i)};
@@ -10665,6 +10708,8 @@ input.si{min-height:46px;font-size:18px}.sc-btn{min-width:46px;min-height:46px}.
 .v4pick{display:flex;gap:8px}.v4pick select{flex:1;min-width:0;min-height:44px;font-size:16px}
 #v4Edit{margin:12px 16px 0}#v4Edit div{display:flex;gap:8px;margin-top:8px}#v4Edit button{flex:1}
 body.v4hasplan .hm-hero{display:none}
+body.v4editing #llHub,body.v4editing .hub-friend,body.v4editing #llBA,body.v4editing #hB{display:none!important}
+#v4Tabs{margin:0 16px 12px}
 .v4ring{outline:3px solid var(--accent)!important;outline-offset:2px}[id^="liveex-"]>.v4ring{outline-offset:-4px}
 .v4sec{padding:0 20px 24px}.v4chip{margin:0 6px 6px 0;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--border2);background:none;color:var(--t1);font:inherit}.v4chip.on{background:var(--accent);color:#fff}
 #v4Tip{box-shadow:0 8px 30px rgba(0,0,0,.45);position:fixed;left:16px;right:16px;max-width:400px;margin:auto;z-index:4501;background:var(--surface);color:var(--t1);border-radius:16px;padding:14px 16px;font-size:16px}#v4Tip button{background:none;border:0;color:var(--accent2);font:inherit;font-weight:700;min-height:44px;margin-right:20px}
