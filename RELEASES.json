@@ -1,5 +1,12 @@
 [
 {
+  "version": "4.06.0",
+  "date": "2026-12-27",
+  "notes": [
+    "New: Made building a workout and finding workout history easier"
+  ]
+},
+{
   "version": "4.05.0",
   "date": "2026-12-27",
   "notes": [
