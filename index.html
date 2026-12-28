@@ -481,7 +481,7 @@ input,textarea,select{border:1px solid var(--border2)}
 // LiftLab — Full Workout Tracker App
 // ============================================================
 const LL_EMO_ALL=['💪','🏋️','🔥','⚡','🥊','🎯','🌟','🏆','💎','👑','🦾','🧠','❤️','💯','🚀','🌙','☀️','🌈','⭐','✨','🏃','🚴','🏊','🤸','🧘','🤼','🥋','⛹️','🏄','🧗','🏔️','🛡️','⚔️','🎽','🥇','🎖️','🦁','🐯','🐺','🐉','🦅','🦍','🐻','🐂','🦈','🐍','🦏','🦬','🍗','🥩','🥑','🍌','🥚','🍎','☕','🍺','💧','🧊','🌋','🌪️','🌊','🪨','⛓️','🔩','🎸','🎧','📈','💥','😤','😎','🫡','🙌','👊','🤝','🧨','🔱','🪽'];
-const CURRENT_VERSION = '4.02.0';
+const CURRENT_VERSION = '4.04.0';
 const RELEASES_URL = '';
 
 // ---- Typo-tolerant search ----
@@ -5169,23 +5169,7 @@ window.LL2={
 };
 
 // ---------- Onboarding ----------
-function onboard(){if(window.LL_SETUP)return LL_SETUP();
-  const n=allExercises().length;
-  const S=[['👋','Welcome to LiftLab','Plan workouts, log every set, and watch your strength climb. This takes 30 seconds.'],
-    ['🛠','Build or pick a workout','Tap <b>Build</b>, add exercises by muscle, or start a saved plan. Tap the ✓ after each set — rest timer included.'],
-    ['🔎',`${n}+ exercises`,'Filter by muscle, equipment or difficulty, sort by what you use most, and save favorites. Add your own anytime.'],
-    ['☁️','Synced to your account','You’re signed in, so your workouts back up automatically and appear on any device where you sign in.'],
-    ['👥','Lift with friends','Swap friend codes to see each other’s workouts, or text any workout as a link they open right in LiftLab.']];
-  let i=0;const o=document.createElement('div');o.className='overlay';o.style.cssText='justify-content:center;align-items:center;z-index:300';
-  const done=go=>{DB.set('onboarded',true);o.remove();if(go)App.openGHSetup()};
-  const draw=()=>{const s=S[i],last=i===S.length-1;
-    o.innerHTML=`<div class="ll-ob"><button class="btn-g" style="position:absolute;right:10px;top:8px" id="obS">Skip</button><div style="font-size:64px;margin-top:18px">${s[0]}</div><div style="font-size:22px;font-weight:800;margin:10px 0 8px">${s[1]}</div><div style="font-size:15px;color:var(--t2);line-height:1.55;min-height:92px">${s[2]}</div>
-    <div style="display:flex;gap:6px;justify-content:center;margin:12px 0">${S.map((_,k)=>`<span style="width:${k===i?18:7}px;height:7px;border-radius:4px;background:${k===i?'var(--accent)':'var(--surface3)'};transition:.2s"></span>`).join('')}</div>
-    ${last?`<button class="btn btn-p btn-full" id="obA">Take the quick tour</button><button class="btn btn-s btn-full" style="margin-top:8px" id="obB">Start lifting</button>`:`<div style="display:flex;gap:8px">${i?'<button class="btn btn-s" style="flex:1" id="obP">‹ Back</button>':''}<button class="btn btn-p" style="flex:2" id="obN">Next</button></div>`}</div>`;
-    const g=id=>o.querySelector(id);g('#obS').onclick=()=>done();
-    if(last){g('#obA').onclick=()=>{done();setTimeout(()=>LL8.tour(),450)};g('#obB').onclick=()=>{DB.set('tour_done',1);done()}}else{g('#obN').onclick=()=>{i++;draw()};if(i)g('#obP').onclick=()=>{i--;draw()}}};
-  document.body.appendChild(o);draw();
-}
+function onboard(){LL_SETUP()}
 
 // ---------- Navigation: history-based back (swipe + button), sheets included ----------
 App._depth=0;
@@ -6430,7 +6414,7 @@ const _rb=App._refreshBuild.bind(App);App._refreshBuild=function(){_rb();buildCh
 const _un=App.updateBuildName.bind(App);App.updateBuildName=function(v){_un(v);buildChip()};
 const _lsp=App.loadSavedPlan.bind(App);
 App.loadSavedPlan=function(i){const p=(DB.get('savedPlans')||[])[i];_lsp(i);if(p){const b=DB.get('buildWorkout');if(b){b.fromPlan=p.id;b.description=p.description||'';DB.set('buildWorkout',b)}buildChip();buildDescSafe()}};
-window.autoBuild=autoBuild;window.defQ=defQ;
+window.autoBuild=autoBuild;window.defQ=defQ;window.famKey=famKey;
 window.LL6={
   auto:autoForm,
   swipeLabel:()=>({right:'Swipe right',left:'Swipe left',off:'Off'}[swipeDir()]),
@@ -6829,9 +6813,6 @@ App.render=function(){
   }
   if(v==='build'&&!m.querySelector('#llFriendB')&&m.firstElementChild)m.firstElementChild.insertAdjacentHTML('afterbegin','<div id="llFriendB" class="ll-banner" style="margin:0 0 12px" onclick="LL8.friendLift()">👥 <b>Lift with a friend</b><span>Log for them on this phone ›</span></div>');
   const T=TIPS[v];
-  if(false&&T&&!tipsSeen()[v]&&!$id('llTour')&&!document.querySelector('.overlay')&&!m.querySelector('#llTip')&&DB.get('onboarded')){
-    m.insertAdjacentHTML('afterbegin',`<div id="llTip" class="ll-tip"><div style="font-size:26px">${T[0]}</div><div style="flex:1"><b>${T[1]}</b><div class="ll-note" style="color:var(--t2);margin-top:2px">${T[2]}</div></div><button class="btn btn-s btn-xs" onclick="LL8.tipDone('${v}')">Got it</button></div>`);
-  }
   const nb=$id('nb-friends');if(nb)nb.classList.toggle('dot',reqCount()>0);
 };
 function helpSheet(){
@@ -8720,13 +8701,7 @@ function exploreView(m,hT,hB){
   </div>`;
   const i=m.querySelector('#exQ');i.oninput=()=>{App.state.exploreQ=i.value;clearTimeout(exploreView._t);exploreView._t=setTimeout(()=>{const p=i.selectionStart;exploreView(m,hT,hB);const n=m.querySelector('#exQ');n.focus();n.setSelectionRange(p,p)},160)};
 }
-function checklist(){
-  if(S().hideStart)return '';
-  const hist=(DB.get('workoutHistory')||[]).length,fr=(DB.get('friends')||[]).length;
-  const items=[['Describe or build your first workout',!!DB.get('used_describe')||!!(getBuild().exercises||[]).length||hist>0,'LL12.go(\'describe\')'],['Log a workout',hist>0,'App.nav(\'build\')'],['Check your weekly sets by muscle',!!DB.get('used_weekly'),'LL12.go(\'weekly\')'],['Add a friend',fr>0,'LL12.go(\'friends\')'],['Browse all features',!!DB.get('used_explore'),'LL12.go(\'explore\')']];
-  const done=items.filter(i=>i[1]).length;if(done===items.length)return '';
-  return `<div id="llStart" class="ll-card" style="margin-bottom:12px"><div style="display:flex;align-items:center"><b style="flex:1">🚀 Get started · ${done}/${items.length}</b><button class="btn-g" onclick="LL12.hideStart()">Hide</button></div>${items.map(i=>`<div class="chk-i ${i[1]?'done':''}" ${i[1]?'':`onclick="${i[2]}" style="cursor:pointer"`}><i>${i[1]?'✓':''}</i><b style="font-weight:500">${i[0]}</b></div>`).join('')}</div>`;
-}
+function checklist(){return ''}
 
 /* ================= public API ================= */
 window.LL12={
@@ -10435,59 +10410,142 @@ const cfg=()=>DB.get('settings')||{},put=(k,v)=>{const s=cfg();s[k]=v;DB.set('se
 const hist=()=>(DB.get('workoutHistory')||[]).filter(w=>w.profileId===App.state.profileId);
 const sheet=h=>{const o=document.createElement('div');o.className='overlay';o.innerHTML='<div class="sheet"><div class="sh-bar"></div><div class="sh-body" style="padding-bottom:24px">'+h+'</div></div>';o.onclick=e=>{if(e.target===o)o.remove()};document.body.appendChild(o);return o};
 const SPLIT=d=>d>=5?['Push','Pull','Legs']:d==4?['Upper','Lower']:['Full body'];
-const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],FOC=['Rest','Full body','Upper','Lower','Push','Pull','Legs','Core'];
-const getPlan=()=>{const p=cfg().plan;if(!p)return;if(!p.week){const d=+p.days,on={2:[0,3],3:[0,2,4],4:[0,1,3,4]}[d]||[0,1,2,3,4],sp=SPLIT(d);let n=0;p.week=DAYS.map((_,i)=>on.includes(i)?sp[n++%sp.length]:'Rest');p.work={}}return p};
-function workFor(p,focus){
-  if(p.work[focus])return p.work[focus];
+const STYLES={full:['Full body'],ul:['Upper','Lower'],ppl:['Push','Pull','Legs']};
+const defStyle=d=>d>=5?'ppl':d==4?'ul':'full';
+function generate(p,focus,avoid,muscles=[]){
   const all=getEquipmentListLive(),equip=p.equip==='gym'?all:all.filter(e=>e==='Bodyweight'||(p.equip==='db'&&e==='Dumbbell'));
-  const R=autoBuild({...defQ(),goal:p.goal,focus,muscles:[],time:45,level:p.level,equip});
-  p.work[focus]=R.slots.map(x=>({exId:x.e.id,sets:R.sets,reps:R.reps}));put('plan',p);return p.work[focus];
+  const R=autoBuild({...defQ(),goal:p.goal,focus,muscles,time:45,level:p.level,equip,_avoid:avoid});
+  return R.slots.map(x=>{avoid.add(famKey(x.e));return LL13.entry({exId:x.e.id,sets:R.sets,reps:R.reps})});
 }
-const dayNo=()=>(new Date().getDay()+6)%7;
-const today=()=>{const p=getPlan();if(!p)return;const d=dayNo();let j=d;for(let k=0;k<7&&p.week[j]==='Rest';k++)j=(j+1)%7;return{p,rest:p.week[d]==='Rest',focus:p.week[j],day:DAYS[j]}};
-const nextUp=p=>{for(let k=1;k<=7;k++){const j=(dayNo()+k)%7;if(p.week[j]!=='Rest')return DAYS[j]+': '+p.week[j]}return 'Nothing scheduled'};
-function startToday(){
+function fill(p,focuses,old={}){
+  const avoid=new Set(),seen={},total={};focuses.forEach(f=>total[f]=(total[f]||0)+1);
+  p.list=focuses.map((f,i)=>{seen[f]=(seen[f]||0)+1;
+    const kept=seen[f]===1&&old[f];
+    return{id:'w'+Date.now()+i,name:total[f]>1?f+' '+'ABCDE'[seen[f]-1]:f,ex:kept?old[f].map(x=>LL13.entry(x)):generate(p,f,avoid)}});
+  p.next=0;delete p.week;delete p.work;put('plan',p);
+}
+const focusList=(style,days)=>Array.from({length:Math.max(+days,STYLES[style].length)},(_,i)=>STYLES[style][i%STYLES[style].length]);
+function getPlan(){
+  const p=cfg().plan;if(!p)return;
+  if(!p.list){p.style=p.style||defStyle(+p.days);const old=(p.week||[]).filter(f=>f!=='Rest');fill(p,old.length?old:focusList(p.style,p.days),p.work)}
+  if(p.base&&p.baseWeek<monday()){p.list=p.base;p.next=0;delete p.base;put('plan',p)}
+  logged(p);return p;
+}
+const monday=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return +d};
+const when=w=>Date.parse(w.startTime||w.date)||0;
+const thisWeek=()=>hist().filter(w=>when(w)>=monday()).sort((a,b)=>when(a)-when(b));
+const muscleSets=list=>{const c={};list.forEach(w=>(w.exercises||[]).forEach(e=>{const m=getExercise(e.exId)?.muscle,n=(e.sets||[]).filter(t=>t.completed).length;if(m&&n)c[m]=(c[m]||0)+n}));return c};
+/* Any logged workout counts: match it to a plan workout and move the queue past it */
+function logged(p){
+  const seen=p.seen||[],fresh=thisWeek().filter(w=>!seen.includes(w.id));if(!fresh.length)return;
+  fresh.forEach(w=>{
+    let at=p.list.findIndex(x=>x.id===w.planId);
+    if(at<0){const got=Object.keys(muscleSets([w]));let best=.5;p.list.forEach((x,i)=>{const want=[...new Set(x.ex.map(e=>getExercise(e.exId)?.muscle))],score=want.filter(m=>got.includes(m)).length/(want.length||1);if(score>best){best=score;at=i}})}
+    if(at>=0)p.next=at+1;
+  });
+  p.seen=[...seen,...fresh.map(w=>w.id)].slice(-50);put('plan',p);
+}
+/* Rebuild the rest of this week around what hasn't been trained yet. The usual plan returns next Monday. */
+function rebuild(){
+  const p=getPlan(),done=thisWeek();
+  if(!done.length)return App.toast('Log a workout this week first');
+  const n=Math.max(1,p.days-done.length),have=muscleSets(done);
+  const order=['Legs','Back','Chest','Shoulders','Glutes','Abdominals','Biceps','Triceps'].sort((a,b)=>(have[a]||0)-(have[b]||0));
+  const low=order.slice(0,Math.min(order.length,Math.max(4,n*3)));
+  if(!confirm(`Build ${n} workout${n>1?'s':''} for the rest of this week, focused on ${low.join(', ')}? Your usual plan returns next week.`))return;
+  const avoid=new Set();p.base=p.base||p.list;p.baseWeek=monday();p.next=0;
+  p.list=Array.from({length:n},(_,i)=>({id:'w'+Date.now()+i,name:'Catch-up '+'ABCDEF'[i],ex:generate(p,'Custom',avoid,low.filter((_,k)=>k%n===i))}));
+  put('plan',p);planSheet();
+}
+/* Progression, prefilled into every new workout */
+const kg=()=>cfg().unit==='kg',step_=()=>kg()?2.5:5;
+function suggest(t){const w=+t.weight,r=+t.reps;if(!r)return;return w&&r>=10?{weight:w+step_(),reps:8}:{weight:w||'',reps:r+1}}
+const begin=App.beginWorkout;
+App.beginWorkout=function(data){
+  const p=cfg().plan,light=p?.light&&Date.now()-p.light<7*864e5;
+  const exercises=(data.exercises||[]).map(e=>{
+    const last=getLastPerformance(e.exId,this.state.profileId);
+    let sets=(e.sets||[{},{},{}]).map((t,i)=>({...t,...(last&&suggest(last.sets[i]||last.sets[0]||{}))}));
+    if(light)sets=sets.slice(0,Math.max(1,Math.ceil(sets.length*2/3))).map(t=>({...t,weight:+t.weight?Math.round(t.weight*.9/step_())*step_():t.weight}));
+    return{...e,sets};
+  });
+  return begin.call(this,{...data,exercises});
+};
+/* Offer a lighter week after five solid weeks in a row */
+function tired(p){
+  if(p.light&&Date.now()-p.light<42*864e5)return false;
+  return [1,2,3,4,5].every(k=>{const end=monday()-(k-1)*7*864e5,a=end-7*864e5;return hist().filter(w=>when(w)>=a&&when(w)<end).length>=Math.max(2,p.days-1)});
+}
+const nextIdx=p=>p.list.length?p.next%p.list.length:0;
+const weekCount=()=>thisWeek().length;
+function startPlan(i){
   if(App.state.activeWorkout)return App.nav('workout_live');
-  const {p,focus}=today();if(focus==='Rest')return planSheet();
-  const list=workFor(p,focus).filter(x=>getExercise(x.exId));
-  if(!list.length)return App.toast('This day has no exercises. Add some in your plan.');
-  App.beginWorkout({name:focus+' day',exercises:list.map(x=>{const l=getLastPerformance(x.exId,App.state.profileId),w=l?.sets.find(t=>+t.weight)?.weight||'';return{exId:x.exId,sets:Array.from({length:x.sets},()=>({weight:w,reps:x.reps,completed:false,note:''}))}})});
+  const p=getPlan(),w=p.list[i??nextIdx(p)];
+  if(!w?.ex.length)return planSheet();
+  qa('.v4plan').forEach(o=>o.remove());
+  App.beginWorkout({name:w.name,exercises:w.ex.map(e=>{const l=getLastPerformance(e.exId,App.state.profileId),lw=l?.sets.find(t=>+t.weight)?.weight||'';return{...e,sets:e.sets.map(t=>({...t,weight:t.weight||lw,completed:false}))}})});
+  App.state.activeWorkout.planId=w.id;DB.set('activeWorkout',App.state.activeWorkout);
 }
-function planSheet(open){
+/* Plan workouts are edited in the full Build screen, so every Build tool works on them */
+function editPlan(id){
+  const w=getPlan().list.find(x=>x.id===id);
+  if(!DB.get('planEdit'))DB.set('planEdit',{id,backup:DB.get('buildWorkout')});else DB.set('planEdit',{...DB.get('planEdit'),id});
+  DB.set('buildWorkout',{name:w.name,exercises:JSON.parse(JSON.stringify(w.ex)),participants:[App.state.profileId],date:new Date().toISOString().split('T')[0]});
+  qa('.v4plan').forEach(o=>o.remove());App.nav('build');
+}
+function endEdit(save){
+  const edit=DB.get('planEdit'),p=getPlan(),w=p.list.find(x=>x.id===edit.id),b=DB.get('buildWorkout');
+  if(save&&w&&b){w.name=b.name||w.name;w.ex=b.exercises||[];put('plan',p)}
+  edit.backup?DB.set('buildWorkout',edit.backup):DB.del('buildWorkout');DB.del('planEdit');
+  App.nav('home');planSheet();
+}
+function editBar(){
+  if(App.state.view!=='build'||!DB.get('planEdit')||q('#v4Edit'))return;
+  q('#main').insertAdjacentHTML('afterbegin','<div id="v4Edit" class="ll-card"><b>Editing your plan</b><div><button class="btn btn-p">Save to plan</button><button class="btn btn-s">Cancel</button></div></div>');
+  const [save,cancel]=qa('#v4Edit button');save.onclick=()=>endEdit(true);cancel.onclick=()=>endEdit(false);
+}
+function planSheet(){
   qa('.v4plan').forEach(x=>x.remove());const p=getPlan();if(!p)return LL_SETUP();
-  const all=allExercises().sort((a,b)=>(a.muscle+a.name).localeCompare(b.muscle+b.name));
-  const opts='<option value="">Add an exercise…</option>'+[...new Set(all.map(e=>e.muscle))].map(m=>`<optgroup label="${esc(m)}">${all.filter(e=>e.muscle===m).map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('')}</optgroup>`).join('');
-  const used=[...new Set(p.week.filter(f=>f!=='Rest'))];
-  const o=sheet(`<div class="sh-title">My weekly plan</div>${DAYS.map((d,i)=>`<label class="v4row"><span>${d}</span><select data-day="${i}">${FOC.map(f=>`<option ${p.week[i]===f?'selected':''}>${f}</option>`).join('')}</select></label>`).join('')}
-  ${used.map(f=>`<details data-f="${f}" ${open===f?'open':''}><summary>${f} exercises</summary>${workFor(p,f).map((x,i)=>`<div class="v4row" data-i="${i}"><span>${esc(getExercise(x.exId)?.name||'Removed exercise')}</span><input type="number" min="1" max="10" value="${x.sets}" data-k="sets" aria-label="Sets">×<input type="number" min="1" max="50" value="${parseInt(x.reps)||10}" data-k="reps" aria-label="Reps"><button class="v4i" aria-label="Remove">✕</button></div>`).join('')}<select data-add>${opts}</select></details>`).join('')}
-  <button class="btn btn-p btn-full v4o" id="v4Done">Done</button><button class="v4link" id="v4Redo">Start over with new answers</button>`);
+  const pick=(id,list,val)=>`<select id="${id}">${list.map(([v,t])=>`<option value="${v}" ${v==val?'selected':''}>${t}</option>`).join('')}</select>`;
+  const o=sheet(`<div class="sh-title">My plan</div><div class="ll-note">Workouts go in order, on whatever days suit you. This week: ${weekCount()} of ${p.days} done.</div>
+  ${p.list.map((w,i)=>`<div class="v4wk" data-i="${i}"><b>${esc(w.name)}</b>${i===nextIdx(p)?' <span class="pill p-g">Next</span>':''}<div class="ll-note">${esc(w.ex.map(e=>getExercise(e.exId)?.name).filter(Boolean).join(', '))||'No exercises yet'}</div>
+    <button data-a="start">Start</button><button data-a="edit">Edit</button>${i?'<button data-a="up">Move up</button>':''}<button data-a="del">Remove</button></div>`).join('')}
+  ${thisWeek().length?`<p class="ll-note">Logged this week: ${esc(thisWeek().map(w=>w.name).join(', '))}</p><button class="btn btn-s btn-full v4o" data-a="re">Rebuild rest of week from what I’ve logged</button>`:''}<button class="btn btn-s btn-full v4o" data-a="add">Add a workout</button><button class="btn btn-s btn-full v4o" data-a="cal">Training calendar</button>
+  <details><summary>Change split or days</summary><div class="v4pick">${pick('v4St',[['full','Full body'],['ul','Upper / Lower'],['ppl','Push / Pull / Legs']],p.style)}${pick('v4Dy',[2,3,4,5,6].map(n=>[n,n+' days a week']),p.days)}</div><button class="btn btn-s btn-full v4o" data-a="new">Create new workouts</button></details>
+  <button class="btn btn-p btn-full v4o" data-a="done">Done</button>`);
   o.classList.add('v4plan');
-  const save=f=>{put('plan',p);planSheet(f)},close=()=>{o.remove();App.render()};
-  qa('[data-day]',o).forEach(x=>x.onchange=()=>{p.week[x.dataset.day]=x.value;save()});
-  qa('details',o).forEach(d=>{const f=d.dataset.f;
-    qa('[data-i]',d).forEach(r=>{const i=+r.dataset.i;qa('input',r).forEach(n=>n.onchange=()=>{p.work[f][i][n.dataset.k]=Math.max(1,+n.value||1);put('plan',p)});q('button',r).onclick=()=>{p.work[f].splice(i,1);save(f)}});
-    q('[data-add]',d).onchange=e=>{if(!e.target.value)return;p.work[f].push({exId:+e.target.value,sets:3,reps:10});save(f)}});
-  q('#v4Done',o).onclick=close;o.onclick=e=>{if(e.target===o)close()};
-  q('#v4Redo',o).onclick=()=>{o.remove();LL_SETUP()};
+  const close=()=>{o.remove();App.render()};o.onclick=e=>{
+    if(e.target===o)return close();
+    const a=e.target.dataset.a;if(!a)return;const i=+e.target.closest('[data-i]')?.dataset.i,nextId=p.list[nextIdx(p)]?.id,keep=()=>{p.next=Math.max(0,p.list.findIndex(w=>w.id===nextId));put('plan',p);planSheet()};
+    if(a==='done')close();
+    if(a==='re')rebuild();
+    if(a==='start'){o.remove();startPlan(i)}
+    if(a==='edit')editPlan(p.list[i].id);
+    if(a==='up'){[p.list[i-1],p.list[i]]=[p.list[i],p.list[i-1]];keep()}
+    if(a==='del'&&confirm('Remove '+p.list[i].name+' from your plan?')){p.list.splice(i,1);keep()}
+    if(a==='add'){const id='w'+Date.now();p.list.push({id,name:'Workout '+(p.list.length+1),ex:[]});put('plan',p);editPlan(id)}
+    if(a==='cal'){o.remove();App.nav('calendar')}
+    if(a==='new'&&confirm('Replace your plan workouts with new ones?')){p.style=q('#v4St',o).value;p.days=+q('#v4Dy',o).value;delete p.base;fill(p,focusList(p.style,p.days));planSheet()}
+  };
 }
 /* Guided tour: highlights the real button to press next */
 const TOUR=[['#v4Go','Tap here to start today’s workout.',1],['#liveex-0>:first-child','Tap an exercise to open it.',1],['#w-0-0','Type the weight you’re lifting. Start light.'],['#r-0-0','Type how many reps you did.'],['#setrow-0-0 .sc-btn','Tap the check to log your first set.',1],['[onclick*="finishWorkout"]','Do your other sets the same way. When you’re done, tap Finish.',1]];
 let step=-1,timer;
-const stopTour=()=>{step=-1;clearInterval(timer);q('#v4Spot')?.remove();q('#v4Tip')?.remove();DB.set('v4tour',1)};
+const unring=()=>qa('.v4ring').forEach(e=>e.classList.remove('v4ring'));
+const stopTour=()=>{step=-1;clearInterval(timer);unring();q('#v4Tip')?.remove()};
 function place(){
   if(step<0)return;const [sel,text,tap]=TOUR[step];
   if(sel.startsWith('#liveex')&&q('#w-0-0')?.offsetParent)return advance();
-  const t=q(sel),hide=!t||!t.offsetParent&&getComputedStyle(t).position!=='fixed'||qa('.overlay,#llAuth').length;
-  let spot=q('#v4Spot'),tip=q('#v4Tip');
-  if(!spot){document.body.insertAdjacentHTML('beforeend','<div id="v4Spot"></div><div id="v4Tip"><p></p><button data-a="next">Next</button><button data-a="end">End tour</button></div>');spot=q('#v4Spot');tip=q('#v4Tip');q('[data-a="end"]',tip).onclick=stopTour;q('[data-a="next"]',tip).onclick=()=>advance()}
-  spot.hidden=tip.hidden=!!hide;if(hide)return;
-  let r=t.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-90){t.scrollIntoView({block:'center'});r=t.getBoundingClientRect()}
-  Object.assign(spot.style,{left:r.left-6+'px',top:r.top-6+'px',width:r.width+12+'px',height:r.height+12+'px'});
+  const t=q(sel),hide=!t||!t.getClientRects().length||qa('.overlay,#llAuth').length;
+  let tip=q('#v4Tip');
+  if(!tip){document.body.insertAdjacentHTML('beforeend','<div id="v4Tip"><p></p><button data-a="next">Next</button><button data-a="end">End tour</button></div>');tip=q('#v4Tip');q('[data-a="end"]',tip).onclick=stopTour;q('[data-a="next"]',tip).onclick=()=>advance()}
+  tip.hidden=!!hide;if(hide)return unring();
+  if(!t.classList.contains('v4ring')){unring();t.classList.add('v4ring');t.scrollIntoView({block:'center'})}
   q('p',tip).textContent=text;q('[data-a="next"]',tip).hidden=!!tap;
-  tip.style.top=(r.bottom+170<innerHeight?r.bottom+14:Math.max(10,r.top-150))+'px';
+  const low=t.getBoundingClientRect().top>innerHeight/2;tip.style.top=low?'80px':'auto';tip.style.bottom=low?'auto':'100px';
 }
 const advance=()=>{if(++step>=TOUR.length)return stopTour();place()};
-function startTour(){stopTour();if(!getPlan())return LL_SETUP();step=App.state.activeWorkout?1:0;App.nav(step?'workout_live':'home');timer=setInterval(place,250)}
+function startTour(){stopTour();if(!getPlan()?.list.length)return LL_SETUP();step=App.state.activeWorkout?1:0;App.nav(step?'workout_live':'home');timer=setInterval(place,250)}
 document.addEventListener('click',e=>{if(step>=0&&TOUR[step][2]&&!TOUR[step][0].startsWith('#liveex')&&e.target.closest(TOUR[step][0]))setTimeout(advance,200)},true);
 window.LL_SETUP=()=>{
   const Q=[['goal','What’s your goal?',[['muscle','Build muscle'],['strength','Get stronger'],['endurance','Endurance'],['general','General fitness']]],
@@ -10505,13 +10563,17 @@ window.LL_SETUP=()=>{
 /* Home: today's workout and guest reminder */
 function home(){
   if(App.state.view!=='home'||q('#v4Today'))return;
-  const t=today(),guest=DB.get('guest'),live=App.state.activeWorkout;
+  const p=getPlan(),w=p?.list[nextIdx(p)],guest=DB.get('guest'),live=App.state.activeWorkout;
   q('#main').insertAdjacentHTML('afterbegin',`<div id="v4Today" class="ll-card" style="margin:12px 16px">
-    <b style="font-size:20px">${!t?'New here? Get your first workout':t.focus==='Rest'?'No training days set':t.rest?'Rest day. Next: '+t.day+', '+t.focus:'Today: '+t.focus+' day'}</b>
-    <button class="btn btn-p btn-full v4o" id="v4Go">${live?'Resume workout':!t?'Set up my plan (4 taps)':t.focus==='Rest'?'Edit my plan':t.rest?'Train '+t.focus+' today anyway':'Start workout'}</button>
-    ${t?`<div class="ll-note" style="margin-top:8px">${t.p.week.map((f,i)=>f==='Rest'?'':DAYS[i].slice(0,3)+' '+f).filter(Boolean).join(', ')}</div><button class="v4link" id="v4Ed">View or edit plan</button><button class="v4link" id="v4Tour">Show me how to log a workout</button>`:''}${guest?'<button class="v4link" id="v4Up">Create an account to back up your workouts</button>':''}</div>`);
-  q('#v4Go').onclick=()=>t||live?startToday():LL_SETUP();
-  if(t){q('#v4Ed').onclick=()=>planSheet();q('#v4Tour').onclick=startTour}
+    <b style="font-size:20px">${w?'Next up: '+esc(w.name):p?'Your plan is empty':'New here? Get your first workout'}</b>${p?`<div class="ll-note">${weekCount()} of ${p.days} workouts done this week</div>`:''}
+    <button class="btn btn-p btn-full v4o" id="v4Go">${live?'Resume workout':w?'Start workout':p?'Add a workout':'Set up my plan (4 taps)'}</button>
+    ${p&&thisWeek().length?'<button class="v4link" id="v4Re">Rebuild week from logged workouts</button>':''}${p&&tired(p)?'<button class="v4link" id="v4Light">You’ve trained hard for 5 weeks. Take a lighter week</button>':''}
+    ${p?'<button class="v4link" id="v4Ed">View plan or pick another workout</button><button class="v4link" id="v4Tour">Show me how to log a workout</button>':''}${guest?'<button class="v4link" id="v4Up">Create an account to back up your workouts</button>':''}</div>`);
+  q('#v4Go').onclick=()=>live||w?startPlan():p?planSheet():LL_SETUP();
+  document.body.classList.toggle('v4hasplan',!!p);
+  const re=q('#v4Re'),li=q('#v4Light');if(re)re.onclick=rebuild;
+  if(li)li.onclick=()=>{p.light=Date.now();put('plan',p);App.toast('Workouts will be lighter for 7 days');App.render()};
+  if(p){q('#v4Ed').onclick=planSheet;q('#v4Tour').onclick=startTour}
   if(guest)q('#v4Up').onclick=()=>LLAuth.showLogin('signup');
 }
 /* "Last time / try today" on each set */
@@ -10521,9 +10583,9 @@ function progress(){
   wk.exercises.forEach((e,ei)=>{const last=getLastPerformance(e.exId,pid);if(!last)return;
     last.sets.forEach((s,si)=>{const row=q(`#setrow-${ei}-${si}`);if(!row||q('.v4prog',row)||!+s.reps)return;
       const w=+s.weight,r=+s.reps,up=w&&r>=10;
-      row.insertAdjacentHTML('afterbegin',`<div class="v4prog">Last time ${w?w+' × ':''}${r}${w?'':' reps'}, try ${up?w+5+' × 8':(w?w+' × ':'')+(r+1)} today</div>`)})});
+      row.insertAdjacentHTML('afterbegin',`<div class="v4prog">Last time ${w?w+' × ':''}${r}${w?'':' reps'}, try ${up?w+step_()+' × 8':(w?w+' × ':'')+(r+1)} today</div>`)})});
 }
-for(const [name,fn] of [['render',()=>{home();progress()}],['renderWorkoutLive',progress]]){
+for(const [name,fn] of [['render',()=>{home();editBar();units();progress()}],['renderWorkoutLive',progress]]){
   const f=App[name];App[name]=function(...a){const r=f.apply(this,a);fn();return r};
 }
 /* Finish summary */
@@ -10535,8 +10597,8 @@ App.finishWorkout=function(){
   const best=(list,id)=>Math.max(0,...list.flatMap(x=>x.exercises||[]).filter(e=>e.exId===id).flatMap(e=>e.sets||[]).filter(s=>s.completed).map(s=>+s.weight||0));
   const done=(w.exercises||[]).filter(e=>(e.sets||[]).some(s=>s.completed));
   const prs=done.filter(e=>{const old=best(before,e.exId);return old&&best([w],e.exId)>old}).map(e=>`${esc(getExercise(e.exId)?.name||'Exercise')}: ${best([w],e.exId)} lb`);
-  const mus=[...new Set(done.map(e=>getExercise(e.exId)?.muscle).filter(Boolean))],t=today();
-  const o=sheet(`<div class="sh-title">Workout saved</div><p><b>New records</b><br>${prs.join('<br>')||'None this time'}</p><p><b>Muscles worked</b><br>${esc(mus.join(', '))||'No sets checked off'}</p>${t?`<p><b>Up next</b><br>${nextUp(t.p)}</p>`:''}
+  const mus=[...new Set(done.map(e=>getExercise(e.exId)?.muscle).filter(Boolean))],p=getPlan();
+  const o=sheet(`<div class="sh-title">Workout saved</div><p><b>New records</b><br>${prs.join('<br>')||'None this time'}</p><p><b>Muscles worked</b><br>${esc(mus.join(', '))||'No sets checked off'}</p>${p?.list.length?`<p><b>Up next</b><br>${esc(p.list[nextIdx(p)].name)}</p>`:''}
     ${DB.get('guest')?'<button class="btn btn-p btn-full v4o" id="v4Su">Create account to back this up</button>':''}<button class="btn btn-s btn-full v4o" id="v4Ok">Done</button>`);
   q('#v4Ok',o).onclick=()=>o.remove();
   const su=q('#v4Su',o);if(su)su.onclick=()=>{o.remove();LLAuth.showLogin('signup')};
@@ -10573,6 +10635,18 @@ App.showExerciseDetail=function(id){
     schedSync();body.closest('.overlay').remove();App.toast('Muscles updated');App.showExerciseDetail(id);
   };
 };
+/* lbs or kg */
+function units(){
+  if(App.state.view!=='profile'||q('#v4Unit'))return;
+  q('#main').insertAdjacentHTML('afterbegin',`<div id="v4Unit" class="ll-card" style="margin:12px 16px"><b>Weight unit: ${kg()?'kg':'lbs'}</b><button class="btn btn-s btn-full v4o">Switch to ${kg()?'lbs':'kg'}</button></div>`);
+  q('#v4Unit button').onclick=()=>{if(!confirm('Switch units? Weights you already logged keep the same numbers and are not converted.'))return;put('unit',kg()?'lbs':'kg');location.reload()};
+}
+const relabel=root=>{
+  if(!kg())return;const re=/(?<![a-z])lbs?\b/gi,walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  for(let n;(n=walk.nextNode());)if(!n.parentElement.closest('script,style,textarea,#v4Unit')&&n.nodeValue.search(re)>=0)n.nodeValue=n.nodeValue.replace(re,'kg');
+  qa('input[placeholder="lbs"]').forEach(e=>e.placeholder='kg');
+};
+new MutationObserver(()=>relabel(document.body)).observe(document.body,{childList:true,subtree:true,characterData:true});
 /* Plain-language help */
 const HELP={ss:'A superset is two exercises done back to back, resting only after both.',wu:'Warm-up sets are lighter sets that get you ready. They don’t need to feel hard.'};
 const info=(el,k)=>{if(el.dataset.v4)return;el.dataset.v4=1;const i=document.createElement('button');i.className='v4i';i.textContent='ⓘ';i.setAttribute('aria-label','What is this?');i.onclick=e=>{e.stopPropagation();alert(HELP[k])};el.after(i)};
@@ -10586,11 +10660,15 @@ input.si{min-height:46px;font-size:18px}.sc-btn{min-width:46px;min-height:46px}.
 #v4Undo{position:fixed;left:16px;right:16px;bottom:calc(90px + env(safe-area-inset-bottom));z-index:4000;background:var(--surface2);color:var(--t1);border:1px solid var(--border2);border-radius:14px;padding:6px 8px 6px 16px;display:flex;justify-content:space-between;align-items:center}
 #v4Undo button{background:none;border:0;color:var(--accent2);font:inherit;font-weight:700;min-height:44px;padding:0 14px}
 .v4more{grid-template-columns:1fr!important}.hub .v4more button{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 16px;font-size:14px;min-height:48px}
-.v4row{display:flex;align-items:center;gap:8px;min-height:46px}.v4row span{flex:1}.v4row input{width:56px!important;flex:none;padding:8px 2px!important;text-align:center}label.v4row span{flex:0 0 104px}label.v4row select{flex:1;min-width:0}.sheet details summary{padding:14px 0;font-weight:700;cursor:pointer}.sheet select{font-size:16px;min-height:40px}select[data-add]{width:100%}
+.sheet details summary{padding:14px 0;font-weight:700;cursor:pointer}
+.v4wk{border:1px solid var(--border2);border-radius:14px;padding:12px;margin-top:10px}.v4wk button{background:none;border:0;color:var(--accent2);font:inherit;font-weight:700;min-height:40px;margin-right:16px;padding:0}
+.v4pick{display:flex;gap:8px}.v4pick select{flex:1;min-width:0;min-height:44px;font-size:16px}
+#v4Edit{margin:12px 16px 0}#v4Edit div{display:flex;gap:8px;margin-top:8px}#v4Edit button{flex:1}
+body.v4hasplan .hm-hero{display:none}
+.v4ring{outline:3px solid var(--accent)!important;outline-offset:2px}[id^="liveex-"]>.v4ring{outline-offset:-4px}
 .v4sec{padding:0 20px 24px}.v4chip{margin:0 6px 6px 0;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--border2);background:none;color:var(--t1);font:inherit}.v4chip.on{background:var(--accent);color:#fff}
-#v4Spot{position:fixed;z-index:4500;border:3px solid var(--accent);border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.6);pointer-events:none}
-#v4Tip{position:fixed;left:16px;right:16px;max-width:400px;margin:auto;z-index:4501;background:var(--surface);color:var(--t1);border-radius:16px;padding:14px 16px;font-size:16px}#v4Tip button{background:none;border:0;color:var(--accent2);font:inherit;font-weight:700;min-height:44px;margin-right:20px}
-#v4Spot[hidden],#v4Tip[hidden],#v4Tip button[hidden]{display:none}
+#v4Tip{box-shadow:0 8px 30px rgba(0,0,0,.45);position:fixed;left:16px;right:16px;max-width:400px;margin:auto;z-index:4501;background:var(--surface);color:var(--t1);border-radius:16px;padding:14px 16px;font-size:16px}#v4Tip button{background:none;border:0;color:var(--accent2);font:inherit;font-weight:700;min-height:44px;margin-right:20px}
+#v4Tip[hidden],#v4Tip button[hidden]{display:none}
 .hub details summary{padding:12px;text-align:center;color:var(--accent2);cursor:pointer}</style>`);
 })();
 </script>
