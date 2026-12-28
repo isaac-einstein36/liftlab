@@ -1,4 +1,17 @@
 [
+  {
+  "version": "3.15.0",
+  "date": "2026-12-27",
+  "notes": [
+    "New: Compact workout view is now the default, with a clearer Compact / Expanded switch",
+    "New: Choose the working weight your warm-up sets are built from",
+    "New: Muscle filters when adding exercises during a workout",
+    "New: Choose sets per exercise when building a workout",
+    "New: B-Stance Romanian Deadlift and Dumbbell Push-Up Row",
+    "Improved: Full exercise names, easier variation swapping, and whole muscle groups selected by default",
+    "Fixed: Edit workout list now updates as soon as you add an exercise"
+  ]
+},
 { 
   "version": "3.14.0",
   "date": "2026-12-26",
