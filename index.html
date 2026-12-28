@@ -468,7 +468,7 @@ input,textarea,select{border:1px solid var(--border2)}
       <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.6.3 4.5 2.5 4.5 5.3"/></svg>Friends
     </button>
     <button class="nb" onclick="App.nav('history')" id="nb-history">
-      <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1010 10M12 6v6l4 2"/><path d="M22 2v4h-4"/></svg>Plan
+      <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1010 10M12 6v6l4 2"/><path d="M22 2v4h-4"/></svg>History
     </button>
     <button class="nb" onclick="App.nav('profile')" id="nb-profile">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile
@@ -481,7 +481,7 @@ input,textarea,select{border:1px solid var(--border2)}
 // LiftLab — Full Workout Tracker App
 // ============================================================
 const LL_EMO_ALL=['💪','🏋️','🔥','⚡','🥊','🎯','🌟','🏆','💎','👑','🦾','🧠','❤️','💯','🚀','🌙','☀️','🌈','⭐','✨','🏃','🚴','🏊','🤸','🧘','🤼','🥋','⛹️','🏄','🧗','🏔️','🛡️','⚔️','🎽','🥇','🎖️','🦁','🐯','🐺','🐉','🦅','🦍','🐻','🐂','🦈','🐍','🦏','🦬','🍗','🥩','🥑','🍌','🥚','🍎','☕','🍺','💧','🧊','🌋','🌪️','🌊','🪨','⛓️','🔩','🎸','🎧','📈','💥','😤','😎','🫡','🙌','👊','🤝','🧨','🔱','🪽'];
-const CURRENT_VERSION = '4.05.0';
+const CURRENT_VERSION = '4.06.0';
 const RELEASES_URL = '';
 
 // ---- Typo-tolerant search ----
@@ -9415,8 +9415,6 @@ App.renderHome=function(m,hT,hB){
     ${hero}
     <div class="hm-stats"><div><b>${week}</b><span>This week</span></div><div><b>${streak}</b><span>Day streak</span></div><div><b>${total}</b><span>Workouts</span></div></div>
     ${last?`<div class="hm-h"><b>Last workout</b></div><div class="card" onclick="App.viewWorkout('${last.id}')" style="cursor:pointer"><div style="display:flex;align-items:center"><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">${esc(last.name||'Workout')}</div><div class="ll-note" style="margin:2px 0 0">${ago(last.date)} · ${(last.exercises||[]).length} exercises · ${(last.exercises||[]).reduce((s,e)=>s+(e.sets||[]).filter(x=>x.completed).length,0)} sets</div></div>${live?'':`<button class="btn btn-s btn-sm" onclick="event.stopPropagation();LL15.redo('${last.id}')">↻ Do again</button>`}</div></div>`:''}
-    ${saved.length?`<div class="hm-h"><b>My plans</b><a onclick="App.nav('plans')">See all (${saved.length})</a></div>`:`<div class="hm-h"><b>Suggested plans</b></div>`}
-    <div class="hm-scroll">${saved.length?saved.slice(0,8).map((p,i)=>`<div class="hm-pc" onclick="App.nav('plans')"><div style="font-size:14px;font-weight:700">${esc(p.name||'Plan')}</div><div class="ll-note" style="margin:3px 0 0">${(p.exercises||[]).length} exercises</div></div>`).join(''):this.getSuggestedPlans().slice(0,6).map(plan=>`<div class="hm-pc" onclick="App.startPlan('${plan.id}')"><div style="font-size:22px;margin-bottom:5px"><span class="emo">${plan.emoji}</span></div><div style="font-size:14px;font-weight:700">${plan.name}</div><div class="ll-note" style="margin:2px 0 0">${plan.desc}</div></div>`).join('')}</div>
     <div class="ios-h" style="margin-left:2px">Discover</div>
     <div class="ios-g">
       <div class="ios-r" onclick="App.nav('weekly')"><div class="ios-ic" style="background:#0a84ff">📊</div><div class="ios-t">Weekly sets by muscle</div><div class="ios-c">›</div></div>
@@ -10502,15 +10500,21 @@ function endEdit(save){
 }
 function logView(){
   const v=App.state.view;if(v!=='history'&&v!=='calendar')return;
-  const m=q('#main'),tab=v==='calendar'?'cal':App.state.logTab||'plan';
+  const m=q('#main'),tab=v==='calendar'?'cal':App.state.logTab||'list';
   qa('.nb').forEach(b=>b.classList.toggle('on',b.id==='nb-history'));
-  if(tab==='plan'){q('#hB').innerHTML='';m.innerHTML='<div id="v4PlanPage" style="padding:0 16px 24px"></div>';planPage(q('#v4PlanPage'))}
   if(tab==='cal'){App.renderCalendar(m,q('#hT'),q('#hB'));q('#hB').innerHTML='';const p=getPlan(),w=p?.list[nextIdx(p)];
     if(w){m.insertAdjacentHTML('afterbegin',`<div id="v4Next" class="ll-card" style="margin:0 16px 12px"><b>Next up: ${esc(w.name)}</b><div class="ll-note">${weekCount()} of ${p.days} done this week</div><button class="btn btn-p btn-full v4o">Start workout</button></div>`);q('#v4Next button').onclick=()=>startPlan()}}
-  q('#hT').textContent='Plan';
+  q('#hT').textContent='History';
   q('#v4Tabs')?.remove();
-  m.insertAdjacentHTML('afterbegin',`<div id="v4Tabs" class="bw-seg">${[['plan','My plan'],['cal','Calendar'],['list','History']].map(([k,t])=>`<button data-t="${k}" class="${k===tab?'on':''}">${t}</button>`).join('')}</div>`);
+  m.insertAdjacentHTML('afterbegin',`<div id="v4Tabs" class="bw-seg">${[['list','Workouts'],['cal','Calendar']].map(([k,t])=>`<button data-t="${k}" class="${k===tab?'on':''}">${t}</button>`).join('')}</div>`);
   qa('#v4Tabs button').forEach(b=>b.onclick=()=>{App.state.logTab=b.dataset.t;App.nav('history')});
+}
+function buildTabs(){
+  if(App.state.view!=='build'||DB.get('planEdit')||q('#v4BuildTabs'))return;
+  const m=q('#main'),tab=App.state.buildTab||'new';
+  if(tab==='plan'){q('#hB').innerHTML='';q('#hT').textContent='Weekly plan';m.innerHTML='<div id="v4PlanPage" style="padding:0 16px 24px"></div>';planPage(q('#v4PlanPage'))}
+  m.insertAdjacentHTML('afterbegin',`<div id="v4BuildTabs" class="bw-seg">${[['new','New workout'],['plan','Weekly plan']].map(([k,t])=>`<button data-t="${k}" class="${k===tab?'on':''}">${t}</button>`).join('')}</div>`);
+  qa('#v4BuildTabs button').forEach(b=>b.onclick=()=>{App.state.buildTab=b.dataset.t;App.render()});
 }
 function editBar(){
   const edit=DB.get('planEdit'),on=App.state.view==='build'&&!!edit;
@@ -10527,7 +10531,7 @@ function editBar(){
 }
 function planSheet(){
   if(!getPlan())return LL_SETUP();
-  qa('.overlay').forEach(x=>x.remove());App.state.logTab='plan';App.nav('history');
+  qa('.overlay').forEach(x=>x.remove());App.state.buildTab='plan';App.nav('build');
 }
 function planPage(o){
   const p=getPlan();if(!p){o.innerHTML='<p>No plan yet.</p><button class="btn btn-p btn-full">Set up my plan</button>';o.onclick=e=>{if(e.target.closest('button'))LL_SETUP()};return}
@@ -10592,11 +10596,13 @@ function home(){
     <b style="font-size:20px">${w?'Next up: '+esc(w.name):p?'Your plan is empty':'New here? Get your first workout'}</b>${p?`<div class="ll-note">${weekCount()} of ${p.days} workouts done this week</div>`:''}
     <button class="btn btn-p btn-full v4o" id="v4Go">${live?'Resume workout':w?'Start workout':p?'Add a workout':'Set up my plan (5 taps)'}</button>
     ${p&&thisWeek().length?'<button class="v4link" id="v4Re">Rebuild week from logged workouts</button>':''}${p&&tired(p)?'<button class="v4link" id="v4Light">You’ve trained hard for 5 weeks. Take a lighter week</button>':''}
-    ${p?'<button class="v4link" id="v4Ed">View plan or pick another workout</button><button class="v4link" id="v4Tour">Show me how to log a workout</button>':''}${guest?'<button class="v4link" id="v4Up">Create an account to back up your workouts</button>':''}</div>`);
+    ${p&&!live?'<button class="btn btn-s btn-full v4o" id="v4New">Build a different workout</button>':''}
+    ${p?'<button class="v4link" id="v4Ed">View weekly plan</button><button class="v4link" id="v4Tour">Show me how to log a workout</button>':''}${guest?'<button class="v4link" id="v4Up">Create an account to back up your workouts</button>':''}</div>`);
   q('#v4Go').onclick=()=>live||w?startPlan():p?planSheet():LL_SETUP();
   document.body.classList.toggle('v4hasplan',!!p);
   const re=q('#v4Re'),li=q('#v4Light');if(re)re.onclick=rebuild;
   if(li)li.onclick=()=>{p.light=Date.now();put('plan',p);App.toast('Workouts will be lighter for 7 days');App.render()};
+  const nw=q('#v4New');if(nw)nw.onclick=()=>{App.state.buildTab='new';App.nav('build')};
   if(p){q('#v4Ed').onclick=planSheet;q('#v4Tour').onclick=startTour}
   if(guest)q('#v4Up').onclick=()=>LLAuth.showLogin('signup');
 }
@@ -10609,7 +10615,7 @@ function progress(){
       const w=+s.weight,r=+s.reps,up=w&&r>=10;
       row.insertAdjacentHTML('afterbegin',`<div class="v4prog">Last time ${w?w+' × ':''}${r}${w?'':' reps'}, try ${up?w+step_()+' × 8':(w?w+' × ':'')+(r+1)} today</div>`)})});
 }
-for(const [name,fn] of [['render',()=>{logView();home();editBar();units();nameHint();progress()}],['renderWorkoutLive',progress]]){
+for(const [name,fn] of [['render',()=>{logView();buildTabs();home();editBar();units();nameHint();progress()}],['renderWorkoutLive',progress]]){
   const f=App[name];App[name]=function(...a){const r=f.apply(this,a);fn();return r};
 }
 /* Finish summary */
@@ -10690,6 +10696,14 @@ function nameHint(){
   q('#main').insertAdjacentHTML('afterbegin','<div id="v4Hint" class="ll-card" style="margin:12px 16px"><b>Set up your profile first</b><div class="ll-note">Friends will see “Me” until you add your name.</div><button class="btn btn-p btn-full v4o">Add my name</button></div>');
   q('#v4Hint button').onclick=()=>askName();
 }
+const oldHistory=App.openVersionHistory;
+App.openVersionHistory=async function(){
+  let list;
+  try{const r=await fetch('releases.json?_='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();list=Array.isArray(j)?j:j.releases;if(!list?.length)throw 0}
+  catch(e){App.toast('Couldn’t load releases.json');return oldHistory.apply(this,arguments)}
+  const num=v=>String(v).replace(/^v/i,''),cmp=(a,b)=>num(b.version).localeCompare(num(a.version),undefined,{numeric:true});
+  sheet('<div class="sh-title">Version history</div><div style="max-height:60vh;overflow-y:auto">'+[...list].sort(cmp).map(r=>`<p><b>v${esc(num(r.version))}</b>${num(r.version)===CURRENT_VERSION?' <span class="pill p-g">Current</span>':''} <span class="ll-note">${esc(r.date||'')}</span></p><ul style="padding-left:18px">${[].concat(r.notes||r.changes||[]).map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`).join('')+'</div>');
+};
 /* Plain-language help */
 const HELP={ss:'A superset is two exercises done back to back, resting only after both.',wu:'Warm-up sets are lighter sets that get you ready. They don’t need to feel hard.'};
 const info=(el,k)=>{if(el.dataset.v4)return;el.dataset.v4=1;const i=document.createElement('button');i.className='v4i';i.textContent='ⓘ';i.setAttribute('aria-label','What is this?');i.onclick=e=>{e.stopPropagation();alert(HELP[k])};el.after(i)};
@@ -10709,7 +10723,8 @@ input.si{min-height:46px;font-size:18px}.sc-btn{min-width:46px;min-height:46px}.
 #v4Edit{margin:12px 16px 0}#v4Edit div{display:flex;gap:8px;margin-top:8px}#v4Edit button{flex:1}
 body.v4hasplan .hm-hero{display:none}
 body.v4editing #llHub,body.v4editing .hub-friend,body.v4editing #llBA,body.v4editing #hB{display:none!important}
-#v4Tabs{margin:0 16px 12px}
+#v4Tabs,#v4BuildTabs{margin:0 16px 12px}
+#v4BuildTabs~* #llTip{display:none}
 .v4ring{outline:3px solid var(--accent)!important;outline-offset:2px}[id^="liveex-"]>.v4ring{outline-offset:-4px}
 .v4sec{padding:0 20px 24px}.v4chip{margin:0 6px 6px 0;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--border2);background:none;color:var(--t1);font:inherit}.v4chip.on{background:var(--accent);color:#fff}
 #v4Tip{box-shadow:0 8px 30px rgba(0,0,0,.45);position:fixed;left:16px;right:16px;max-width:400px;margin:auto;z-index:4501;background:var(--surface);color:var(--t1);border-radius:16px;padding:14px 16px;font-size:16px}#v4Tip button{background:none;border:0;color:var(--accent2);font:inherit;font-weight:700;min-height:44px;margin-right:20px}
