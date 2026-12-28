@@ -2,7 +2,7 @@
 <html lang="en" id="htmlRoot">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#07070d">
@@ -481,7 +481,7 @@ input,textarea,select{border:1px solid var(--border2)}
 // LiftLab — Full Workout Tracker App
 // ============================================================
 const LL_EMO_ALL=['💪','🏋️','🔥','⚡','🥊','🎯','🌟','🏆','💎','👑','🦾','🧠','❤️','💯','🚀','🌙','☀️','🌈','⭐','✨','🏃','🚴','🏊','🤸','🧘','🤼','🥋','⛹️','🏄','🧗','🏔️','🛡️','⚔️','🎽','🥇','🎖️','🦁','🐯','🐺','🐉','🦅','🦍','🐻','🐂','🦈','🐍','🦏','🦬','🍗','🥩','🥑','🍌','🥚','🍎','☕','🍺','💧','🧊','🌋','🌪️','🌊','🪨','⛓️','🔩','🎸','🎧','📈','💥','😤','😎','🫡','🙌','👊','🤝','🧨','🔱','🪽'];
-const CURRENT_VERSION = '3.16.0';
+const CURRENT_VERSION = '4.01.0';
 const RELEASES_URL = '';
 
 // ---- Typo-tolerant search ----
@@ -5169,7 +5169,7 @@ window.LL2={
 };
 
 // ---------- Onboarding ----------
-function onboard(){
+function onboard(){if(window.LL_SETUP)return LL_SETUP();
   const n=allExercises().length;
   const S=[['👋','Welcome to LiftLab','Plan workouts, log every set, and watch your strength climb. This takes 30 seconds.'],
     ['🛠','Build or pick a workout','Tap <b>Build</b>, add exercises by muscle, or start a saved plan. Tap the ✓ after each set — rest timer included.'],
@@ -6828,7 +6828,7 @@ App.render=function(){
   }
   if(v==='build'&&!m.querySelector('#llFriendB')&&m.firstElementChild)m.firstElementChild.insertAdjacentHTML('afterbegin','<div id="llFriendB" class="ll-banner" style="margin:0 0 12px" onclick="LL8.friendLift()">👥 <b>Lift with a friend</b><span>Log for them on this phone ›</span></div>');
   const T=TIPS[v];
-  if(T&&!tipsSeen()[v]&&!$id('llTour')&&!document.querySelector('.overlay')&&!m.querySelector('#llTip')&&DB.get('onboarded')){
+  if(false&&T&&!tipsSeen()[v]&&!$id('llTour')&&!document.querySelector('.overlay')&&!m.querySelector('#llTip')&&DB.get('onboarded')){
     m.insertAdjacentHTML('afterbegin',`<div id="llTip" class="ll-tip"><div style="font-size:26px">${T[0]}</div><div style="flex:1"><b>${T[1]}</b><div class="ll-note" style="color:var(--t2);margin-top:2px">${T[2]}</div></div><button class="btn btn-s btn-xs" onclick="LL8.tipDone('${v}')">Got it</button></div>`);
   }
   const nb=$id('nb-friends');if(nb)nb.classList.toggle('dot',reqCount()>0);
@@ -7219,7 +7219,7 @@ const blankSets=n=>Array.from({length:Math.max(1,n||3)},()=>({weight:'',reps:'',
 // ---------- Zoom fix (iOS zooms on small inputs and can stay zoomed) ----------
 (()=>{
   const mv=document.querySelector('meta[name=viewport]');
-  if(mv)mv.content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
+  if(mv)mv.content='width=device-width,initial-scale=1,viewport-fit=cover';
   ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
   document.addEventListener('focusout',()=>setTimeout(()=>{if(!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))scrollTo(0,0)},60));
 })();
@@ -7885,7 +7885,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(!DB.get('onboarded')&&!DB.get('workoutHistory',[]).length)onboard();else DB.set('onboarded',true);
   };
   window.LL_BOOT=go;
-  setTimeout(()=>{if(!window.LLAuth||LLAuth.ready())go()},350);
+  setTimeout(()=>{if(!window.LLAuth||LLAuth.ready()||DB.get('guest'))go()},350);
 });
 // Expose the sync internals to the Firebase adapter loaded immediately after this script.
 // ================= v3.5 features: weekly sets · warm-ups · settings · kudos =================
@@ -9351,8 +9351,9 @@ function friendSheet(){
 
 /* ---------- Build hub ---------- */
 const hub=()=>`<div id="llHub" class="hub"><div class="hub-hero"><div class="hub-t">Build a workout</div><div class="hub-s">Let LiftLab put one together for you, or add exercises yourself below.</div>
-  <div class="hub-modes"><button onclick="LL14.build('guided')"><span>🧭</span><b>Guided</b><i>Answer a few quick questions</i></button><button onclick="LL14.build('describe')"><span>💬</span><b>Describe it</b><i>Type what you want</i></button></div></div>
-  <div class="hub-row"><button onclick="LL12.area([])"><span>🎯</span>By area</button><button onclick="App.openBodyMapPicker()"><span>🧍</span>Body map</button><button onclick="LL12.import()"><span>📥</span>Import</button><button onclick="LL9.past()"><span>🕘</span>Past</button></div>
+  <button class="btn btn-p btn-full" style="min-height:52px" onclick="LL14.build('guided')">Build me a workout</button>
+  <button class="btn btn-s btn-full" style="min-height:52px;margin-top:10px" onclick="document.getElementById('buildList').scrollIntoView({behavior:'smooth'})">Start from scratch</button></div>
+  <details><summary>More ways</summary><div class="hub-row"><button onclick="LL14.build('describe')"><span>💬</span>Describe it</button></div><div class="hub-row"><button onclick="LL12.area([])"><span>🎯</span>By area</button><button onclick="App.openBodyMapPicker()"><span>🧍</span>Body map</button><button onclick="LL12.import()"><span>📥</span>Import</button><button onclick="LL9.past()"><span>🕘</span>Past</button></div></details>
   <div class="hub-friend" onclick="LL14.friend()"><div style="font-size:22px">👥</div><div style="flex:1"><b>Lift with a friend</b><div class="ll-note" style="margin:0">One phone, or two phones live</div></div><div class="ios-c">›</div></div></div>`;
 
 window.LL14={build:buildSheet,friend:friendSheet,norm,slotName,slotMeta,tag,regen,back,addSlot,tweak,setDetail};
@@ -9989,6 +9990,7 @@ window.LL_SYNC_BRIDGE = { GHX, Social, Together };
     ready(){const a=FS.auth();return !!(a&&a.refreshToken&&a.verified)},
     email(){const a=FS.auth();return a?a.email:''},
     start(){
+      if(DB.get('guest'))return;
       const a=FS.auth();
       if(a&&a.refreshToken){
         if(a.verified){this.verifyAlive();return}
@@ -10017,6 +10019,8 @@ window.LL_SYNC_BRIDGE = { GHX, Social, Together };
         ${up?'':'<button class="au-link" id="auFg">Forgot password?</button>'}
         <div class="au-fine">${up?'We’ll email you a link to verify your address.<br>':''}Your workouts are private to your account and sync to every device you sign in on.</div>`);
       g.querySelectorAll('.au-seg button').forEach(b=>b.onclick=()=>this.showLogin(b.dataset.m));
+      $('auF').parentNode.insertAdjacentHTML('beforeend','<button class="au-link" id="auGuest">'+(DB.get('guest')?'Not now':'Try without an account')+'</button>');
+      $('auGuest').onclick=()=>{const first=!DB.get('guest');DB.set('guest',1);this.unlock();App.render();if(first&&window.LL_BOOT)LL_BOOT()};
       const E=$('auE'),P=$('auP'),setMsg=(t,ok)=>{$('auMsg').innerHTML=t?`<div class="${ok?'au-ok':'au-err'}">${esc(t)}</div>`:''};
       $('auS').onclick=()=>{const s=P.type==='password';P.type=s?'text':'password';$('auS').textContent=s?'Hide':'Show'};
       const last=DB.get('fb_last_email');if(last&&!up)E.value=last;
@@ -10089,7 +10093,7 @@ window.LL_SYNC_BRIDGE = { GHX, Social, Together };
           <button class="btn btn-p btn-full" id="auRt">Try again</button><button class="au-link" id="auOut">Sign out</button>`);
         $('auRt').onclick=()=>this.enter();$('auOut').onclick=()=>this.signOut(true);return;
       }
-      this.unlock();
+      DB.del('guest');this.unlock();
       try{App.refreshSync();App.render()}catch{}
       setTimeout(()=>{try{window.LL_BOOT&&LL_BOOT()}catch(e){console.warn(e)}},150);
       setTimeout(()=>{try{window.LL_OFFER&&LL_OFFER()}catch{}},3000);
@@ -10421,5 +10425,105 @@ new MutationObserver(()=>{clearTimeout(t);t=setTimeout(()=>{
 })();
 </script>
 
+<script>
+/* LiftLab 4.01.0: guest mode, quick setup, weekly plan, progression, finish summary, undo, offline */
+(()=>{
+const q=(s,r=document)=>r.querySelector(s),qa=(s,r=document)=>[...r.querySelectorAll(s)];
+const cfg=()=>DB.get('settings')||{},put=(k,v)=>{const s=cfg();s[k]=v;DB.set('settings',s)};
+const hist=()=>(DB.get('workoutHistory')||[]).filter(w=>w.profileId===App.state.profileId);
+const sheet=h=>{const o=document.createElement('div');o.className='overlay';o.innerHTML='<div class="sheet"><div class="sh-bar"></div><div class="sh-body" style="padding-bottom:24px">'+h+'</div></div>';o.onclick=e=>{if(e.target===o)o.remove()};document.body.appendChild(o);return o};
+const SPLIT=d=>d>=5?['Push','Pull','Legs']:d==4?['Upper','Lower']:['Full body'];
+const today=()=>{const p=cfg().plan;if(!p)return;const s=SPLIT(p.days),n=hist().filter(w=>(w.startTime||'')>p.from).length;return{p,focus:s[n%s.length]}};
+function startToday(){
+  if(App.state.activeWorkout)return App.nav('workout_live');
+  const {p,focus}=today(),all=getEquipmentListLive();
+  const equip=p.equip==='gym'?all:all.filter(e=>e==='Bodyweight'||(p.equip==='db'&&e==='Dumbbell'));
+  const R=autoBuild({...defQ(),goal:p.goal,focus,muscles:[],time:45,level:p.level,equip});
+  if(!R.slots.length)return App.toast('No exercises match that equipment');
+  App.beginWorkout({name:focus+' day',exercises:R.slots.map(s=>({exId:s.e.id,sets:Array.from({length:R.sets},()=>({weight:s.last?s.last.w:'',reps:R.reps,completed:false,note:''}))}))});
+}
+window.LL_SETUP=()=>{
+  const Q=[['goal','What’s your goal?',[['muscle','Build muscle'],['strength','Get stronger'],['endurance','Endurance'],['general','General fitness']]],
+    ['level','How much have you lifted?',[['easy','I’m new to it'],['standard','I have experience']]],
+    ['equip','What can you use?',[['gym','A full gym'],['db','Dumbbells'],['bw','Just my body']]],
+    ['days','Days per week?',[[2,'2'],[3,'3'],[4,'4'],[5,'5 or more']]]];
+  const a={};let i=0;const o=sheet('');o.onclick=null;
+  const done=()=>{DB.set('onboarded',true);DB.set('tour_done',1);put('hideStart',true);o.remove()};
+  const draw=()=>{const [k,t,opts]=Q[i];
+    q('.sh-body',o).innerHTML=`<div class="sh-title">${t}</div><div class="ll-note">Step ${i+1} of 4</div>${opts.map((x,n)=>`<button class="btn btn-s btn-full v4o" data-n="${n}">${x[1]}</button>`).join('')}<button class="v4link">Skip setup</button>`;
+    q('.v4link',o).onclick=done;
+    qa('.v4o',o).forEach(b=>b.onclick=()=>{a[k]=opts[b.dataset.n][0];if(++i<4)return draw();put('plan',{...a,from:new Date().toISOString()});done();App.nav('home')})};
+  draw();
+};
+/* Home: today's workout and guest reminder */
+function home(){
+  if(App.state.view!=='home'||q('#v4Today'))return;
+  const t=today(),guest=DB.get('guest');
+  q('#main').insertAdjacentHTML('afterbegin',`<div id="v4Today" class="ll-card" style="margin:12px 16px">
+    <b style="font-size:20px">${t?'Today: '+t.focus+' day':'Get a weekly plan'}</b>
+    <button class="btn btn-p btn-full" id="v4Go" style="margin-top:10px">${App.state.activeWorkout?'Resume workout':t?'Start workout':'Set up my plan'}</button>
+    ${t?'<button class="v4link" id="v4Ed">Change plan</button>':''}${guest?'<button class="v4link" id="v4Up">Create an account to back up your workouts</button>':''}</div>`);
+  q('#v4Go').onclick=()=>t||App.state.activeWorkout?startToday():LL_SETUP();
+  if(t)q('#v4Ed').onclick=LL_SETUP;
+  if(guest)q('#v4Up').onclick=()=>LLAuth.showLogin('signup');
+}
+/* "Last time / try today" on each set */
+function progress(){
+  const wk=App.state.activeWorkout;if(!wk||App.state.view!=='workout_live')return;
+  const pid=App.state.liveActivePid||wk.profileId;
+  wk.exercises.forEach((e,ei)=>{const last=getLastPerformance(e.exId,pid);if(!last)return;
+    last.sets.forEach((s,si)=>{const row=q(`#setrow-${ei}-${si}`);if(!row||q('.v4prog',row)||!+s.reps)return;
+      const w=+s.weight,r=+s.reps,up=w&&r>=10;
+      row.insertAdjacentHTML('afterbegin',`<div class="v4prog">Last time ${w?w+' × ':''}${r}${w?'':' reps'}, try ${up?w+5+' × 8':(w?w+' × ':'')+(r+1)} today</div>`)})});
+}
+for(const [name,fn] of [['render',()=>{home();progress()}],['renderWorkoutLive',progress]]){
+  const f=App[name];App[name]=function(...a){const r=f.apply(this,a);fn();return r};
+}
+/* Finish summary */
+const fin=App.finishWorkout;
+App.finishWorkout=function(){
+  const before=hist(),ids=new Set(before.map(w=>w.id));
+  fin.apply(this,arguments);
+  const w=hist().find(x=>!ids.has(x.id));if(!w)return;
+  const best=(list,id)=>Math.max(0,...list.flatMap(x=>x.exercises||[]).filter(e=>e.exId===id).flatMap(e=>e.sets||[]).filter(s=>s.completed).map(s=>+s.weight||0));
+  const done=(w.exercises||[]).filter(e=>(e.sets||[]).some(s=>s.completed));
+  const prs=done.filter(e=>{const old=best(before,e.exId);return old&&best([w],e.exId)>old}).map(e=>`${esc(getExercise(e.exId)?.name||'Exercise')}: ${best([w],e.exId)} lb`);
+  const mus=[...new Set(done.map(e=>getExercise(e.exId)?.muscle).filter(Boolean))],t=today();
+  const o=sheet(`<div class="sh-title">Workout saved</div><p><b>New records</b><br>${prs.join('<br>')||'None this time'}</p><p><b>Muscles worked</b><br>${esc(mus.join(', '))||'No sets checked off'}</p>${t?`<p><b>Up next</b><br>${t.focus} day</p>`:''}
+    ${DB.get('guest')?'<button class="btn btn-p btn-full v4o" id="v4Su">Create account to back this up</button>':''}<button class="btn btn-s btn-full v4o" id="v4Ok">Done</button>`);
+  q('#v4Ok',o).onclick=()=>o.remove();
+  const su=q('#v4Su',o);if(su)su.onclick=()=>{o.remove();LLAuth.showLogin('signup')};
+};
+/* Undo instead of confirm */
+function undoable(name,key,label){
+  const f=App[name];if(!f)return;
+  App[name]=function(...a){
+    const old=JSON.stringify(DB.get(key)),ask=window.confirm;window.confirm=()=>true;
+    try{f.apply(this,a)}finally{window.confirm=ask}
+    if(JSON.stringify(DB.get(key))===old)return;
+    q('#v4Undo')?.remove();
+    document.body.insertAdjacentHTML('beforeend',`<div id="v4Undo">${label}<button>Undo</button></div>`);
+    const bar=q('#v4Undo'),t=setTimeout(()=>bar.remove(),7000);
+    q('button',bar).onclick=()=>{clearTimeout(t);bar.remove();const v=JSON.parse(old);DB.set(key,v);if(key==='activeWorkout')this.state.activeWorkout=v;qa('.overlay').forEach(o=>o.remove());schedSync();this.render()};
+  };
+}
+undoable('_deleteWorkout','workoutHistory','Workout deleted');
+undoable('_liveRemoveExercise','activeWorkout','Exercise removed');
+undoable('removeFromBuild','buildWorkout','Exercise removed');
+/* Plain-language help */
+const HELP={ss:'A superset is two exercises done back to back, resting only after both.',wu:'Warm-up sets are lighter sets that get you ready. They don’t need to feel hard.'};
+const info=(el,k)=>{if(el.dataset.v4)return;el.dataset.v4=1;const i=document.createElement('button');i.className='v4i';i.textContent='ⓘ';i.setAttribute('aria-label','What is this?');i.onclick=e=>{e.stopPropagation();alert(HELP[k])};el.after(i)};
+new MutationObserver(()=>{qa('.wu-h').forEach(e=>info(e,'wu'));qa('button').filter(b=>/^\s*(Add|Remove) Superset\s*$/.test(b.textContent)).forEach(b=>info(b,'ss'))}).observe(document.body,{childList:true,subtree:true});
+window.addEventListener('online',()=>{if(GH.creds())GH.sync()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+document.head.insertAdjacentHTML('beforeend',`<style>
+.v4o{margin-top:10px;min-height:48px}.v4link{display:block;margin:10px auto 0;background:none;border:0;color:var(--accent2);font:inherit;font-size:14px;min-height:44px}
+.v4prog{font-size:13px;color:var(--t2);padding:6px 30px 2px}.v4i{background:none;border:0;color:var(--accent2);font-size:18px;min-width:44px;min-height:44px}
+input.si{min-height:46px;font-size:18px}.sc-btn{min-width:46px;min-height:46px}.s-lbl{font-size:12px}
+#v4Undo{position:fixed;left:16px;right:16px;bottom:calc(90px + env(safe-area-inset-bottom));z-index:4000;background:var(--surface2);color:var(--t1);border:1px solid var(--border2);border-radius:14px;padding:6px 8px 6px 16px;display:flex;justify-content:space-between;align-items:center}
+#v4Undo button{background:none;border:0;color:var(--accent2);font:inherit;font-weight:700;min-height:44px;padding:0 14px}
+.hub details summary{padding:12px;text-align:center;color:var(--accent2);cursor:pointer}</style>`);
+})();
+</script>
 </body>
 </html>
