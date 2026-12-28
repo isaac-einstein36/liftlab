@@ -1,5 +1,12 @@
 [
 {
+  "version": "4.07.0",
+  "date": "2026-12-28",
+  "notes": [
+    "New: Improved goals and cleaned up settings"
+  ]
+},
+{
   "version": "4.06.0",
   "date": "2026-12-27",
   "notes": [
