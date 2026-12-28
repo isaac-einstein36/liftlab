@@ -1,5 +1,17 @@
 [
   {
+  "version": "3.16.0",
+  "date": "2026-12-27",
+  "notes": [
+    "New: Exercise search now forgives typos",
+    "New: Compact workout view is the default, with a clearer Compact / Expanded switch",
+    "New: Choose your warm-up working weight and sets per exercise",
+    "New: Muscle filters when adding exercises mid-workout, plus two new exercises",
+    "Improved: Full exercise names, easier variation swapping and area selection",
+    "Fixed: Warm-up sets appearing, edit workout list updating and battery use during workouts"
+  ]
+},
+  {
   "version": "3.15.0",
   "date": "2026-12-27",
   "notes": [
