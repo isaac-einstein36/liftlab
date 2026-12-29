@@ -482,7 +482,7 @@ input,textarea,select{border:1px solid var(--border2)}
 // LiftLab — Full Workout Tracker App
 // ============================================================
 const LL_EMO_ALL=['💪','🏋️','🔥','⚡','🥊','🎯','🌟','🏆','💎','👑','🦾','🧠','❤️','💯','🚀','🌙','☀️','🌈','⭐','✨','🏃','🚴','🏊','🤸','🧘','🤼','🥋','⛹️','🏄','🧗','🏔️','🛡️','⚔️','🎽','🥇','🎖️','🦁','🐯','🐺','🐉','🦅','🦍','🐻','🐂','🦈','🐍','🦏','🦬','🍗','🥩','🥑','🍌','🥚','🍎','☕','🍺','💧','🧊','🌋','🌪️','🌊','🪨','⛓️','🔩','🎸','🎧','📈','💥','😤','😎','🫡','🙌','👊','🤝','🧨','🔱','🪽'];
-const CURRENT_VERSION = '4.10.0';
+const CURRENT_VERSION = '4.09.0';
 const RELEASES_URL = '';
 
 // ---- Typo-tolerant search ----
@@ -6337,7 +6337,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoEndChe
 const GOALS={strength:{l:'Strength',sets:4,reps:'5',per:10},muscle:{l:'Build muscle',sets:3,reps:'10',per:7.5},endurance:{l:'Endurance',sets:3,reps:'15',per:6},general:{l:'General fitness',sets:3,reps:'10',per:7}};
 const SPLITS={Push:['Chest','Shoulders','Triceps'],Pull:['Back','Biceps','Forearms'],Legs:['Quads','Hamstrings','Glutes','Calves'],Upper:['Chest','Back','Shoulders','Biceps','Triceps'],Lower:['Quads','Hamstrings','Glutes','Calves','Abdominals'],'Full body':['Quads','Hamstrings','Chest','Back','Shoulders','Abdominals'],Core:['Abdominals']};
 const MW={Quads:3,Hamstrings:2.5,Back:3,Chest:3,Shoulders:2,Glutes:2,Biceps:1.5,Triceps:1.5,Abdominals:1.5,Calves:1,Forearms:.8,Cardio:1};
-window.SPLITS=SPLITS;
 const isCompound=n=>/press|squat|deadlift|row|pull-up|chin-up|pulldown|lunge|dip|thrust|clean|push-up|step-up|thruster|swing/i.test(n)&&!/fly|curl|extension|raise|kickback|pushdown|crunch|wrist/i.test(n);
 function metrics(){
   const pid=App.state.profileId,H=(DB.get('workoutHistory')||[]).filter(w=>w.profileId===pid),now=Date.now(),last={},sets14={},used={},lastEx={},topSet={};
@@ -6572,7 +6571,6 @@ const buildDescSafe=()=>{try{buildDesc()}catch(e){}};
 const todayStr=()=>new Date().toISOString().split('T')[0];
 // ---------- Version history + fast updates ----------
 const CHANGELOG=[
- ['4.10.0',['Pick a saved split from the plan dropdown','Choose several goals in Settings, shared with your weekly plan','My splits moved to Workout settings and fixed','App suggestions while editing a plan workout']],
  ['4.09.0',['Body map shows sub-muscles','Legs is now Quads and Hamstrings','Saved splits, editable from Settings','Muscle chips on each plan day']],
  ['4.08.0',['Detailed sub-muscles for every exercise','The same muscle and sub-muscle filters in every exercise search','Rename, describe and save workouts from History','Pick several goals for your plan','Build your own split','Bigger split and days controls']],
  ['2.8.0',['Tour and tips for new users, plus Help & tips in Settings','Lift with a friend on one phone: their workout is sent to their own account','Custom exercises come along when you share a workout','Workout descriptions','Smoother drag-to-reorder in Build','Clearer outlines in dark mode and no wasted space under the tab bar','Set counter and % now update live, and the ✓ no longer covers the info button','Complete version history and a much faster update check']],
@@ -8137,7 +8135,7 @@ function settingsView(m,hT,hB){
     <div class="ios-g">${row('📊','blue','Weekly sets by muscle','','weekly')}${row('📈','green','Charts','','charts')}${row('📅','red','Calendar','','calendar')}${row('🏅','orange','Badges','','badges')}${row('📸','pink','Progress photos','','photos')}</div>
 
     <div class="ios-h">Workout</div>
-    <div class="ios-g">${row('🎯','red','Training goals',LLgoalLabel(),'goal')}<div class="ios-r" onclick="LLsplits()"><div class="ios-ic" style="background:${IC.teal}">🗓️</div><div class="ios-t">My splits</div><div class="ios-c">›</div></div>${swRow('⏱','indigo','Auto rest timer','autoRest',s.autoRest!==false)}${row('⏲','gray','Default rest',(s.defaultRest||90)+'s','rest')}${swRow('🔥','orange','Warm-up sets','warmup',warmOn())}${swRow('▤','indigo','Compact workout view','compactLive',!!S().compactLive)}${row('⚖️','blue','Weight unit',s.unit==='kg'?'kg':'lbs','unit')}${row('⏳','purple','Auto-end workouts',LL6.autoLabel(),'autoend')}</div>
+    <div class="ios-g">${row('🎯','red','Training goal',GL,'goal')}${swRow('⏱','indigo','Auto rest timer','autoRest',s.autoRest!==false)}${row('⏲','gray','Default rest',(s.defaultRest||90)+'s','rest')}${swRow('🔥','orange','Warm-up sets','warmup',warmOn())}${swRow('▤','indigo','Compact workout view','compactLive',!!S().compactLive)}${row('⚖️','blue','Weight unit',s.unit==='kg'?'kg':'lbs','unit')}${row('⏳','purple','Auto-end workouts',LL6.autoLabel(),'autoend')}</div>
     <div class="ios-f">Warm-up sets adds a 🔥 button to each exercise during a workout that builds ramp-up sets from your working weight. They never count toward your sets, volume or PRs.</div>
 
     <div class="ios-h">Library & tools</div>
@@ -8154,6 +8152,7 @@ function settingsView(m,hT,hB){
     <input type="file" id="importBackupFile" accept=".json,application/json" style="display:none" onchange="App._handleBackupFileSelect(this.files[0])">
 
     <div class="ios-h">About</div>
+    <div class="ios-g"><div class="ios-r" onclick="LLsplits()"><div class="ios-ic">🗓️</div><div class="ios-t">My splits</div><div class="ios-c">›</div></div></div>
     <div class="ios-g">${row('💡','yellow','Help & tips','','help')}${row('🎓','teal','Replay tutorial','','replay')}${row('✉️','green','Send feedback','','feedback')}${row('📋','gray','Version history','v'+CURRENT_VERSION+(App.state&&App.state.updateAvailable?' · Update':''),'version')}</div>
 
     <div class="ios-h"></div>
@@ -10594,7 +10593,6 @@ function editBar(){
   q('#buildList').insertAdjacentHTML('beforebegin',`<div class="section-lbl">Already in ${esc(w?.name||'this workout')}</div>`);
   q('#buildList').insertAdjacentHTML('afterend','<button class="btn btn-s btn-full v4o" id="v4Add">＋ Add another exercise</button>');
   q('#v4Add').onclick=()=>q('[data-muscle-btn]').parentElement.scrollIntoView({block:'center',behavior:'smooth'});
-  q('#v4Add').insertAdjacentHTML('afterend','<button class="btn btn-p btn-full v4o" id="v4Sug">✨ Suggest exercises for me</button>');q('#v4Sug').onclick=suggestSheet;
   q('#main').insertAdjacentHTML('afterbegin','<div id="v4Edit" class="ll-card"><b>You’re editing a plan workout</b><div class="ll-note">The exercises below are already in it. Change them, then save.</div><div><button class="btn btn-p">Save to plan</button><button class="btn btn-s">Cancel</button></div></div>');
   const [save,cancel]=qa('#v4Edit button');save.onclick=()=>endEdit(true);cancel.onclick=()=>endEdit(false);
 }
@@ -10603,101 +10601,41 @@ function savedSplits(){
   const c=cfg();if(c.splits)return c.splits;
   return c.plan?.custom?.length?[{id:'s1',name:'My split',days:c.plan.custom}]:[];
 }
-const PRESETS={full:['Full body','Full body'],ul:['Upper / Lower','Upper','Lower'],ppl:['Push / Pull / Legs','Push','Pull','Legs']};
-const currentSplit=p=>savedSplits().find(x=>JSON.stringify(legFix(x.days))===JSON.stringify(legFix(p.custom||[])));
-function useSplit(P,days,count){P.custom=legFix(days);P.style='custom';P.days=Math.max(days.length,+count||+P.days);delete P.base;fill(P,focusList('custom',P.days,P));planSheet()}
-function splitList(){
-  const o=sheet('<div class="sh-title">My splits</div><div id="spS"></div><button class="btn btn-p btn-full v4o" data-new>＋ New split</button>');
-  const draw=()=>{const P=getPlan(),on=P?.style==='custom'&&currentSplit(P)?.id;
-    q('#spS',o).innerHTML=savedSplits().map(x=>`<div style="display:flex;gap:8px;align-items:center;margin-top:12px" data-s="${x.id}"><div style="flex:1;min-width:0"><b>${esc(x.name)}</b>${on===x.id?' <span class="pill p-g">In use</span>':''}<div class="ll-note">${x.days.map(d=>esc(d.n)).join(' · ')}</div></div><button class="btn btn-s" data-edit>Edit</button><button class="btn btn-s" data-del>Delete</button></div>`).join('')||'<div class="ll-note">No saved splits yet.</div>'};
-  draw();
-  o.addEventListener('click',e=>{const t=e.target,id=t.closest('[data-s]')?.dataset.s;
-    if('edit' in t.dataset||'new' in t.dataset){o.remove();splitSheet(null,id||'new',splitList)}
-    else if('del' in t.dataset&&confirm('Delete this saved split?')){put('splits',savedSplits().filter(x=>x.id!==id));draw()}});
-}
-/* edits exactly one split: a saved id, 'new', or a preset to copy */
-function splitSheet(p,id,back){
-  const saved=savedSplits().find(x=>x.id===id),pre=PRESETS[id];
-  let cur=saved?id:null,D=legFix(saved?saved.days:pre?pre.slice(1).map(n=>({n,m:SPLITS[n]})):id==='custom'&&p?.custom?p.custom:[{n:'Day 1',m:[]}]);
-  const o=sheet(`<div class="sh-title">${saved?'Edit split':pre?'Customize '+pre[0]:'New split'}</div><input id="spN" maxlength="30" placeholder="Split name" style="width:100%;font-size:16px"><div class="ll-note" style="margin-top:8px">Name each day and tap its muscles.</div><div id="spL"></div><button class="btn btn-s btn-full v4o" data-add>＋ Add a day</button><button class="btn btn-s btn-full v4o" data-save>Save split</button><button class="btn btn-p btn-full v4o" data-ok>Save and use for my plan</button>`);
-  const name=q('#spN',o);name.value=saved?.name||(pre?'My '+pre[0]:'');
-  const draw=()=>q('#spL',o).innerHTML=D.map((d,i)=>`<div style="margin-top:14px" data-d="${i}"><div style="display:flex;gap:8px;margin-bottom:6px"><input value="${esc(d.n)}" maxlength="24" style="flex:1;font-size:16px"><button class="btn btn-s" data-rm>Remove</button></div><div style="display:flex;flex-wrap:wrap;gap:6px">${Object.keys(MUSCLE_META).map(m=>`<span class="ar-chip ${d.m.includes(m)?'on':''}" data-m="${m}">${m}</span>`).join('')}</div></div>`).join('');
+function splitSheet(p){
+  p=p||getPlan();if(!p)return LL_SETUP();
+  const preset={full:['Full body'],ul:['Upper','Lower'],ppl:['Push','Pull','Legs']}[p.style];
+  let D=legFix(preset?preset.map(n=>({n,m:SPLITS[n]})):p.custom?.length?p.custom:[{n:'Day 1',m:[]}]);
+  let cur=preset?null:savedSplits().find(x=>JSON.stringify(x.days)===JSON.stringify(p.custom))?.id||null;
+  const o=sheet('<div class="sh-title">Your splits</div><div id="spS"></div><input id="spN" maxlength="30" placeholder="Split name" style="width:100%;font-size:16px;margin-top:12px"><div class="ll-note" style="margin-top:8px">Name each day and tap its muscles. The week cycles through them in order.</div><div id="spL"></div><button class="btn btn-s btn-full v4o" data-add>＋ Add a day</button><button class="btn btn-s btn-full v4o" data-save>Save split</button><button class="btn btn-p btn-full v4o" data-ok>Save and use for my plan</button>');
+  const name=q('#spN',o);name.value=savedSplits().find(x=>x.id===cur)?.name||'';
+  const draw=()=>{
+    const L=savedSplits();
+    q('#spS',o).innerHTML=L.length?L.map(x=>`<div style="display:flex;gap:8px;margin-top:8px" data-s="${x.id}"><button class="btn ${x.id===cur?'btn-p':'btn-s'}" style="flex:1" data-load>${esc(x.name)} (${x.days.length} days)</button><button class="btn btn-s" data-del>Delete</button></div>`).join('')+'<button class="v4link" data-new>＋ Start a new split</button>':'<div class="ll-note">Splits you save appear here.</div>';
+    q('#spL',o).innerHTML=D.map((d,i)=>`<div style="margin-top:14px" data-d="${i}"><div style="display:flex;gap:8px;margin-bottom:6px"><input value="${esc(d.n)}" maxlength="24" style="flex:1;font-size:16px"><button class="btn btn-s" data-rm>Remove</button></div><div style="display:flex;flex-wrap:wrap;gap:6px">${Object.keys(MUSCLE_META).map(m=>`<span class="ar-chip ${d.m.includes(m)?'on':''}" data-m="${m}">${m}</span>`).join('')}</div></div>`).join('');
+  };
   draw();o.addEventListener('input',e=>{const r=e.target.closest('[data-d]');if(r)D[r.dataset.d].n=e.target.value});
   const save=()=>{
     D.forEach((d,k)=>d.n=d.n.trim()||'Day '+(k+1));
     if(!D.length||D.some(d=>!d.m.length))return App.toast('Give every day at least one muscle');
     if(new Set(D.map(d=>d.n)).size<D.length)return App.toast('Give each day a different name');
-    const L=savedSplits(),item={id:cur||'s'+Date.now(),name:name.value.trim()||'Split '+(L.length+1),days:JSON.parse(JSON.stringify(D))},i=L.findIndex(x=>x.id===item.id);
-    i<0?L.push(item):L[i]=item;put('splits',L);cur=item.id;return item;
+    const L=savedSplits(),id=cur||'s'+Date.now(),item={id,name:name.value.trim()||'Split '+(L.length+(cur?0:1)),days:JSON.parse(JSON.stringify(D))},i=L.findIndex(x=>x.id===id);
+    i<0?L.push(item):L[i]=item;put('splits',L);cur=id;name.value=item.name;return item;
   };
-  o.addEventListener('click',e=>{const t=e.target,i=t.closest('[data-d]')?.dataset.d;
+  o.addEventListener('click',e=>{const t=e.target,i=t.closest('[data-d]')?.dataset.d,sid=t.closest('[data-s]')?.dataset.s;
     if(t.dataset.m){const d=D[i];d.m=d.m.includes(t.dataset.m)?d.m.filter(x=>x!==t.dataset.m):[...d.m,t.dataset.m];draw()}
+    else if('load' in t.dataset){const x=savedSplits().find(x=>x.id===sid);cur=sid;name.value=x.name;D=legFix(x.days);draw()}
+    else if('del' in t.dataset){if(confirm('Delete this saved split?')){put('splits',savedSplits().filter(x=>x.id!==sid));if(cur===sid)cur=null;draw()}}
+    else if('new' in t.dataset){cur=null;name.value='';D=[{n:'Day 1',m:[]}];draw()}
     else if('rm' in t.dataset){D.splice(i,1);draw()}
     else if('add' in t.dataset){D.push({n:'Day '+(D.length+1),m:[]});draw()}
-    else if('save' in t.dataset){if(save()){o.remove();App.toast('Split saved ✓');back?back():App.render()}}
+    else if('save' in t.dataset){if(save()){draw();App.toast('Split saved ✓')}}
     else if('ok' in t.dataset){
-      if(!getPlan())return App.toast('Save it, then set up your weekly plan first');
       if(!confirm('Replace your plan workouts with this split?'))return;
-      const item=save();if(!item)return;o.remove();useSplit(getPlan(),item.days)}
+      const item=save();if(!item)return;const P=getPlan();
+      P.custom=item.days;P.style='custom';P.days=Math.max(item.days.length,+P.days);delete P.base;o.remove();fill(P,focusList('custom',P.days,P));planSheet()}
   });
 }
-window.LLsplits=splitList;
-
-/* goals: one list shared by Settings and the weekly plan */
-const TO_PROF={strength:'strength',muscle:'hypertrophy',endurance:'toning',general:'hypertrophy',athletic:'power',fatloss:'weight_loss'};
-const myProf=()=>(DB.get('profiles')||[]).find(x=>x.id===App.state.profileId);
-function goalsNow(){
-  const P=getPlan();if(P)return P.goals||[P.goal];
-  return myProf()?.goals||[Object.keys(TO_PROF).find(k=>TO_PROF[k]===(myProf()?.goal||cfg().goal))||'strength'];
-}
-window.LLgoalLabel=()=>goalsNow().map(g=>g==='custom'?'My own goal':GOALS[g]?.[0]||g).join(' + ');
-function syncGoals(goals,text){
-  const L=DB.get('profiles')||[],x=L.find(x=>x.id===App.state.profileId),first=goals[0]==='custom'?readGoal('custom',text).base:goals[0];
-  if(x){x.goals=goals;x.goal=TO_PROF[first]||'hypertrophy';DB.set('profiles',L)}
-  const rest={strength:180,muscle:90,endurance:45,general:90,athletic:180,fatloss:30,custom:90},c=cfg();
-  c.goal=TO_PROF[first]||'hypertrophy';c.defaultRest=Math.round(goals.reduce((a,g)=>a+(rest[g]||90),0)/goals.length/15)*15;DB.set('settings',c);
-}
-function goalSheet(){
-  const sel=new Set(goalsNow());
-  const o=sheet(`<div class="sh-title">Training goals</div><div class="ll-note">Pick one or more. They count equally, and your weekly plan uses the same list.</div><div id="glL"></div><textarea id="glT" rows="2" maxlength="200" placeholder="Describe your goal" style="width:100%;font-size:16px;margin-top:8px">${esc(getPlan()?.text||'')}</textarea><button class="btn btn-p btn-full v4o" data-ok>Save goals</button>`);
-  const draw=()=>{q('#glL',o).innerHTML=Object.entries(GOALS).map(([k,v])=>`<button class="btn ${sel.has(k)?'btn-p':'btn-s'} btn-full v4o" data-g="${k}">${sel.has(k)?'✓ ':''}${v[0]}</button>`).join('');q('#glT',o).hidden=!sel.has('custom')};
-  draw();
-  o.addEventListener('click',e=>{const g=e.target.dataset.g;
-    if(g){sel.has(g)?sel.delete(g):sel.add(g);return draw()}
-    if(!('ok' in e.target.dataset))return;
-    if(!sel.size)return App.toast('Pick at least one goal');
-    const goals=[...sel].sort((a,b)=>(b==='custom')-(a==='custom')),text=q('#glT',o).value.trim();
-    if(sel.has('custom')&&!text)return App.toast('Describe your goal');
-    syncGoals(goals,text);const P=getPlan();
-    if(P){P.goals=goals;P.goal=goals[0];P.text=text;
-      if(P.list.some(w=>w.ex.length)&&confirm('Also update sets and reps in your plan workouts?')){
-        const SR={strength:[4,5],muscle:[3,10],endurance:[3,15],general:[3,10]},b=[...new Set(goals.map(g=>readGoal(g,text).base))];
-        P.list.forEach((w,k)=>w.ex=w.ex.map((x,i)=>{const[sets,reps]=SR[b[(i+k)%b.length]]||SR.general;return{...x,sets,reps}}))}
-      put('plan',P)}
-    o.remove();App.toast('Goals saved ✓');App.render()});
-}
-App.openGoalSettings=goalSheet;
-
-/* app suggestions while editing a plan workout */
-function suggestSheet(){
-  const P=getPlan(),ids=()=>(DB.get('buildWorkout')?.exercises||[]);
-  const day=(P.custom||[]).find(d=>(DB.get('buildWorkout')?.name||'').startsWith(d.n));
-  let M=new Set(day?legFix([day])[0].m:ids().map(x=>getExercise(x.exId)?.muscle).filter(Boolean)),L=[],off=new Set();
-  const o=sheet('<div class="sh-title">Suggested exercises</div><div class="ll-note">Choose muscles, then keep the ones you want.</div><div id="sgM" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div><div id="sgL"></div><button class="btn btn-s btn-full v4o" data-re>Shuffle</button><button class="btn btn-p btn-full v4o" data-add>Add to my exercises</button><button class="btn btn-s btn-full v4o" data-rep>Replace my exercises</button>');
-  const make=()=>{off=new Set();L=M.size?generate(P,'Custom',new Set(ids().map(x=>getExercise(x.exId)).filter(Boolean).map(famKey)),[...M]).filter(x=>!ids().some(y=>y.exId===x.exId)):[]};
-  const draw=()=>{q('#sgM',o).innerHTML=Object.keys(MUSCLE_META).map(m=>`<span class="ar-chip ${M.has(m)?'on':''}" data-m="${m}">${m}</span>`).join('');
-    q('#sgL',o).innerHTML=L.map((x,i)=>`<button class="btn ${off.has(i)?'btn-s':'btn-p'} btn-full v4o" data-i="${i}">${off.has(i)?'':'✓ '}${esc(getExercise(x.exId)?.name||'')} · ${x.sets}×${x.reps}</button>`).join('')||'<div class="ll-note">Pick at least one muscle.</div>'};
-  make();draw();
-  o.addEventListener('click',e=>{const d=e.target.dataset;
-    if(d.m){M.has(d.m)?M.delete(d.m):M.add(d.m);make();draw()}
-    else if(d.i){off.has(+d.i)?off.delete(+d.i):off.add(+d.i);draw()}
-    else if('re' in d){make();draw()}
-    else if('add' in d||'rep' in d){const pick=L.filter((x,i)=>!off.has(i)),b=DB.get('buildWorkout');
-      if(!pick.length)return App.toast('Keep at least one');
-      if('rep' in d&&!confirm('Replace the exercises in this workout?'))return;
-      b.exercises='rep' in d?pick:[...(b.exercises||[]),...pick];DB.set('buildWorkout',b);o.remove();App.render()}
-  });
-}
+window.LLsplits=()=>splitSheet();
 function planSheet(){
   if(!getPlan())return LL_SETUP();
   qa('.overlay').forEach(x=>x.remove());App.state.buildTab='plan';App.nav('build');
@@ -10709,9 +10647,7 @@ function planPage(o){
   ${p.list.map((w,i)=>`<div class="v4wk" data-i="${i}"><div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1;min-width:0"><b>${esc(w.name)}</b>${i===nextIdx(p)?' <span class="pill p-g">Next</span>':''}</div><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:65%">${[...new Set(w.ex.map(e=>getExercise(e.exId)?.muscle).filter(Boolean))].map(m=>`<span class="pill" style="background:${MUSCLE_META[m]?.color||'#7c6dff'}22;color:${MUSCLE_META[m]?.color||'var(--accent2)'}">${esc(m==='Abdominals'?'Abs':m)}</span>`).join('')}</div></div><div class="ll-note">${esc(w.ex.map(label).filter(Boolean).join(', '))||'No exercises yet'}</div>
     <button data-a="start">Start</button><button data-a="edit">Edit</button>${i?'<button data-a="up">Move up</button>':''}<button data-a="del">Remove</button></div>`).join('')}
   ${thisWeek().length?`<p class="ll-note">Logged this week: ${esc(thisWeek().map(w=>w.name).join(', '))}</p><button class="btn btn-s btn-full v4o" data-a="re">Rebuild rest of week from what I’ve logged</button>`:''}<button class="btn btn-s btn-full v4o" data-a="add">Add a workout</button>
-  <details class="v4split"><summary class="btn btn-s btn-full v4o">⚙️ Change split or days ▾</summary><div class="v4pick">${pick('v4St',[...Object.entries(PRESETS).map(([k,v])=>[k,v[0]]),...savedSplits().map(x=>['c:'+x.id,'★ '+esc(x.name)]),...(p.style==='custom'&&!currentSplit(p)?[['custom','My current split']]:[]),['new','＋ Build a new split…']],p.style==='custom'?(currentSplit(p)?'c:'+currentSplit(p).id:'custom'):p.style)}${pick('v4Dy',[2,3,4,5,6].map(n=>[n,n+' days a week']),p.days)}</div><button class="btn btn-s btn-full v4o" data-a="new">Create workouts with this split</button><button class="btn btn-s btn-full v4o" data-a="split"></button></details>`;
-  const st=q('#v4St',o),label=()=>{const v=st.value,x=savedSplits().find(x=>'c:'+x.id===v);q('[data-a="split"]',o).textContent=x?`✏️ Edit “${x.name}”`:'✏️ Customize '+(PRESETS[v]?.[0]||'this split');return x};
-  label();st.onchange=()=>{if(st.value==='new')return splitSheet(p,'new');const x=label();if(x)q('#v4Dy',o).value=Math.min(6,Math.max(2,x.days.length))};
+  <details class="v4split"><summary class="btn btn-s btn-full v4o">⚙️ Change split or days ▾</summary><div class="v4pick">${pick('v4St',[['full','Full body'],['ul','Upper / Lower'],['ppl','Push / Pull / Legs'],['custom','My own split']],p.style)}${pick('v4Dy',[2,3,4,5,6].map(n=>[n,n+' days a week']),p.days)}</div><button class="btn btn-s btn-full v4o" data-a="new">Create new workouts</button><button class="btn btn-s btn-full v4o" data-a="split">Customize split</button></details>`;
   q('#v4Gn',o).onchange=e=>{p.general=e.target.value==1;p.list.forEach(w=>w.ex=w.ex.map(x=>{const n=LL13.entry({exId:x.exId,gen:p.general});return{...x,fam:n.fam,gen:n.gen}}));put('plan',p);planSheet()};
   o.onclick=e=>{
     const a=e.target.dataset.a;if(!a)return;const i=+e.target.closest('[data-i]')?.dataset.i,nextId=p.list[nextIdx(p)]?.id,keep=()=>{p.next=Math.max(0,p.list.findIndex(w=>w.id===nextId));put('plan',p);planSheet()};
@@ -10722,12 +10658,8 @@ function planPage(o){
     if(a==='up'){[p.list[i-1],p.list[i]]=[p.list[i],p.list[i-1]];keep()}
     if(a==='del'&&confirm('Remove '+p.list[i].name+' from your plan?')){p.list.splice(i,1);keep()}
     if(a==='add'){const id='w'+Date.now();p.list.push({id,name:'Workout '+(p.list.length+1),ex:[]});put('plan',p);editPlan(id)}
-    if(a==='new'){const v=st.value,x=savedSplits().find(x=>'c:'+x.id===v),n=+q('#v4Dy',o).value;
-      if(v==='new')return splitSheet(p,'new');
-      if(!confirm('Replace your plan workouts with new ones?'))return;
-      if(x||v==='custom')return useSplit(p,x?x.days:p.custom,n);
-      p.style=v;p.days=n;delete p.base;fill(p,focusList(v,n,p));planSheet()}
-    if(a==='split'){const v=st.value;splitSheet(p,v.startsWith('c:')?v.slice(2):v)}
+    if(a==='new'&&confirm('Replace your plan workouts with new ones?')){p.style=q('#v4St',o).value;p.days=+q('#v4Dy',o).value;delete p.base;if(p.style==='custom'&&!p.custom?.length)return splitSheet(p);fill(p,focusList(p.style,p.days,p));planSheet()}
+    if(a==='split'){p.style=q('#v4St',o).value;splitSheet(p)}
   };
 }
 /* Guided tour: highlights the real button to press next */
@@ -10774,7 +10706,7 @@ window.LL_SETUP=()=>{
       q('[data-skip]',o).insertAdjacentHTML('beforebegin','<button class="btn btn-p btn-full v4o" id="gNext">Continue</button>');paint();
       q('#gNext',o).onclick=()=>{if(!sel.size)return App.toast('Pick at least one goal');a.goals=[...sel].sort((x,y)=>(y==='custom')-(x==='custom'));a.goal=a.goals[0];a.text='';if(a.goal==='custom')return describe();i++;draw()};return}
     qa('.v4o',o).forEach(b=>b.onclick=()=>{a[k]=opts[b.dataset.n][0];
-      if(++i<Q.length)return draw();a.custom=cfg().plan?.custom;put('plan',a);syncGoals(a.goals||[a.goal],a.text);done();App.nav('home');setTimeout(startTour,500)})};
+      if(++i<Q.length)return draw();a.custom=cfg().plan?.custom;put('plan',a);done();App.nav('home');setTimeout(startTour,500)})};
   draw();
 };
 /* Home: today's workout and guest reminder */
