@@ -1,5 +1,12 @@
 [
 {
+  "version": "4.09.0",
+  "date": "2026-12-29",
+  "notes": [
+    "New: Improved workout planning and exercise grouping"
+     ]
+},
+{
   "version": "4.08.0",
   "date": "2026-12-28",
   "notes": [
