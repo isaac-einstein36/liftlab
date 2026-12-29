@@ -482,7 +482,7 @@ input,textarea,select{border:1px solid var(--border2)}
 // LiftLab — Full Workout Tracker App
 // ============================================================
 const LL_EMO_ALL=['💪','🏋️','🔥','⚡','🥊','🎯','🌟','🏆','💎','👑','🦾','🧠','❤️','💯','🚀','🌙','☀️','🌈','⭐','✨','🏃','🚴','🏊','🤸','🧘','🤼','🥋','⛹️','🏄','🧗','🏔️','🛡️','⚔️','🎽','🥇','🎖️','🦁','🐯','🐺','🐉','🦅','🦍','🐻','🐂','🦈','🐍','🦏','🦬','🍗','🥩','🥑','🍌','🥚','🍎','☕','🍺','💧','🧊','🌋','🌪️','🌊','🪨','⛓️','🔩','🎸','🎧','📈','💥','😤','😎','🫡','🙌','👊','🤝','🧨','🔱','🪽'];
-const CURRENT_VERSION = '4.08.0';
+const CURRENT_VERSION = '4.09.0';
 const RELEASES_URL = '';
 
 // ---- Typo-tolerant search ----
@@ -512,7 +512,8 @@ const MUSCLE_META_BASE = {
   Shoulders:  { emoji:'🦾', color:'#a78bfa', targets:['Front Delt', 'Lateral Delt', 'Rear Delt', 'Rotator Cuff'] },
   Biceps:     { emoji:'💪', color:'#34d399', targets:['Long Head', 'Short Head', 'Brachialis', 'Both Heads'] },
   Triceps:    { emoji:'💪', color:'#fb923c', targets:['Long Head', 'Lateral Head', 'Medial Head', 'All Heads'] },
-  Legs:       { emoji:'🦵', color:'#fbbf24', targets:['Quads', 'Rectus Femoris', 'Single-Leg Quads', 'Hamstring Hinge', 'Hamstring Curl'] },
+  Quads:      { emoji:'🦵', color:'#fbbf24', targets:['Quads','Rectus Femoris','Single-Leg Quads'] },
+  Hamstrings: { emoji:'🦿', color:'#f59e0b', targets:['Hamstring Hinge','Hamstring Curl'] },
   Glutes:     { emoji:'🍑', color:'#f472b6', targets:['Glute Max', 'Upper Glutes', 'Lower Glutes', 'Glute Medius', 'Adductors'] },
   Calves:     { emoji:'🦶', color:'#2dd4bf', targets:['Gastrocnemius', 'Soleus', 'Tibialis'] },
   Abdominals: { emoji:'🔥', color:'#e879f9', targets:['Upper Abs', 'Lower Abs', 'Obliques', 'Deep Core', 'Full Core'] },
@@ -536,8 +537,13 @@ function grain(e){
   const r=SUB_RULES[e.muscle];if(!r||e._t===e.target&&e._m===e.muscle)return e;
   if(e.muscle==='Abdominals'&&/hip thrust|glute bridge/i.test(e.name)){e.muscle='Glutes';return grain(e)}
   e.base=e.target;
-  const old=['Upper','Lower','Total','Obliques','Long Head','Short Head','Traps'],own=MUSCLE_META_BASE[e.muscle].targets.includes(e.target)&&!old.includes(e.target)&&!['Front Delt','Lateral Delt','Rear Delt','Brachialis','Lateral Head','Medial Head'].includes(e.target);
+  const old=['Upper','Lower','Total','Obliques','Long Head','Short Head','Traps'],own=(MUSCLE_META_BASE[e.muscle]?.targets||[]).includes(e.target)&&!old.includes(e.target)&&!['Front Delt','Lateral Delt','Rear Delt','Brachialis','Lateral Head','Medial Head'].includes(e.target);
   if(!own){const n=String(e.name).toLowerCase(),hit=r.find(x=>Array.isArray(x)&&x[0].test(n));e.target=hit?hit[1]:r[r.length-1]}
+  if(e.muscle==='Legs'){
+    const ham=/^Hamstring/.test(e.target);
+    if(e.base==='Hamstrings'&&!ham)e.target='Hamstring Curl';if(e.base==='Quadriceps'&&ham)e.target='Quads';
+    e.muscle=/^Hamstring/.test(e.target)?'Hamstrings':'Quads';
+  }
   e._t=e.target;e._m=e.muscle;return e;
 }
 /* one muscle + sub-muscle filter, shared by every exercise search */
@@ -559,6 +565,7 @@ function LLbar(input){
 const getMuscleMetaLive=()=>{
   const custom=DB.get('customMuscleGroups')||{};
   const merged={...MUSCLE_META_BASE};
+  delete custom.Legs;
   for(const [name,data] of Object.entries(custom)){
     if(merged[name]){
       // Merge targets, keeping base + adding custom ones
@@ -1016,10 +1023,10 @@ const App = {
     switch(planId){
       case'push':return[...pick('Chest','Total',2),...pick('Chest','Upper',1),...pick('Shoulders','Front Delt',1),...pick('Shoulders','Lateral Delt',1),...pick('Triceps','',2)];
       case'pull':return[...pick('Back','Middle/Upper',3),...pick('Biceps','Long Head',1),...pick('Biceps','Short Head',1),...pick('Biceps','Brachialis',1),...pick('Forearms','',1)];
-      case'legs':return[...pick('Legs','Quadriceps',2),...pick('Legs','Hamstrings',2),...pick('Glutes','',1),...pick('Calves','',2)];
+      case'legs':return[...pick('Quads','',2),...pick('Hamstrings','',2),...pick('Glutes','',1),...pick('Calves','',2)];
       case'upper':return[...pick('Chest','',2),...pick('Back','Middle/Upper',2),...pick('Shoulders','',1),...pick('Biceps','',1),...pick('Triceps','',1)];
-      case'lower':return[...pick('Legs','Quadriceps',2),...pick('Legs','Hamstrings',2),...pick('Glutes','',1),...pick('Calves','',1)];
-      case'fullbody':return[...pick('Chest','',1),...pick('Back','',1),...pick('Legs','Quadriceps',1),...pick('Legs','Hamstrings',1),...pick('Shoulders','',1),...pick('Biceps','',1),...pick('Triceps','',1),...pick('Abdominals','',1)];
+      case'lower':return[...pick('Quads','',2),...pick('Hamstrings','',2),...pick('Glutes','',1),...pick('Calves','',1)];
+      case'fullbody':return[...pick('Chest','',1),...pick('Back','',1),...pick('Quads','',1),...pick('Hamstrings','',1),...pick('Shoulders','',1),...pick('Biceps','',1),...pick('Triceps','',1),...pick('Abdominals','',1)];
       default:return pick('Chest','',4);
     }
   },
@@ -1967,7 +1974,8 @@ Leg Day,Back Squat,4,Legs</div>
       'Shoulders':'Keep core tight. Avoid shrugging. Control through full range of motion.',
       'Biceps':'Keep elbows fixed at sides. Supinate wrist at top for full contraction.',
       'Triceps':'Keep elbows pointing forward. Fully extend for complete tricep contraction.',
-      'Legs':'Keep knees tracking over toes. Drive through heels. Maintain neutral spine.',
+      'Quads':'Keep knees tracking over toes. Drive through heels. Maintain neutral spine.',
+      'Hamstrings':'Hinge at the hips or curl with control. Keep a neutral spine.',
       'Glutes':'Squeeze glutes at the top. Avoid hyperextending lower back.',
       'Calves':'Full stretch at bottom, full contraction at top. Slow and controlled.',
       'Abdominals':'Breathe out on contraction. Keep lower back pressed to floor.',
@@ -4015,8 +4023,8 @@ Leg Day,Back Squat,4,Legs</div>
               <!-- Abdominals -->
               <path d="M44 90 Q65 94 86 90 L88 138 Q65 142 42 138 Z" class="body-m" data-muscle="Abdominals" onclick="App._toggleBodyMuscle(this,'Abdominals',event)" id="bm-Abdominals"/>
               <!-- Legs Quads -->
-              <path d="M42 140 Q55 138 58 142 L60 190 Q52 194 44 190 Z" class="body-m" data-muscle="Legs" onclick="App._toggleBodyMuscle(this,'Legs',event)" id="bm-Quads-L"/>
-              <path d="M88 140 Q75 138 72 142 L70 190 Q78 194 86 190 Z" class="body-m" data-muscle="Legs" onclick="App._toggleBodyMuscle(this,'Legs',event)" id="bm-Quads-R"/>
+              <path d="M42 140 Q55 138 58 142 L60 190 Q52 194 44 190 Z" class="body-m" data-muscle="Quads" onclick="App._toggleBodyMuscle(this,'Legs',event)" id="bm-Quads-L"/>
+              <path d="M88 140 Q75 138 72 142 L70 190 Q78 194 86 190 Z" class="body-m" data-muscle="Quads" onclick="App._toggleBodyMuscle(this,'Legs',event)" id="bm-Quads-R"/>
               <!-- Calves front -->
               <path d="M44 192 Q52 190 60 192 L59 228 Q52 232 44 228 Z" class="body-m" data-muscle="Calves" onclick="App._toggleBodyMuscle(this,'Calves',event)" id="bm-Calves-L"/>
               <path d="M86 192 Q78 190 70 192 L71 228 Q78 232 86 228 Z" class="body-m" data-muscle="Calves" onclick="App._toggleBodyMuscle(this,'Calves',event)" id="bm-Calves-R"/>
@@ -4052,8 +4060,8 @@ Leg Day,Back Squat,4,Legs</div>
               <path d="M42 120 Q55 118 65 120 L64 148 Q52 150 42 146 Z" class="body-m" data-muscle="Glutes" onclick="App._toggleBodyMuscle(this,'Glutes',event)" id="bm-Glutes-L"/>
               <path d="M88 120 Q75 118 65 120 L66 148 Q78 150 88 146 Z" class="body-m" data-muscle="Glutes" onclick="App._toggleBodyMuscle(this,'Glutes',event)" id="bm-Glutes-R"/>
               <!-- Hamstrings -->
-              <path d="M42 150 Q52 148 62 150 L62 195 Q52 198 42 194 Z" class="body-m" data-muscle="Legs" onclick="App._toggleBodyMuscle(this,'Legs',event)"/>
-              <path d="M88 150 Q78 148 68 150 L68 195 Q78 198 88 194 Z" class="body-m" data-muscle="Legs" onclick="App._toggleBodyMuscle(this,'Legs',event)"/>
+              <path d="M42 150 Q52 148 62 150 L62 195 Q52 198 42 194 Z" class="body-m" data-muscle="Hamstrings" onclick="App._toggleBodyMuscle(this,'Legs',event)"/>
+              <path d="M88 150 Q78 148 68 150 L68 195 Q78 198 88 194 Z" class="body-m" data-muscle="Hamstrings" onclick="App._toggleBodyMuscle(this,'Legs',event)"/>
               <!-- Calves back -->
               <path d="M42 196 Q52 194 62 196 L60 228 Q52 232 42 228 Z" class="body-m" data-muscle="Calves" onclick="App._toggleBodyMuscle(this,'Calves',event)"/>
               <path d="M88 196 Q78 194 68 196 L70 228 Q78 232 88 228 Z" class="body-m" data-muscle="Calves" onclick="App._toggleBodyMuscle(this,'Calves',event)"/>
@@ -5823,7 +5831,7 @@ App.computeBadges=function(){
     B('📆','4-Week Streak','Train every week for 4 weeks',ws>=4),B('🗓️','12-Week Streak','Train every week for 12 weeks',ws>=12),B('🏛️','Half-Year Habit','26 straight weeks',ws>=26),B('🖐️','Five Alive','5 workouts in one week',maxWeek>=5),
     B('🧨','Volume Day','30 sets in one workout',maxSets>=30),
     B('🎨','Well Rounded','Train 8 muscle groups',Object.keys(mus).length>=8),B('🧩','Full Coverage','Train every muscle group',Object.keys(MUSCLE_META).every(k=>mus[k])),
-    B('🦵','Leg Day Hero','100 leg sets',sm('Legs')>=100),B('🫁','Chest Champ','100 chest sets',sm('Chest')>=100),B('🪽','Back Builder','100 back sets',sm('Back')>=100),B('💪','Arm Day','150 biceps + triceps sets',sm('Biceps','Triceps')>=150),B('🛞','Core Strong','100 ab sets',sm('Abdominals')>=100),
+    B('🦵','Leg Day Hero','100 leg sets',sm('Quads')+sm('Hamstrings')>=100),B('🫁','Chest Champ','100 chest sets',sm('Chest')>=100),B('🪽','Back Builder','100 back sets',sm('Back')>=100),B('💪','Arm Day','150 biceps + triceps sets',sm('Biceps','Triceps')>=150),B('🛞','Core Strong','100 ab sets',sm('Abdominals')>=100),
     B('📚','Exercise Collector','Try 75 exercises',exs.size>=75),B('🔭','Hundred Moves','Try 100 exercises',exs.size>=100),
     B('🥉','Bench 135','Bench press 135 lbs',mx.b>=135),B('🥈','Bench 225','Bench press 225 lbs',mx.b>=225),B('🥉','Squat 225','Squat 225 lbs',mx.s>=225),B('🥈','Squat 315','Squat 315 lbs',mx.s>=315),
     B('🥉','Deadlift 315','Deadlift 315 lbs',mx.d>=315),B('🥇','Deadlift 405','Deadlift 405 lbs',mx.d>=405),B('🥇','Deadlift 500','Deadlift 500 lbs',mx.d>=500),B('🏹','Press 135','Overhead press 135 lbs',mx.o>=135),
@@ -6327,8 +6335,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoEndChe
 
 // ---------- Auto workout builder ----------
 const GOALS={strength:{l:'Strength',sets:4,reps:'5',per:10},muscle:{l:'Build muscle',sets:3,reps:'10',per:7.5},endurance:{l:'Endurance',sets:3,reps:'15',per:6},general:{l:'General fitness',sets:3,reps:'10',per:7}};
-const SPLITS={Push:['Chest','Shoulders','Triceps'],Pull:['Back','Biceps','Forearms'],Legs:['Legs','Glutes','Calves'],Upper:['Chest','Back','Shoulders','Biceps','Triceps'],Lower:['Legs','Glutes','Calves','Abdominals'],'Full body':['Legs','Chest','Back','Shoulders','Abdominals'],Core:['Abdominals']};
-const MW={Legs:3,Back:3,Chest:3,Shoulders:2,Glutes:2,Biceps:1.5,Triceps:1.5,Abdominals:1.5,Calves:1,Forearms:.8,Cardio:1};
+const SPLITS={Push:['Chest','Shoulders','Triceps'],Pull:['Back','Biceps','Forearms'],Legs:['Quads','Hamstrings','Glutes','Calves'],Upper:['Chest','Back','Shoulders','Biceps','Triceps'],Lower:['Quads','Hamstrings','Glutes','Calves','Abdominals'],'Full body':['Quads','Hamstrings','Chest','Back','Shoulders','Abdominals'],Core:['Abdominals']};
+const MW={Quads:3,Hamstrings:2.5,Back:3,Chest:3,Shoulders:2,Glutes:2,Biceps:1.5,Triceps:1.5,Abdominals:1.5,Calves:1,Forearms:.8,Cardio:1};
 const isCompound=n=>/press|squat|deadlift|row|pull-up|chin-up|pulldown|lunge|dip|thrust|clean|push-up|step-up|thruster|swing/i.test(n)&&!/fly|curl|extension|raise|kickback|pushdown|crunch|wrist/i.test(n);
 function metrics(){
   const pid=App.state.profileId,H=(DB.get('workoutHistory')||[]).filter(w=>w.profileId===pid),now=Date.now(),last={},sets14={},used={},lastEx={},topSet={};
@@ -6344,7 +6352,7 @@ function metrics(){
 const defQ=()=>({goal:'muscle',focus:'Smart',muscles:[],time:45,equip:getEquipmentListLive(),level:'standard',variety:'mix',...(DB.get('auto_prefs')||{})});
 function autoBuild(Q,locked=[]){
   const M=metrics(),favs=DB.get('favorites')||[],now=Date.now(),G=GOALS[Q.goal]||GOALS.muscle;
-  const prio=m=>{const d=M.days(m),df=d===null?1:Math.min(d,10)/10,t=['Legs','Back','Chest'].includes(m)?14:8;return df*.65+(1-Math.min((M.sets14[m]||0)/t,1))*.35};
+  const prio=m=>{const d=M.days(m),df=d===null?1:Math.min(d,10)/10,t=['Quads','Hamstrings','Back','Chest'].includes(m)?14:8;return df*.65+(1-Math.min((M.sets14[m]||0)/t,1))*.35};
   const n=Math.max(2,Math.min(12,Math.round(Q.time/G.per)));
   let muscles,label,why='';
   if(Q.focus==='Smart'){
@@ -6563,6 +6571,7 @@ const buildDescSafe=()=>{try{buildDesc()}catch(e){}};
 const todayStr=()=>new Date().toISOString().split('T')[0];
 // ---------- Version history + fast updates ----------
 const CHANGELOG=[
+ ['4.09.0',['Body map shows sub-muscles','Legs is now Quads and Hamstrings','Saved splits, editable from Settings','Muscle chips on each plan day']],
  ['4.08.0',['Detailed sub-muscles for every exercise','The same muscle and sub-muscle filters in every exercise search','Rename, describe and save workouts from History','Pick several goals for your plan','Build your own split','Bigger split and days controls']],
  ['2.8.0',['Tour and tips for new users, plus Help & tips in Settings','Lift with a friend on one phone: their workout is sent to their own account','Custom exercises come along when you share a workout','Workout descriptions','Smoother drag-to-reorder in Build','Clearer outlines in dark mode and no wasted space under the tab bar','Set counter and % now update live, and the ✓ no longer covers the info button','Complete version history and a much faster update check']],
  ['2.7.0',['Live workout header fits an iPhone (⋯ menu + Finish)','Autofill fixed: uses your last real session, set by set','Completed sets grey out with a check','Lock exercises and reshuffle the rest in the workout builder','⚖️ recommended weights from your variations']],
@@ -7259,7 +7268,7 @@ const HS=[['f','Chest','path d="M38 50 Q65 46 92 50 L96 90 Q65 94 34 90 Z"'],['f
 ['b','Hams','path d="M42 150 Q52 148 62 150 L62 195 Q52 198 42 194 Z"'],['b','Hams','path d="M88 150 Q78 148 68 150 L68 195 Q78 198 88 194 Z"'],
 ['b','Calves','path d="M42 196 Q52 194 62 196 L60 228 Q52 232 42 228 Z"'],['b','Calves','path d="M88 196 Q78 194 68 196 L70 228 Q78 232 88 228 Z"']];
 const HLAB={Abdominals:'Abs',Quads:'Quads',Hams:'Hamstrings'};
-const regionOf=x=>x.muscle==='Legs'?(/ham/i.test(x.target||'')?'Hams':'Quads'):x.muscle==='Back'?(/trap/i.test(x.target||'')?'Traps':'Back'):x.muscle;
+const regionOf=x=>x.muscle==='Hamstrings'?'Hams':x.muscle==='Back'?(/trap/i.test(x.target||'')?'Traps':'Back'):x.muscle;
 function heatCounts(exs){
   const P={},D={};
   (exs||[]).forEach(e=>{const x=getExercise(e.exId);if(!x||x.muscle==='Cardio')return;const r=regionOf(x),s=e.sets||[];P[r]=(P[r]||0)+s.length;D[r]=(D[r]||0)+s.filter(t=>t.completed).length});
@@ -7975,9 +7984,9 @@ css.textContent=`
 document.head.appendChild(css);
 
 /* ---------------- Weekly sets per muscle group ---------------- */
-const ALIAS={Shoulder:'Shoulders',Traps:'Back',Hamstrings:'Legs',Quads:'Legs',Glute:'Glutes',Calf:'Calves',Abs:'Abdominals',Core:'Abdominals'};
+const ALIAS={Shoulder:'Shoulders',Traps:'Back',Hamstrings:'Hamstrings',Quads:'Quads',Legs:'Quads',Glute:'Glutes',Calf:'Calves',Abs:'Abdominals',Core:'Abdominals'};
 const nm=m=>ALIAS[m]||m;
-const GROUPS=['Chest','Back','Shoulders','Biceps','Triceps','Forearms','Abdominals','Legs','Glutes','Calves'];
+const GROUPS=['Chest','Back','Shoulders','Biceps','Triceps','Forearms','Abdominals','Quads','Hamstrings','Glutes','Calves'];
 const wkStart=off=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+off*7);return d};
 const hDate=w=>{const s=w.endTime||w.date;if(!s)return null;const d=/^\d{4}-\d\d-\d\d$/.test(s)?new Date(s+'T12:00:00'):new Date(s);return isNaN(d)?null:d};
 function weekly(off,pid){
@@ -8143,6 +8152,7 @@ function settingsView(m,hT,hB){
     <input type="file" id="importBackupFile" accept=".json,application/json" style="display:none" onchange="App._handleBackupFileSelect(this.files[0])">
 
     <div class="ios-h">About</div>
+    <div class="ios-g"><div class="ios-r" onclick="LLsplits()"><div class="ios-ic">🗓️</div><div class="ios-t">My splits</div><div class="ios-c">›</div></div></div>
     <div class="ios-g">${row('💡','yellow','Help & tips','','help')}${row('🎓','teal','Replay tutorial','','replay')}${row('✉️','green','Send feedback','','feedback')}${row('📋','gray','Version history','v'+CURRENT_VERSION+(App.state&&App.state.updateAvailable?' · Update':''),'version')}</div>
 
     <div class="ios-h"></div>
@@ -8274,8 +8284,8 @@ document.head.appendChild(css);
 /* ================= muscle AREAS (granular targeting) ================= */
 const R=(id,n,g,t,s)=>({id,n,g,t,s});
 const REGIONS=[
- R('quads','Quads','Legs & glutes',e=>e.muscle==='Legs'&&(e.base||e.target)==='Quadriceps'),
- R('hams','Hamstrings','Legs & glutes',e=>(e.muscle==='Legs'&&(e.base||e.target)==='Hamstrings')||/leg curl|romanian|nordic|deadlift|good morning/.test(nmv(e))),
+ R('quads','Quads','Legs & glutes',e=>e.muscle==='Quads'),
+ R('hams','Hamstrings','Legs & glutes',e=>e.muscle==='Hamstrings'||/leg curl|romanian|nordic|deadlift|good morning/.test(nmv(e))),
  R('glutes','Glutes','Legs & glutes',e=>(e.muscle==='Glutes'&&(e.base||e.target)!=='Abductors')||/hip thrust|hip lift|glute|kickback|bulgarian/.test(nmv(e))&&!/tricep|plank/.test(nmv(e)),e=>String(e.secondary).split(', ').includes('Glutes')),
  R('abd','Hip abductors','Legs & glutes',e=>(e.base||e.target)==='Abductors'||/abduction/.test(nmv(e))),
  R('calves','Calves','Legs & glutes',e=>e.muscle==='Calves'),
@@ -8299,6 +8309,14 @@ const REGIONS=[
  R('core','Planks & full core','Core',e=>e.muscle==='Abdominals'&&(e.base||e.target)==='Total'),
  R('cardio','Cardio','Cardio',e=>e.muscle==='Cardio')
 ];
+/* finer body-map areas: id, label, group, muscle, sub-muscle */
+[['biL','Biceps long head','Arms','Biceps','Long Head'],['biS','Biceps short head','Arms','Biceps','Short Head'],['brach','Brachialis','Arms','Biceps','Brachialis'],
+ ['triLong','Triceps long head','Arms','Triceps','Long Head'],['triLat','Triceps lateral head','Arms','Triceps','Lateral Head'],['triMed','Triceps medial head','Arms','Triceps','Medial Head'],
+ ['flex','Forearm flexors','Arms','Forearms','Flexors'],['ext','Forearm extensors','Arms','Forearms','Extensors'],['brad','Brachioradialis','Arms','Forearms','Brachioradialis'],
+ ['rf','Rectus femoris','Legs & glutes','Quads','Rectus Femoris'],['addu','Adductors','Legs & glutes','Glutes','Adductors'],['hinge','Hamstrings (hinge)','Legs & glutes','Hamstrings','Hamstring Hinge'],['curl','Hamstrings (curl)','Legs & glutes','Hamstrings','Hamstring Curl'],
+ ['gmed','Glute medius','Legs & glutes','Glutes','Glute Medius'],['gup','Upper glutes','Legs & glutes','Glutes','Upper Glutes'],['gmax','Glute max','Legs & glutes','Glutes','Glute Max'],['glow','Lower glutes','Legs & glutes','Glutes','Lower Glutes'],
+ ['gastro','Gastrocnemius','Legs & glutes','Calves','Gastrocnemius'],['soleus','Soleus','Legs & glutes','Calves','Soleus'],['tib','Tibialis','Legs & glutes','Calves','Tibialis']
+].forEach(([id,n,g,m,sub])=>REGIONS.push(R(id,n,g,e=>e.muscle===m&&(e.target===sub||(sub.endsWith('Head')&&e.target==='Both Heads'&&m==='Biceps')||(m==='Triceps'&&e.target==='All Heads')))));
 const RG=[...new Set(REGIONS.map(r=>r.g))],RBY=Object.fromEntries(REGIONS.map(r=>[r.id,r]));
 const rScore=(e,id)=>{const r=RBY[id];return r.t(e)?2:(r.s&&r.s(e)?1:0)};
 const regionsOf=e=>REGIONS.filter(r=>r.t(e)).map(r=>r.n);
@@ -8921,7 +8939,7 @@ function famsForRegions(ids){
 const listHTML=ids=>{const rows=famsForRegions(ids);return `<div class="ar-grp">${rows.length} exercise type${rows.length===1?'':'s'} · tap ＋ to add, tap a row to pick a variation</div>${famRows(rows.map(r=>r.f),'pick')}`};
 
 /* ---------- browse (Exercises tab) with easy sub-filters ---------- */
-const GMAP={Chest:'Chest',Back:'Back',Shoulders:'Shoulders',Biceps:'Arms',Triceps:'Arms',Forearms:'Arms',Abdominals:'Core',Legs:'Legs & glutes',Glutes:'Legs & glutes',Calves:'Legs & glutes'};
+const GMAP={Chest:'Chest',Back:'Back',Shoulders:'Shoulders',Biceps:'Arms',Triceps:'Arms',Forearms:'Arms',Abdominals:'Core',Quads:'Legs & glutes',Hamstrings:'Legs & glutes',Glutes:'Legs & glutes',Calves:'Legs & glutes'};
 const EQG=[['Barbell',/barbell|ez-bar|smith/i],['Dumbbell',/dumbbell|kettlebell/i],['Cable',/cable|rope|v-bar/i],['Machine',/machine|lever|leg press/i],['Bodyweight',/bodyweight|^$/i]];
 const eqOk=(e,eq)=>!eq||(eq==='Machine'?(/machine|lever/i.test(e.equipment||'')):(EQG.find(x=>x[0]===eq)||[0,/./])[1].test(e.equipment||''));
 const bPred=st=>{const R=X().REGIONS,r=st.rg&&R.find(x=>x.id===st.rg);return e=>mfit(e,st)&&(!r||r.t(e)||(r.s&&r.s(e)))&&eqOk(e,st.eq)};
@@ -9026,20 +9044,22 @@ const BASE=`<g class="bm-base"><circle cx="100" cy="26" r="18"/><rect x="92" y="
 const FRONT=[
  sym('delF','M70 62 Q56 62 50 76 Q52 90 60 94 Q68 84 72 70 Z'),sym('delS','M50 78 Q43 86 45 99 Q51 101 55 96 Q52 90 50 78 Z'),
  sym('chestU','M74 68 Q88 62 99 62 L99 82 Q86 84 74 80 Z'),sym('chestM','M74 84 Q88 86 99 85 L99 100 Q86 102 74 99 Z'),sym('chestL','M75 102 Q88 104 99 103 L99 115 Q87 117 78 111 Z'),sym('chestF','M66 76 L73 71 L73 100 L68 98 Q65 88 66 76 Z'),
- sym('bi','M52 98 Q44 112 46 130 Q54 132 60 128 Q62 110 60 98 Z'),sym('fore','M44 136 Q36 158 36 184 Q44 188 52 184 Q54 160 56 136 Z'),
+ sym('biL','M52 98 Q44 112 46 128 L52 129 L55 98 Z'),sym('biS','M56 98 L53 129 L60 127 Q62 110 60 98 Z'),sym('brach','M46 130 L60 129 L57 137 L46 135 Z'),sym('brad','M50 140 L57 137 Q55 160 51 174 Z'),sym('flex','M44 138 L49 140 L50 176 Q52 184 44 185 L36 183 Q37 158 44 138 Z'),
  sym('absU','M91 118 L99 118 L99 141 L92 141 Z'),sym('absL','M92 143 L99 143 L99 172 L94 172 Z'),sym('obl','M78 118 L89 118 L90 170 L83 172 Q77 148 78 118 Z'),
- sym('quads','M79 190 Q71 226 75 270 L98 270 Q101 228 99 188 Z'),sym('abd','M72 178 Q66 194 68 208 L77 208 Q79 194 78 178 Z'),sym('calves','M78 280 Q74 314 80 348 L94 348 Q98 314 96 280 Z')
+ sym('quads','M79 190 Q71 226 75 270 L94 270 Q96 232 93 188 Z'),sym('rf','M83 192 L89 191 L88 258 L82 258 Z'),sym('addu','M94 188 L99 188 Q100 215 96 244 Z'),sym('abd','M72 178 Q66 194 68 208 L77 208 Q79 194 78 178 Z'),sym('tib','M79 280 Q76 314 82 348 L92 348 Q95 314 94 280 Z')
 ].join('');
 const BACK=[
  sym('traps','M99 54 L88 57 L70 65 Q84 74 99 98 Z'),sym('delR','M70 62 Q56 62 50 76 Q52 90 60 94 Q68 84 72 70 Z'),sym('delS','M50 78 Q43 86 45 99 Q51 101 55 96 Q52 90 50 78 Z'),
  sym('lats','M72 82 L99 100 L99 142 Q80 140 74 118 Z'),one('midback','M90 74 L110 74 L108 98 L100 108 L92 98 Z'),sym('lowback','M99 122 L88 122 L86 154 L99 154 Z'),
- sym('tri','M52 98 Q44 112 46 130 Q54 132 60 128 Q62 110 60 98 Z'),sym('fore','M44 136 Q36 158 36 184 Q44 188 52 184 Q54 160 56 136 Z'),
- sym('glutes','M76 158 Q88 154 99 158 L99 194 Q86 198 74 190 Z'),sym('abd','M70 160 Q64 176 66 192 L74 192 Q75 174 74 160 Z'),
- sym('hams','M75 198 Q70 234 74 270 L98 270 Q101 234 99 200 Z'),sym('calves','M78 280 Q74 314 80 348 L94 348 Q98 314 96 280 Z')
+ sym('triLat','M52 98 Q44 112 46 130 L52 130 L55 98 Z'),sym('triLong','M56 98 L53 129 L60 127 Q62 110 60 98 Z'),sym('triMed','M46 132 L60 130 L58 139 L46 138 Z'),sym('ext','M44 138 Q36 158 36 184 Q44 188 52 184 Q54 160 56 138 Z'),
+ sym('gmed','M74 156 Q86 150 94 155 L84 167 L74 174 Z'),sym('gup','M96 155 L99 156 L99 169 L86 169 Z'),sym('gmax','M75 177 Q86 171 99 171 L99 186 Q86 189 74 184 Z'),sym('glow','M74 187 Q86 192 99 189 L99 196 Q86 200 74 192 Z'),sym('abd','M70 160 Q64 176 66 192 L74 192 Q75 174 74 160 Z'),
+ sym('hinge','M75 202 Q71 220 72 234 L99 234 L99 202 Z'),sym('curl','M72 237 Q71 254 74 270 L98 270 Q99 254 99 237 Z'),sym('gastro','M78 280 Q74 300 79 317 L96 317 Q99 298 96 280 Z'),sym('soleus','M79 320 L96 320 L94 348 L80 348 Z')
 ].join('');
 let BM={view:'front',sel:new Set(),s:1,tx:0,ty:0};
+const BMX={bi:['biL','biS','brach'],tri:['triLong','triLat','triMed'],fore:['flex','ext','brad'],glutes:['gmed','gup','gmax','glow'],hams:['hinge','curl'],quads:['quads','rf'],calves:['gastro','soleus','tib']};
+const bmIds=a=>a.flatMap(i=>BMX[i]||[i]);
 function bmOpen(pre){
-  BM={view:'front',sel:new Set(pre||[]),s:1,tx:0,ty:0};
+  BM={view:'front',sel:new Set(bmIds(pre||[])),s:1,tx:0,ty:0};
   const o=document.createElement('div');o.className='overlay';o.id='bmOv';o.onclick=e=>{if(e.target===o)o.remove()};
   o.innerHTML=`<div class="sheet"><div class="sh-bar"></div>
     <div style="padding:6px 16px 10px;display:flex;align-items:center"><div style="font-size:18px;font-weight:700;flex:1">Body map</div><button class="btn btn-sm btn-p" id="bmDone">Done</button></div>
@@ -9117,7 +9137,7 @@ function bmList(){
   body.scrollTop=scrollY;
   const lst=body.querySelector('#bmList');if(lst)bind(lst,'pick',()=>{const d=document.getElementById('bmDone');const n=(getBuild().exercises||[]).length;if(d)d.textContent=n?`Done · ${n}`:'Done'});
   body.onclick=ev=>{const rm=ev.target.closest('[data-rm]'),x=ev.target.closest('[data-x]'),c=ev.target.closest('[data-clr]'),pr=ev.target.closest('[data-p]');
-    if(pr){BM.sel=new Set(pr.dataset.p.split(','));bmMarks();bmLabels();bmList()}else if(rm){BM.sel.delete(rm.dataset.rm);bmMarks();bmLabels();bmList()}else if(x){const i=x.dataset.x;BM.sel.has(i)?BM.sel.delete(i):BM.sel.add(i);bmList()}else if(c){BM.sel.clear();bmMarks();bmLabels();bmList()}
+    if(pr){BM.sel=new Set(bmIds(pr.dataset.p.split(',')));bmMarks();bmLabels();bmList()}else if(rm){BM.sel.delete(rm.dataset.rm);bmMarks();bmLabels();bmList()}else if(x){const i=x.dataset.x;BM.sel.has(i)?BM.sel.delete(i):BM.sel.add(i);bmList()}else if(c){BM.sel.clear();bmMarks();bmLabels();bmList()}
     else if(lst&&lst.contains(ev.target)){} };
   // keep list handlers working alongside body handler
   if(lst){const lh=lst.onclick;lst.onclick=ev=>{lh&&lh(ev);ev.stopPropagation()}}
@@ -10490,7 +10510,7 @@ function rebuild(){
   const p=getPlan(),done=thisWeek();
   if(!done.length)return App.toast('Log a workout this week first');
   const n=Math.max(1,p.days-done.length),have=muscleSets(done);
-  const order=['Legs','Back','Chest','Shoulders','Glutes','Abdominals','Biceps','Triceps'].sort((a,b)=>(have[a]||0)-(have[b]||0));
+  const order=['Quads','Hamstrings','Back','Chest','Shoulders','Glutes','Abdominals','Biceps','Triceps'].sort((a,b)=>(have[a]||0)-(have[b]||0));
   const low=order.slice(0,Math.min(order.length,Math.max(4,n*3)));
   if(!confirm(`Build ${n} workout${n>1?'s':''} for the rest of this week, focused on ${low.join(', ')}? Your usual plan returns next week.`))return;
   const avoid=new Set();p.base=p.base||p.list;p.baseWeek=monday();p.next=0;
@@ -10576,23 +10596,46 @@ function editBar(){
   q('#main').insertAdjacentHTML('afterbegin','<div id="v4Edit" class="ll-card"><b>You’re editing a plan workout</b><div class="ll-note">The exercises below are already in it. Change them, then save.</div><div><button class="btn btn-p">Save to plan</button><button class="btn btn-s">Cancel</button></div></div>');
   const [save,cancel]=qa('#v4Edit button');save.onclick=()=>endEdit(true);cancel.onclick=()=>endEdit(false);
 }
+const legFix=D=>D.map(d=>({n:d.n,m:[...new Set(d.m.flatMap(x=>x==='Legs'?['Quads','Hamstrings']:[x]))]}));
+function savedSplits(){
+  const c=cfg();if(c.splits)return c.splits;
+  return c.plan?.custom?.length?[{id:'s1',name:'My split',days:c.plan.custom}]:[];
+}
 function splitSheet(p){
+  p=p||getPlan();if(!p)return LL_SETUP();
   const preset={full:['Full body'],ul:['Upper','Lower'],ppl:['Push','Pull','Legs']}[p.style];
-  let D=JSON.parse(JSON.stringify(preset?preset.map(n=>({n,m:SPLITS[n]})):p.custom?.length?p.custom:[{n:'Day 1',m:[]}]));
-  const o=sheet('<div class="sh-title">Your split</div><div class="ll-note">Name each day and tap its muscles. The week cycles through them in order.</div><div id="spL"></div><button class="btn btn-s btn-full v4o" data-add>＋ Add a day</button><button class="btn btn-p btn-full v4o" data-ok>Create workouts from this split</button>');
-  const draw=()=>q('#spL',o).innerHTML=D.map((d,i)=>`<div style="margin-top:14px" data-d="${i}"><div style="display:flex;gap:8px;margin-bottom:6px"><input value="${esc(d.n)}" maxlength="24" style="flex:1;font-size:16px"><button class="btn btn-s" data-rm>Remove</button></div><div style="display:flex;flex-wrap:wrap;gap:6px">${Object.keys(MUSCLE_META).map(m=>`<span class="ar-chip ${d.m.includes(m)?'on':''}" data-m="${m}">${m}</span>`).join('')}</div></div>`).join('');
+  let D=legFix(preset?preset.map(n=>({n,m:SPLITS[n]})):p.custom?.length?p.custom:[{n:'Day 1',m:[]}]);
+  let cur=preset?null:savedSplits().find(x=>JSON.stringify(x.days)===JSON.stringify(p.custom))?.id||null;
+  const o=sheet('<div class="sh-title">Your splits</div><div id="spS"></div><input id="spN" maxlength="30" placeholder="Split name" style="width:100%;font-size:16px;margin-top:12px"><div class="ll-note" style="margin-top:8px">Name each day and tap its muscles. The week cycles through them in order.</div><div id="spL"></div><button class="btn btn-s btn-full v4o" data-add>＋ Add a day</button><button class="btn btn-s btn-full v4o" data-save>Save split</button><button class="btn btn-p btn-full v4o" data-ok>Save and use for my plan</button>');
+  const name=q('#spN',o);name.value=savedSplits().find(x=>x.id===cur)?.name||'';
+  const draw=()=>{
+    const L=savedSplits();
+    q('#spS',o).innerHTML=L.length?L.map(x=>`<div style="display:flex;gap:8px;margin-top:8px" data-s="${x.id}"><button class="btn ${x.id===cur?'btn-p':'btn-s'}" style="flex:1" data-load>${esc(x.name)} (${x.days.length} days)</button><button class="btn btn-s" data-del>Delete</button></div>`).join('')+'<button class="v4link" data-new>＋ Start a new split</button>':'<div class="ll-note">Splits you save appear here.</div>';
+    q('#spL',o).innerHTML=D.map((d,i)=>`<div style="margin-top:14px" data-d="${i}"><div style="display:flex;gap:8px;margin-bottom:6px"><input value="${esc(d.n)}" maxlength="24" style="flex:1;font-size:16px"><button class="btn btn-s" data-rm>Remove</button></div><div style="display:flex;flex-wrap:wrap;gap:6px">${Object.keys(MUSCLE_META).map(m=>`<span class="ar-chip ${d.m.includes(m)?'on':''}" data-m="${m}">${m}</span>`).join('')}</div></div>`).join('');
+  };
   draw();o.addEventListener('input',e=>{const r=e.target.closest('[data-d]');if(r)D[r.dataset.d].n=e.target.value});
-  o.addEventListener('click',e=>{const t=e.target,i=t.closest('[data-d]')?.dataset.d;
+  const save=()=>{
+    D.forEach((d,k)=>d.n=d.n.trim()||'Day '+(k+1));
+    if(!D.length||D.some(d=>!d.m.length))return App.toast('Give every day at least one muscle');
+    if(new Set(D.map(d=>d.n)).size<D.length)return App.toast('Give each day a different name');
+    const L=savedSplits(),id=cur||'s'+Date.now(),item={id,name:name.value.trim()||'Split '+(L.length+(cur?0:1)),days:JSON.parse(JSON.stringify(D))},i=L.findIndex(x=>x.id===id);
+    i<0?L.push(item):L[i]=item;put('splits',L);cur=id;name.value=item.name;return item;
+  };
+  o.addEventListener('click',e=>{const t=e.target,i=t.closest('[data-d]')?.dataset.d,sid=t.closest('[data-s]')?.dataset.s;
     if(t.dataset.m){const d=D[i];d.m=d.m.includes(t.dataset.m)?d.m.filter(x=>x!==t.dataset.m):[...d.m,t.dataset.m];draw()}
+    else if('load' in t.dataset){const x=savedSplits().find(x=>x.id===sid);cur=sid;name.value=x.name;D=legFix(x.days);draw()}
+    else if('del' in t.dataset){if(confirm('Delete this saved split?')){put('splits',savedSplits().filter(x=>x.id!==sid));if(cur===sid)cur=null;draw()}}
+    else if('new' in t.dataset){cur=null;name.value='';D=[{n:'Day 1',m:[]}];draw()}
     else if('rm' in t.dataset){D.splice(i,1);draw()}
     else if('add' in t.dataset){D.push({n:'Day '+(D.length+1),m:[]});draw()}
-    else if('ok' in t.dataset){D.forEach((d,k)=>d.n=d.n.trim()||'Day '+(k+1));
-      if(!D.length||D.some(d=>!d.m.length))return App.toast('Give every day at least one muscle');
-      if(new Set(D.map(d=>d.n)).size<D.length)return App.toast('Give each day a different name');
+    else if('save' in t.dataset){if(save()){draw();App.toast('Split saved ✓')}}
+    else if('ok' in t.dataset){
       if(!confirm('Replace your plan workouts with this split?'))return;
-      p.custom=D;p.style='custom';p.days=Math.max(D.length,+p.days>D.length?+p.days:D.length);delete p.base;o.remove();fill(p,focusList('custom',p.days,p));planSheet()}
+      const item=save();if(!item)return;const P=getPlan();
+      P.custom=item.days;P.style='custom';P.days=Math.max(item.days.length,+P.days);delete P.base;o.remove();fill(P,focusList('custom',P.days,P));planSheet()}
   });
 }
+window.LLsplits=()=>splitSheet();
 function planSheet(){
   if(!getPlan())return LL_SETUP();
   qa('.overlay').forEach(x=>x.remove());App.state.buildTab='plan';App.nav('build');
@@ -10601,7 +10644,7 @@ function planPage(o){
   const p=getPlan();if(!p){o.innerHTML='<p>No plan yet.</p><button class="btn btn-p btn-full">Set up my plan</button>';o.onclick=e=>{if(e.target.closest('button'))LL_SETUP()};return}
   const pick=(id,list,val)=>`<select id="${id}">${list.map(([v,t])=>`<option value="${v}" ${v==val?'selected':''}>${t}</option>`).join('')}</select>`;
   o.innerHTML=`<p><b>Goal:</b> ${esc((p.goals||[p.goal]).map(g=>g==='custom'?p.text:GOALS[g]?.[0]||g).join(' + '))} <button class="v4i" data-a="goal">Change</button></p>${readGoal(p.goal,p.text).gentle?'<p class="ll-note">Built around a sore area. This isn’t medical advice; stop anything that hurts.</p>':''}<div class="v4pick">${pick('v4Gn',[[0,'Specific exercises'],[1,'General (any variation)']],p.general?1:0)}</div><div class="ll-note">General lists the movement, such as a lunge, and you pick the type at the gym.</div><div class="ll-note" style="margin-top:14px">Workouts go in order, on whatever days suit you. This week: ${weekCount()} of ${p.days} done.</div>
-  ${p.list.map((w,i)=>`<div class="v4wk" data-i="${i}"><b>${esc(w.name)}</b>${i===nextIdx(p)?' <span class="pill p-g">Next</span>':''}<div class="ll-note">${esc(w.ex.map(label).filter(Boolean).join(', '))||'No exercises yet'}</div>
+  ${p.list.map((w,i)=>`<div class="v4wk" data-i="${i}"><div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1;min-width:0"><b>${esc(w.name)}</b>${i===nextIdx(p)?' <span class="pill p-g">Next</span>':''}</div><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:65%">${[...new Set(w.ex.map(e=>getExercise(e.exId)?.muscle).filter(Boolean))].map(m=>`<span class="pill" style="background:${MUSCLE_META[m]?.color||'#7c6dff'}22;color:${MUSCLE_META[m]?.color||'var(--accent2)'}">${esc(m==='Abdominals'?'Abs':m)}</span>`).join('')}</div></div><div class="ll-note">${esc(w.ex.map(label).filter(Boolean).join(', '))||'No exercises yet'}</div>
     <button data-a="start">Start</button><button data-a="edit">Edit</button>${i?'<button data-a="up">Move up</button>':''}<button data-a="del">Remove</button></div>`).join('')}
   ${thisWeek().length?`<p class="ll-note">Logged this week: ${esc(thisWeek().map(w=>w.name).join(', '))}</p><button class="btn btn-s btn-full v4o" data-a="re">Rebuild rest of week from what I’ve logged</button>`:''}<button class="btn btn-s btn-full v4o" data-a="add">Add a workout</button>
   <details class="v4split"><summary class="btn btn-s btn-full v4o">⚙️ Change split or days ▾</summary><div class="v4pick">${pick('v4St',[['full','Full body'],['ul','Upper / Lower'],['ppl','Push / Pull / Legs'],['custom','My own split']],p.style)}${pick('v4Dy',[2,3,4,5,6].map(n=>[n,n+' days a week']),p.days)}</div><button class="btn btn-s btn-full v4o" data-a="new">Create new workouts</button><button class="btn btn-s btn-full v4o" data-a="split">Customize split</button></details>`;
